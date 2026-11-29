@@ -7,10 +7,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useUserStore } from "../stores/userStore";
 import { useSessionStore } from "../stores/sessionStore";
 import { supabase } from "../lib/supabase.ts";
-import { getNotifications } from "../fetchMethods/privateMessages/notificationFuncs.ts";
+import { getNotifications } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { useQueryClient } from "@tanstack/react-query";
-import { markAllNotificationsRead } from "../fetchMethods/privateMessages/notificationFuncs.ts";
-import { markNotificationRead } from "../fetchMethods/privateMessages/notificationFuncs.ts";
+import { markAllNotificationsRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
+import { markNotificationRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { formatDate } from "../utils/formatDate.ts";
 export default function Header() {
   const [tzurMenu, setTzurMenu] = useState<boolean>(false);

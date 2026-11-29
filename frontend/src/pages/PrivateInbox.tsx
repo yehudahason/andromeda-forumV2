@@ -1,14 +1,14 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDateFull } from "../utils/formatDateFull";
-import { getPrivateThreads } from "../fetchMethods/privateMessages/getPrivateThreads";
+import { getPrivateThreads } from "../fetchMethods/privateMessagesEndpoints/getPrivateThreads";
 import { useEffect, useMemo } from "react";
 // import type { PrivateThread } from "../types/index";
 import Pagination from "../components/Paginatiom";
 import { GetAvatar } from "../utils/GetAvatar";
-import { deletePrivateThread } from "../fetchMethods/privateMessages/deletePrivateThread";
+import { deletePrivateThread } from "../fetchMethods/privateMessagesEndpoints/deletePrivateThread";
 
-import { deleteAllPrivateThreads } from "../fetchMethods/privateMessages/deleteAllPrivateThreads";
+import { deleteAllPrivateThreads } from "../fetchMethods/privateMessagesEndpoints/deleteAllPrivateThreads";
 function stripHTML(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
   return doc.body.textContent ?? "";
@@ -132,7 +132,7 @@ export default function PrivateInbox() {
 
   return (
     <>
-      <main dir="rtl" className="mx-auto max-w-4xl px-4 py-6">
+      <main dir="rtl" className="mx-auto max-w-7xl px-4 py-6">
         {totalPages && (
           <div className="flex h-fit items-center justify-between border-b  border-white/15 ">
             <Pagination

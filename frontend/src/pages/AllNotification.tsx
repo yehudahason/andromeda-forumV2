@@ -1,11 +1,11 @@
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getNotifications } from "../fetchMethods/privateMessages/notificationFuncs";
+import { getNotifications } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs";
 import { useEffect, useMemo } from "react";
 import Pagination from "../components/Paginatiom";
 // import { GetAvatar } from "../utils/GetAvatar";
 import { formatDate } from "../utils/formatDate";
-import { markNotificationRead } from "../fetchMethods/privateMessages/notificationFuncs";
+import { markNotificationRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs";
 
 export default function AllNotification() {
   const [searchParams, setSearchParams] = useSearchParams();

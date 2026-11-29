@@ -8,7 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deletePrivateMessage,
   getPrivateThread,
-} from "../fetchMethods/privateMessages";
+} from "../fetchMethods/privateMessagesEndpoints";
 import HtmlContent from "../components/HtmlContent";
 // import { useEffect } from "react";
 import Pagination from "../components/Paginatiom";
@@ -16,10 +16,11 @@ import { GetAvatar } from "../utils/GetAvatar";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatDateFull } from "../utils/formatDateFull";
-import { markPrivateThreadRead } from "../fetchMethods/privateMessages";
+import { markPrivateThreadRead } from "../fetchMethods/privateMessagesEndpoints";
 import { useUserStore } from "../stores/userStore";
 import type { EditPrivateMessageProps } from "./EditPrivateMessage";
 import EditPrivateMessage from "./EditPrivateMessage";
+import FollowPrivateButton from "../components/FollowPrivateButton";
 
 export default function PrivateThread() {
   const location = useLocation();
@@ -135,7 +136,7 @@ export default function PrivateThread() {
   return (
     <div
       dir="rtl"
-      className="mx-auto  text-white flex w-full max-w-4xl flex-col gap-4 p-4"
+      className="mx-auto  text-white flex w-full max-w-7xl flex-col gap-4 p-4"
     >
       {/* Pagination */}
       {totalPages > 1 && (
@@ -163,7 +164,7 @@ export default function PrivateThread() {
               <div
                 id={String(message.id)}
                 key={message.id}
-                className="flex relative  bg-neutral-600 gap-4 rounded-lg border border-gray-700 py-2 px-2"
+                className="flex relative bg-neutral-600 gap-4 rounded-lg border border-gray-700 py-2 px-2"
               >
                 {message.sender_id === user?.id && (
                   <>
@@ -210,24 +211,34 @@ export default function PrivateThread() {
                   </>
                 )}
                 <div className="mb-2 flex flex-col items-center justify-center gap-3 py-4 pr-1">
-                  <h4 className="whitespace-nowrap">{message.sender_name}</h4>
+                  <h4 className="text-center whitespace-nowrap min-w-20">
+                    {message.sender_name}
+                  </h4>
                   {GetAvatar({
                     name: message.sender_name,
                     image: message.sender_image,
                     size: 40,
                   })}
                 </div>
-                <div className="relative flex w-full flex-col gap-4 justify-end">
+                <div className="relative flex w-full flex-col gap-6 justify-end ">
                   {index === 0 && (
-                    <h2 className="absolute top-0 w-full pr-4 text-xl font-bold whitespace-nowrap">
+                    <h2 className=" w-full pr-4 text-xl font-bold whitespace-nowrap">
                       {data?.messages[0]?.thread_title}
                     </h2>
                   )}
 
                   <HtmlContent html={message.content} />
-                  <p className="text-center text-gray-200">
-                    {formatDateFull(message.created_at)}
-                  </p>
+                  <div className="flex sm:flex-row flex-col gap-2 justify-around items-center">
+                    <p className="text-center text-gray-200">
+                      {formatDateFull(message.created_at)}
+                    </p>
+                    {index === 0 && (
+                      <FollowPrivateButton
+                        threadID={message.thread_id}
+                        isFollowing={data.is_following}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

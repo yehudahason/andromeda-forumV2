@@ -155,7 +155,10 @@ export default function Replies({
                     <button className="py-2 px-4 bg-none rounded-lg">
                       שתף
                     </button>
-                    {tid && <FollowButton threadID={Number(tid)} />}
+                    {/*Follow button */}
+                    {tid && (
+                      <FollowButton threadID={Number(tid)} isPrivate={false} />
+                    )}
                   </div>
                 </div>
               </div>

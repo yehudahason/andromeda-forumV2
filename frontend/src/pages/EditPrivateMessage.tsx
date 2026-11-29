@@ -1,7 +1,7 @@
 import PostComposer, { type Post } from "../components/PostComposer";
 import AfterPost from "../components/AfterPost";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { editPrivateMessage } from "../fetchMethods/privateMessages";
+import { editPrivateMessage } from "../fetchMethods/privateMessagesEndpoints";
 import type { Dispatch, SetStateAction } from "react";
 
 export type EditPrivateMessageProps = {

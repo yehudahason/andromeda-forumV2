@@ -56,7 +56,13 @@ export type PrivatePaginated<T, K extends string> = {
   per_page: number;
 } & Record<K, T[]>;
 
-export type PrivateThreadResponse = PrivatePaginated<
+export type PrivatePaginated2<T, K extends string> = {
+  is_following: boolean;
+  total: number;
+  page: number;
+  per_page: number;
+} & Record<K, T[]>;
+export type PrivateThreadResponse = PrivatePaginated2<
   PrivateMessage,
   "messages"
 >;

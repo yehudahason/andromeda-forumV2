@@ -1,5 +1,5 @@
 import PostComposer, { type Post } from "../components/PostComposer";
-import { sendPrivateMessage } from "../fetchMethods/privateMessages";
+import { sendPrivateMessage } from "../fetchMethods/privateMessagesEndpoints";
 import { useParams } from "react-router-dom";
 import AfterPost from "../components/AfterPost";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

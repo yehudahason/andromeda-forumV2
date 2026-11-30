@@ -69,13 +69,13 @@ export default function HtmlContent({
 
         [&_summary]:cursor-pointer
         [&_summary]:select-none
-        [&_summary]:text-yellow-400
+        [&_summary]:text-neutral-200
         [&_summary]:text-sm
         [&_summary]:font-bold
         [&_summary]:leading-normal
         [&_summary]:m-0
         [&_summary]:p-0
-        [&_summary]:hover:text-yellow-200
+        [&_summary]:hover:text-sky-300
         [&_summary]:transition-colors
 
         [&_blockquote]:my-1
@@ -85,7 +85,7 @@ export default function HtmlContent({
         [&_blockquote]:border
         [&_blockquote]:border-white/10
         [&_blockquote]:border-r-[3px]
-        [&_blockquote]:border-r-yellow-400
+        [&_blockquote]:border-r-neutral-500
         [&_blockquote]:bg-black/10
 
         [&_blockquote_blockquote]:my-1

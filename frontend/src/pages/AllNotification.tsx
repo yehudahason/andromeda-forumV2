@@ -88,11 +88,14 @@ export default function AllNotification() {
           <h1 className="text-2xl py-4 text-white font-bold">כל ההתראות</h1>
         </div>
         <div className="flex w-full  flex-1 bg-neutral-600 p-6 rounded-xl">
-          <ul className="flex flex-col gap-3">
-            {notifications.map((item) => {
+          <ul className="flex flex-col gap-3 w-full">
+            {notifications.map((item, index) => {
               if (item.type === "thread_reply")
                 return (
-                  <li className="text-white text-lg">
+                  <li
+                    key={index}
+                    className="text-sky-300 w-full border-b border-b-neutral-500 text-lg"
+                  >
                     <a
                       href={`/forum/${item.forum_id}/${item.thread_id}/?tpage=${item.thread_page}#${item.reply_id}`}
                       onClick={async (e) => {
@@ -105,7 +108,7 @@ export default function AllNotification() {
                     >
                       <span className="flex items-center gap-4">
                         <span>{formatDate(item.created_at)}</span>
-                        <span className="truncate">
+                        <span className="">
                           {item.actor_name} הגיב בדיון- {item.thread_title}
                         </span>
                       </span>
@@ -114,7 +117,10 @@ export default function AllNotification() {
                 );
               else {
                 return (
-                  <li className="text-white">
+                  <li
+                    key={index}
+                    className="text-amber-400 border-b border-b-neutral-400 w-full text-lg"
+                  >
                     <a
                       href={`/private/${item.private_thread_id}/?page=${item.thread_page}#${item.message_id}`}
                       onClick={async (e) => {
@@ -127,7 +133,7 @@ export default function AllNotification() {
                     >
                       {" "}
                       <span className="flex items-center gap-4">
-                        <span>{formatDate(item.created_at)}-</span>
+                        <span>{formatDate(item.created_at)}</span>
                         <span>קיבלת הודעה פרטית מ-{item.actor_name}</span>
                       </span>
                     </a>

@@ -23,6 +23,7 @@ import PrivateThread from "./pages/PrivateThread";
 import AllNotification from "./pages/AllNotification";
 import UserThreads from "./pages/UserThreads";
 import UserReplies from "./pages/UserReplies";
+import CiteReply from "./pages/CiteReply";
 
 export default function App() {
   // const navigate = useNavigate();
@@ -128,6 +129,7 @@ export default function App() {
           // </AuthGuard>
         }
       />
+      <Route path="/citeReply/:f/:t/:id" element={<CiteReply />} />
       <Route path="/about" element={<About />} />
       <Route path="/upload" element={<UploadImage />} />
 

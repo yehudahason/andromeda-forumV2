@@ -191,7 +191,7 @@ export default function Replies({
           </a>
 
           <div className="w-full flex sm:gap-8 gap-4 min-w-0">
-            <div className="flex sm:w-30 w-20 shrink-0 flex-col justify-start pt-6 gap-6 items-center">
+            <div className="flex sm:w-30 w-12 shrink-0 flex-col justify-start pt-6 gap-6 items-center">
               <span className="text-center">{reply.author.name}</span>
               <a
                 title="Go to Profile"
@@ -226,15 +226,15 @@ export default function Replies({
               <div className="mt-4 w-full border-t pt-4 border-t-gray-500 flex items-center justify-between">
                 <div className="flex items-center gap-8">
                   {/* Quote */}
-                  <button
-                    type="button"
+                  <Link
+                    to={`/citeReply/${forum}/${tid}/${reply.id}?name=${encodeURIComponent(reply.author.name)}`}
                     className="flex items-center gap-2 text-sm"
                   >
                     <span>ציטוט</span>
                     <span className="flex h-9 w-9 items-center justify-center rounded bg-white text-black">
                       ✓
                     </span>
-                  </button>
+                  </Link>
 
                   {user?.id !== reply.author.id ? (
                     <Link

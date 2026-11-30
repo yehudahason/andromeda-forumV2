@@ -9,11 +9,13 @@ import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
 import CodeBlock from "@tiptap/extension-code-block";
 import Image from "@tiptap/extension-image";
+import { CollapsibleBlockquote } from "./CollapsibleBlockquote";
 const EmojiPicker = React.lazy(() => import("emoji-picker-react"));
 import { unFollowThread } from "../fetchMethods/unFollowThread";
 
 export type Post = {
   title?: string;
+  name?: string;
   content: string | undefined;
   notify: boolean;
 };
@@ -181,13 +183,31 @@ export default function PostComposer({
     setIsCodeActive(currentEditor.isActive("codeBlock"));
   }, []);
 
+  function addCite(str: string, name: string): string {
+    if (!post?.name) return str;
+    const safeName = name
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+
+    return `
+    <blockquote>
+      <p><strong>${safeName} כתב:</strong></p>
+      ${str}
+    </blockquote>
+    <p></p>
+  `;
+  }
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         codeBlock: false,
         link: false,
         underline: false,
+        blockquote: false,
       }),
+
+      CollapsibleBlockquote,
 
       Underline,
 
@@ -231,16 +251,12 @@ export default function PostComposer({
 
   useEffect(() => {
     if (!editor || !post) return;
-
-    editor.commands.setContent(post.content ?? "", {
+    editor.commands.setContent(addCite(post.content ?? "", post?.name ?? ""), {
       emitUpdate: false,
     });
 
-    async function init() {
-      setTitle(post?.title ?? "");
-    }
-    init();
-  }, [editor, post]);
+    editor.commands.focus("end");
+  }, [editor, post, addCite]);
 
   const executeStyle = useCallback(
     (style: "bold" | "italic" | "underline") => {

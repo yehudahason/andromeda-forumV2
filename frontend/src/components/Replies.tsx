@@ -156,9 +156,7 @@ export default function Replies({
                       שתף
                     </button>
                     {/*Follow button */}
-                    {tid && (
-                      <FollowButton threadID={Number(tid)} isPrivate={false} />
-                    )}
+                    {tid && <FollowButton threadID={Number(tid)} />}
                   </div>
                 </div>
               </div>

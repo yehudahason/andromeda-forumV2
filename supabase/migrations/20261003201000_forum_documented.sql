@@ -317,6 +317,7 @@ CREATE TABLE public.private_thread_participants (
     joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     last_read_at TIMESTAMPTZ,
+    is_following BOOLEAN NOT NULL DEFAULT TRUE ,
 
     PRIMARY KEY (thread_id, user_id)
 );
@@ -453,8 +454,7 @@ BEFORE UPDATE ON public.private_messages
 FOR EACH ROW
 EXECUTE FUNCTION public.private_set_updated_at();
 
-ALTER TABLE public.private_thread_participants
-ADD COLUMN is_following BOOLEAN NOT NULL DEFAULT TRUE;
+
 
 -- FUNCTION: Move private_threads.last_message_at forward to the inserted message timestamp.
 CREATE OR REPLACE FUNCTION public.private_messages_after_insert()

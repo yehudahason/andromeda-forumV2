@@ -61,7 +61,7 @@ func (h *Handler) FollowThreadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, err := h.Auth.GetUser(r)
+	user, err := h.Auth.GetUser(r)
 	if err != nil {
 		if errors.Is(err, auth.ErrUnauthorized) {
 			w.Header().Set("WWW-Authenticate", "Bearer")
@@ -74,7 +74,7 @@ func (h *Handler) FollowThreadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.FollowThread(r.Context(), userID.ID, threadID)
+	err = h.FollowThread(r.Context(), user.ID, threadID)
 	if err != nil {
 		h.Logger.Error("followThread database error", "error", err)
 		http.Error(w, "Failed to follow thread", http.StatusInternalServerError)
@@ -93,7 +93,7 @@ func (h *Handler) UnfollowThreadHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	userID, err := h.Auth.GetUser(r)
+	user, err := h.Auth.GetUser(r)
 	if err != nil {
 		if errors.Is(err, auth.ErrUnauthorized) {
 			w.Header().Set("WWW-Authenticate", "Bearer")
@@ -106,7 +106,7 @@ func (h *Handler) UnfollowThreadHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	err = h.UnfollowThread(r.Context(), userID.ID, threadID)
+	err = h.UnfollowThread(r.Context(), user.ID, threadID)
 	if err != nil {
 		h.Logger.Error("unfollowThread database error", "error", err)
 		http.Error(w, "Failed to unfollow thread", http.StatusInternalServerError)
@@ -227,7 +227,7 @@ func (h *Handler) FollowPrivateThreadHandler(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	userID, err := h.Auth.GetUser(r)
+	user, err := h.Auth.GetUser(r)
 	if err != nil {
 		if errors.Is(err, auth.ErrUnauthorized) {
 			w.Header().Set("WWW-Authenticate", "Bearer")
@@ -240,7 +240,7 @@ func (h *Handler) FollowPrivateThreadHandler(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	err = h.FollowPrivateThread(r.Context(), userID.ID, threadID)
+	err = h.FollowPrivateThread(r.Context(), user.ID, threadID)
 	if err != nil {
 		h.Logger.Error("followPrivateThread database error", "error", err)
 		http.Error(w, "Failed to follow private thread", http.StatusInternalServerError)
@@ -257,7 +257,7 @@ func (h *Handler) UnfollowPrivateThreadHandler(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	userID, err := h.Auth.GetUser(r)
+	user, err := h.Auth.GetUser(r)
 	if err != nil {
 		if errors.Is(err, auth.ErrUnauthorized) {
 			w.Header().Set("WWW-Authenticate", "Bearer")
@@ -270,7 +270,7 @@ func (h *Handler) UnfollowPrivateThreadHandler(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	err = h.UnfollowPrivateThread(r.Context(), userID.ID, threadID)
+	err = h.UnfollowPrivateThread(r.Context(), user.ID, threadID)
 	if err != nil {
 		h.Logger.Error("unfollowPrivateThread database error", "error", err)
 		http.Error(w, "Failed to unfollow private thread", http.StatusInternalServerError)

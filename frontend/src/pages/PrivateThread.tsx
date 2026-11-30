@@ -164,7 +164,7 @@ export default function PrivateThread() {
               <div
                 id={String(message.id)}
                 key={message.id}
-                className="flex relative bg-neutral-600 gap-4 rounded-lg border border-gray-700 py-2 px-2"
+                className={`flex relative bg-neutral-600 gap-4 rounded-lg border border-gray-700 ${index === 0 ? "pb-10" : ""} p-2`}
               >
                 {message.sender_id === user?.id && (
                   <>
@@ -214,29 +214,45 @@ export default function PrivateThread() {
                   <h4 className="text-center whitespace-nowrap min-w-20">
                     {message.sender_name}
                   </h4>
-                  {GetAvatar({
-                    name: message.sender_name,
-                    image: message.sender_image,
-                    size: 40,
-                  })}
+                  <a
+                    title="Go to Profile"
+                    href={`/users/${message.sender_id}/threads`}
+                  >
+                    {GetAvatar({
+                      name: message.sender_name,
+                      image: message.sender_image,
+                      size: 56,
+                    })}
+                  </a>
                 </div>
-                <div className="relative flex w-full flex-col gap-6 justify-end ">
-                  {index === 0 && (
-                    <h2 className=" w-full pr-4 text-xl font-bold whitespace-nowrap">
-                      {data?.messages[0]?.thread_title}
-                    </h2>
-                  )}
-
-                  <HtmlContent html={message.content} />
-                  <div className="flex sm:flex-row flex-col gap-2 justify-around items-center">
+                <div className="relative min-w-0 flex w-full flex-col gap-2  ">
+                  <div
+                    className={
+                      index === 0 ? "flex visible flex-col gap-0" : "invisible"
+                    }
+                  >
                     <p className="text-center text-gray-200">
                       {formatDateFull(message.created_at)}
                     </p>
+                    <h2 className="w-full  -mt-2 text-xl font-bold break-all">
+                      {data?.messages[0]?.thread_title}
+                    </h2>
+                  </div>
+
+                  <HtmlContent html={message.content} />
+                  <div className="flex sm:flex-row flex-col gap-2 justify-center items-center">
                     {index === 0 && (
-                      <FollowPrivateButton
-                        threadID={message.thread_id}
-                        isFollowing={data.is_following}
-                      />
+                      <div className="sm:absolute sm:left-8 sm:-bottom-9">
+                        <FollowPrivateButton
+                          threadID={message.thread_id}
+                          isFollowing={data.is_following}
+                        />
+                      </div>
+                    )}
+                    {index !== 0 && (
+                      <p className="  text-center text-gray-200">
+                        {formatDateFull(message.created_at)}
+                      </p>
                     )}
                   </div>
                 </div>

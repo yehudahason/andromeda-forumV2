@@ -7,12 +7,13 @@ import { useEffect, useMemo } from "react";
 import Pagination from "../components/Paginatiom";
 import { GetAvatar } from "../utils/GetAvatar";
 import { deletePrivateThread } from "../fetchMethods/privateMessagesEndpoints/deletePrivateThread";
-
+import { truncateHtml } from "../utils/truncateHtml";
 import { deleteAllPrivateThreads } from "../fetchMethods/privateMessagesEndpoints/deleteAllPrivateThreads";
-function stripHTML(html: string): string {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  return doc.body.textContent ?? "";
-}
+import HtmlContent from "../components/HtmlContent";
+// function stripHTML(html: string): string {
+//   const doc = new DOMParser().parseFromString(html, "text/html");
+//   return doc.body.textContent ?? "";
+// }
 
 export default function PrivateInbox() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -197,7 +198,7 @@ export default function PrivateInbox() {
                 <section
                   key={thread.id}
                   className={`
-                  flex items-center gap-6
+                  flex  gap-6
                    p-4
                   transition-colors
                   last:border-b-0
@@ -224,17 +225,36 @@ export default function PrivateInbox() {
                   </button>
 
                   {/* Avatar */}
-                  {GetAvatar({
-                    name: thread.created_by_name ?? "",
-                    image: thread.created_by_image ?? "",
-                    size: 40,
-                  })}
+                  <div className="flex  h-full items-center gap-2 mt-2 flex-col">
+                    <p>אל: {thread.recipient_name}</p>
+                    <a
+                      title="Go to Profile"
+                      href={`/users/${thread.recipient_id}/threads`}
+                    >
+                      {GetAvatar({
+                        name: thread.recipient_name ?? "",
+                        image: thread.recipient_image,
+                        size: 30,
+                      })}
+                    </a>
+                    <p>מאת: {thread.created_by_name}</p>
+                    <a
+                      title="Go to Profile"
+                      href={`/users/${thread.created_by}/threads`}
+                    >
+                      {GetAvatar({
+                        name: thread.created_by_name ?? "",
+                        image: thread.created_by_image,
+                        size: 30,
+                      })}
+                    </a>
+                  </div>
                   {/* Conversation details */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center mb-4">
                       <h2
                         className={`
-                        truncate text-base pl-4
+                        break-all min-w-0 pl-4 text-lg
                         ${unread ? "font-bold" : "font-medium"}
                       `}
                       >
@@ -261,17 +281,19 @@ export default function PrivateInbox() {
                       to={`/private/${thread.id}`}
                       className={`
       
-                      mt-1 truncate text-sm
+                      mt-1 break-all text-sm
                        text-gray-100
                        mb-2
                     `}
                     >
-                      {stripHTML(thread?.last_message_content ?? "") ??
-                        "אין הודעות להצגה"}
+                      הודעה אחרונה:
+                      <HtmlContent
+                        html={truncateHtml(thread?.last_message_content ?? "")}
+                      />
                     </Link>
 
                     {/* Date */}
-                    <div className="shrink-0 text-xs text-gray-300">
+                    <div className="shrink-0 text-center  text-xs text-gray-300">
                       {formatDateFull(
                         thread.last_message_at ?? thread.created_at,
                       )}

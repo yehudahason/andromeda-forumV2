@@ -221,7 +221,7 @@ export default function PrivateThread() {
                   </>
                 )}
 
-                <div className="mb-2 flex sm:max-w-24 sm:min-w-20 max-w-12 flex-col items-center justify-center gap-3 py-4 pr-1">
+                <div className="mb-2 flex sm:max-w-24 sm:min-w-22 max-w-12 flex-col items-center justify-center gap-3 py-4 pr-1">
                   <h4 className="text-center sm:whitespace-nowrap  break-word ">
                     {message.sender_name}
                   </h4>
@@ -279,7 +279,7 @@ export default function PrivateThread() {
                       </div>
                     )}
                     {index !== 0 && (
-                      <div className="flex sm:flex-row flex-col items-center justify-center gap-3 ">
+                      <div className="flex sm:flex-row flex-col items-center justify-center gap-5 ">
                         <button
                           onClick={() =>
                             setShowCite({

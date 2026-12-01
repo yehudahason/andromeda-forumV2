@@ -21,6 +21,8 @@ import { useUserStore } from "../stores/userStore";
 import type { EditPrivateMessageProps } from "./EditPrivateMessage";
 import EditPrivateMessage from "./EditPrivateMessage";
 import FollowPrivateButton from "../components/FollowPrivateButton";
+import type { CitePrivateMessageProps } from "./CitePrivateMessage";
+import CitePrivateMessage from "./CitePrivateMessage";
 
 export default function PrivateThread() {
   const location = useLocation();
@@ -37,6 +39,9 @@ export default function PrivateThread() {
   const validThreadID = Number.isSafeInteger(threadID) && threadID > 0;
 
   const [showEdit, setShowEdit] = useState<EditPrivateMessageProps | null>(
+    null,
+  );
+  const [showCite, setShowCite] = useState<CitePrivateMessageProps | null>(
     null,
   );
   const { data, isLoading, isError, error, isFetching, refetch } = useQuery({
@@ -79,7 +84,8 @@ export default function PrivateThread() {
   }
   //Scroll to id
   useEffect(() => {
-    if (!data?.messages.length || !location.hash) return;
+    if (showCite || showEdit || !data?.messages.length || !location.hash)
+      return;
 
     const id = decodeURIComponent(location.hash.slice(1));
 
@@ -91,7 +97,7 @@ export default function PrivateThread() {
         block: "center",
       });
     }
-  }, [data, location.hash]);
+  }, [data, location.hash, showCite, showEdit]);
   useEffect(() => {
     if (!data || !threadID) return;
     console.log(data);
@@ -129,9 +135,13 @@ export default function PrivateThread() {
       </div>
     );
   }
-
+  //Edit Mode
   if (showEdit) {
     return <EditPrivateMessage {...showEdit} setShowEdit={setShowEdit} />;
+  }
+  //Quote Mode
+  if (showCite) {
+    return <CitePrivateMessage {...showCite} setShowCite={setShowCite} />;
   }
   return (
     <div
@@ -210,8 +220,9 @@ export default function PrivateThread() {
                     </button>
                   </>
                 )}
-                <div className="mb-2 flex flex-col items-center justify-center gap-3 py-4 pr-1">
-                  <h4 className="text-center whitespace-nowrap min-w-20">
+
+                <div className="mb-2 flex sm:max-w-24 sm:min-w-20 max-w-12 flex-col items-center justify-center gap-3 py-4 pr-1">
+                  <h4 className="text-center sm:whitespace-nowrap  break-word ">
                     {message.sender_name}
                   </h4>
                   <a
@@ -221,7 +232,7 @@ export default function PrivateThread() {
                     {GetAvatar({
                       name: message.sender_name,
                       image: message.sender_image,
-                      size: 56,
+                      size: 36,
                     })}
                   </a>
                 </div>
@@ -242,17 +253,55 @@ export default function PrivateThread() {
                   <HtmlContent html={message.content} />
                   <div className="flex sm:flex-row flex-col gap-2 justify-center items-center">
                     {index === 0 && (
-                      <div className="sm:absolute sm:left-8 sm:-bottom-9">
+                      <div className="sm:absolute flex flex-row-reverse  gap-3 sm:left-8 sm:-bottom-9">
                         <FollowPrivateButton
                           threadID={message.thread_id}
                           isFollowing={data.is_following}
                         />
+                        <button
+                          onClick={() =>
+                            setShowCite({
+                              name: message.sender_name,
+                              t: threadID,
+                              content: message.content,
+                            })
+                          }
+                          title="Quote Message"
+                          className="cursor-pointer flex justify-center items-center bg-transparent border-0 z-2 right-40"
+                        >
+                          <div className="flex justify-center items-center gap-2">
+                            <span>ציטוט</span>
+                            <span className="p-1 px-2 rounded bg-neutral-400">
+                              ✓
+                            </span>
+                          </div>
+                        </button>
                       </div>
                     )}
                     {index !== 0 && (
-                      <p className="  text-center text-gray-200">
-                        {formatDateFull(message.created_at)}
-                      </p>
+                      <div className="flex sm:flex-row flex-col items-center justify-center gap-3 ">
+                        <button
+                          onClick={() =>
+                            setShowCite({
+                              name: message.sender_name,
+                              t: threadID,
+                              content: message.content,
+                            })
+                          }
+                          title="Quote Message"
+                          className="cursor-pointer flex justify-center items-center bg-transparent border-0 z-2 right-40"
+                        >
+                          <div className="flex justify-center items-center gap-2">
+                            <span>ציטוט</span>
+                            <span className="p-1 px-2 rounded bg-neutral-400">
+                              ✓
+                            </span>
+                          </div>
+                        </button>
+                        <p className="flex justify-center   text-center text-gray-200">
+                          {formatDateFull(message.created_at)}
+                        </p>
+                      </div>
                     )}
                   </div>
                 </div>

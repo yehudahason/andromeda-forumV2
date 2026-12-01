@@ -61,7 +61,7 @@ export default function HtmlContent({
         overflow-hidden
         break-all
 
-        [&_p:empty]:min-h-[1lh]
+        [&_p:empty]:min-h-lh
 
         [&_a]:text-sky-400
         [&_a]:underline

@@ -225,8 +225,8 @@ export default function PrivateInbox() {
                   </button>
 
                   {/* Avatar */}
-                  <div className="flex  h-full items-center gap-2 mt-2 flex-col">
-                    <p>אל: {thread.recipient_name}</p>
+                  <div className="flex max-w-18 sm:max-w-30 wrap-break-word h-full items-center gap-2 mt-2 flex-col">
+                    <p className="text-center">אל: {thread.recipient_name}</p>
                     <a
                       title="Go to Profile"
                       href={`/users/${thread.recipient_id}/threads`}
@@ -237,7 +237,7 @@ export default function PrivateInbox() {
                         size: 30,
                       })}
                     </a>
-                    <p>מאת: {thread.created_by_name}</p>
+                    <p className="text-center">מאת: {thread.created_by_name}</p>
                     <a
                       title="Go to Profile"
                       href={`/users/${thread.created_by}/threads`}
@@ -250,7 +250,7 @@ export default function PrivateInbox() {
                     </a>
                   </div>
                   {/* Conversation details */}
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 flex-col flex justify-between">
                     <div className="flex items-center mb-4">
                       <h2
                         className={`

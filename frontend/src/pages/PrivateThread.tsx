@@ -174,7 +174,7 @@ export default function PrivateThread() {
               <div
                 id={String(message.id)}
                 key={message.id}
-                className={`flex relative bg-neutral-600 gap-4 rounded-lg border border-gray-700 ${index === 0 ? "pb-10" : ""} p-2`}
+                className={`flex relative bg-neutral-600 gap-4 rounded-lg border border-gray-700   p-2`}
               >
                 {message.sender_id === user?.id && (
                   <>
@@ -199,25 +199,6 @@ export default function PrivateThread() {
                         alt=""
                       />
                     </button>
-                    {/* Edit link */}
-                    <button
-                      onClick={() =>
-                        setShowEdit({
-                          t: threadID,
-                          id: message.id,
-                          content: message.content,
-                          page: page,
-                        })
-                      }
-                      title="Edit Message"
-                      className="cursor-pointer  border-0 z-2 absolute left-3 bottom-3 bg-transparent"
-                    >
-                      <img
-                        className=" w-4 h-4"
-                        src={`${baseUrl}edit.png`}
-                        alt=""
-                      />
-                    </button>
                   </>
                 )}
 
@@ -236,7 +217,7 @@ export default function PrivateThread() {
                     })}
                   </a>
                 </div>
-                <div className="relative min-w-0 flex w-full flex-col gap-2  ">
+                <div className="relative min-w-0 justify-between flex w-full flex-col gap-2    ">
                   <div
                     className={
                       index === 0 ? "flex visible flex-col gap-0" : "invisible"
@@ -251,13 +232,10 @@ export default function PrivateThread() {
                   </div>
 
                   <HtmlContent html={message.content} />
-                  <div className="flex sm:flex-row flex-col gap-2 justify-center items-center">
-                    {index === 0 && (
-                      <div className="sm:absolute flex flex-row-reverse  gap-3 sm:left-8 sm:-bottom-9">
-                        <FollowPrivateButton
-                          threadID={message.thread_id}
-                          isFollowing={data.is_following}
-                        />
+
+                  {index === 0 && (
+                    <div className="border-t border-t-neutral-400 pt-2 flex gap-2 justify-between  ">
+                      <div className="flex justify-center items-center gap-6 ">
                         <button
                           onClick={() =>
                             setShowCite({
@@ -276,10 +254,39 @@ export default function PrivateThread() {
                             </span>
                           </div>
                         </button>
+                        {/* Edit link */}
+
+                        {message.sender_id === user?.id && (
+                          <button
+                            onClick={() =>
+                              setShowEdit({
+                                t: threadID,
+                                id: message.id,
+                                content: message.content,
+                                page: page,
+                              })
+                            }
+                            title="Edit Message"
+                            className="cursor-pointer  border-0 z-2  left-3 bottom-3 bg-transparent"
+                          >
+                            <img
+                              className=" w-6 h-6"
+                              src={`${baseUrl}edit.png`}
+                              alt=""
+                            />
+                          </button>
+                        )}
                       </div>
-                    )}
-                    {index !== 0 && (
-                      <div className="flex sm:flex-row flex-col items-center justify-center gap-5 ">
+                      <FollowPrivateButton
+                        threadID={message.thread_id}
+                        isFollowing={data.is_following}
+                      />
+                    </div>
+                  )}
+
+                  {index !== 0 && (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex pt-2 border-t border-t-neutral-400 items-center  sm:gap-5 gap-2">
                         <button
                           onClick={() =>
                             setShowCite({
@@ -293,17 +300,39 @@ export default function PrivateThread() {
                         >
                           <div className="flex justify-center items-center gap-2">
                             <span>ציטוט</span>
-                            <span className="p-1 px-2 rounded bg-neutral-400">
+                            <span className="sm:p-1 sm:px-2 px-1 py-0.5 rounded bg-neutral-400">
                               ✓
                             </span>
                           </div>
                         </button>
-                        <p className="flex justify-center   text-center text-gray-200">
-                          {formatDateFull(message.created_at)}
-                        </p>
+                        {/* Edit link */}
+
+                        {message.sender_id === user?.id && (
+                          <button
+                            onClick={() =>
+                              setShowEdit({
+                                t: threadID,
+                                id: message.id,
+                                content: message.content,
+                                page: page,
+                              })
+                            }
+                            title="Edit Message"
+                            className="cursor-pointer  border-0 z-2  left-3 bottom-3 bg-transparent"
+                          >
+                            <img
+                              className=" w-6 h-6"
+                              src={`${baseUrl}edit.png`}
+                              alt=""
+                            />
+                          </button>
+                        )}
                       </div>
-                    )}
-                  </div>
+                      <p className="flex justify-center   text-center text-gray-200">
+                        {formatDateFull(message.created_at)}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

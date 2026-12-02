@@ -1,5 +1,5 @@
 import { type SubmitEvent, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useSearchParams } from "react-router-dom";
 
@@ -299,6 +299,9 @@ export default function AuthPage() {
             {mode === "login" ? "הרשם" : "התחבר"}
           </button>
         </div>
+        <Link to="/forgot-password" className="text-sky-400 underline">
+          שכחתי סיסמה
+        </Link>
       </div>
     </div>
   );

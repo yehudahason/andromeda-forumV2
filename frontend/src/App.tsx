@@ -24,6 +24,9 @@ import AllNotification from "./pages/AllNotification";
 import UserThreads from "./pages/UserThreads";
 import UserReplies from "./pages/UserReplies";
 import CiteReply from "./pages/CiteReply";
+import MainLayout from "./components/MainLayout";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 export default function App() {
   // const navigate = useNavigate();
@@ -85,53 +88,58 @@ export default function App() {
   }, [setUser]);
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/auth" element={<AuthPage />} />
-      <Route path="/forum/:f" element={<ForumPage />} />
-      <Route path="/newposts" element={<NewPosts />} />
-      <Route path="/privatethread/:userid" element={<NewPrivateThread />} />
-      <Route path="/privatemessage/:tid" element={<NewPrivateMessage />} />
-      <Route path="/forum/:f/:t" element={<ThreadPage />} />
-      <Route path="/inbox/" element={<PrivateInbox />} />
-      <Route path="/notification/" element={<AllNotification />} />
-      <Route path="/private/:tid" element={<PrivateThread />} />
-      <Route path="/users/:userId/threads" element={<UserThreads />} />
-      <Route path="/users/:userId/replies" element={<UserReplies />} />
-      <Route
-        path="/post/:f"
-        element={
-          // <AuthGuard>
-          <NewThread />
-          // </AuthGuard>
-        }
-      />
-      <Route
-        path="/editThread/:f/:t"
-        element={
-          // <AuthGuard>
-          <EditThread />
-          // </AuthGuard>
-        }
-      />
-      <Route
-        path="/post/:f/:t"
-        element={
-          // <AuthGuard>
-          <NewReply />
-          // </AuthGuard>
-        }
-      />
-      <Route
-        path="/editReply/:f/:t/:id"
-        element={
-          // <AuthGuard>
-          <EditReply />
-          // </AuthGuard>
-        }
-      />
-      <Route path="/citeReply/:f/:t/:id" element={<CiteReply />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/upload" element={<UploadImage />} />
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/forum/:f" element={<ForumPage />} />
+        <Route path="/newposts" element={<NewPosts />} />
+        <Route path="/privatethread/:userid" element={<NewPrivateThread />} />
+        <Route path="/privatemessage/:tid" element={<NewPrivateMessage />} />
+        <Route path="/forum/:f/:t" element={<ThreadPage />} />
+        <Route path="/inbox/" element={<PrivateInbox />} />
+        <Route path="/notification/" element={<AllNotification />} />
+        <Route path="/private/:tid" element={<PrivateThread />} />
+        <Route path="/users/:userId/threads" element={<UserThreads />} />
+        <Route path="/users/:userId/replies" element={<UserReplies />} />
+        <Route
+          path="/post/:f"
+          element={
+            // <AuthGuard>
+            <NewThread />
+            // </AuthGuard>
+          }
+        />
+        <Route
+          path="/editThread/:f/:t"
+          element={
+            // <AuthGuard>
+            <EditThread />
+            // </AuthGuard>
+          }
+        />
+        <Route
+          path="/post/:f/:t"
+          element={
+            // <AuthGuard>
+            <NewReply />
+            // </AuthGuard>
+          }
+        />
+        <Route
+          path="/editReply/:f/:t/:id"
+          element={
+            // <AuthGuard>
+            <EditReply />
+            // </AuthGuard>
+          }
+        />
+        <Route path="/citeReply/:f/:t/:id" element={<CiteReply />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/upload" element={<UploadImage />} />
+      </Route>
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route path="*" element={<NotFound />} />
     </Routes>

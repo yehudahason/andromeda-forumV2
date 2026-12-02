@@ -589,6 +589,70 @@ CREATE TABLE public.thread_follows (
     PRIMARY KEY (user_id, thread_id)
 );
 
+
+CREATE TABLE public.articles (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    author_id UUID REFERENCES public.profiles(id)
+        ON DELETE SET NULL,
+
+    thread_id BIGINT UNIQUE REFERENCES public.threads(id)
+        ON DELETE SET NULL,
+
+    title TEXT NOT NULL
+        CHECK (char_length(trim(title)) BETWEEN 1 AND 300),
+
+    slug TEXT NOT NULL UNIQUE
+        CHECK (char_length(trim(slug)) BETWEEN 1 AND 300),
+
+    summary TEXT NOT NULL DEFAULT '',
+
+    content TEXT NOT NULL DEFAULT '',
+
+    image_url TEXT,
+
+    status TEXT NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'published')),
+
+    views BIGINT NOT NULL DEFAULT 0
+        CHECK (views >= 0),
+
+    published_at TIMESTAMPTZ,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+
+    CONSTRAINT articles_publication_check CHECK (
+        (status = 'draft' AND published_at IS NULL)
+        OR
+        (status = 'published' AND published_at IS NOT NULL)
+    )
+);
+
+
+ALTER TABLE public.articles
+ADD CONSTRAINT articles_published_content_check
+CHECK (
+    status = 'draft'
+    OR char_length(btrim(content)) > 0
+);
+
+ALTER TABLE public.articles
+ADD CONSTRAINT articles_content_length_check
+CHECK (char_length(content) <= 500000);
+
+ALTER TABLE public.articles
+ADD CONSTRAINT articles_summary_length_check
+CHECK (char_length(summary) <= 2000);
+
+CREATE INDEX articles_published_idx
+ON public.articles (published_at DESC, id DESC)
+WHERE status = 'published';
+
+CREATE INDEX articles_author_idx
+ON public.articles (author_id);
+
 CREATE INDEX thread_follows_thread_idx
 ON public.thread_follows (thread_id);
 
@@ -798,6 +862,52 @@ BEFORE UPDATE
 ON replies
 FOR EACH ROW
 EXECUTE FUNCTION forum_set_updated_at();
+
+
+CREATE TRIGGER articles_set_updated_at
+BEFORE UPDATE OF
+    title,
+    slug,
+    summary,
+    content,
+    image_url,
+    status,
+    published_at,
+    thread_id
+ON public.articles
+FOR EACH ROW
+EXECUTE FUNCTION public.forum_set_updated_at();
+
+
+CREATE OR REPLACE FUNCTION public.forum_validate_article_insert()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+    IF NEW.author_id IS NULL THEN
+        RAISE EXCEPTION 'Article author cannot be NULL';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.profiles AS p
+        WHERE p.id = NEW.author_id
+          AND p.auth_user_id = NEW.author_id
+    ) THEN
+        RAISE EXCEPTION 'Article author must be an active user';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER articles_validate_insert
+BEFORE INSERT ON public.articles
+FOR EACH ROW
+EXECUTE FUNCTION public.forum_validate_article_insert();
+
+
 
 -- FUNCTION: Require active thread author; initialize reply count and last-post metadata.
 CREATE OR REPLACE FUNCTION forum_prepare_thread_insert()
@@ -1406,6 +1516,37 @@ REFERENCING OLD TABLE AS deleted_threads
 FOR EACH STATEMENT
 EXECUTE FUNCTION forum_after_thread_delete();
 
+
+CREATE OR REPLACE FUNCTION public.forum_protect_article_fields()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+    IF NEW.id IS DISTINCT FROM OLD.id THEN
+        RAISE EXCEPTION 'Article id cannot be changed';
+    END IF;
+
+    IF NEW.author_id IS DISTINCT FROM OLD.author_id
+       AND NEW.author_id IS NOT NULL THEN
+        RAISE EXCEPTION 'Article author cannot be changed';
+    END IF;
+
+    IF NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+        RAISE EXCEPTION 'Article created_at cannot be changed';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER articles_protect_fields
+BEFORE UPDATE OF id, author_id, created_at
+ON public.articles
+FOR EACH ROW
+EXECUTE FUNCTION public.forum_protect_article_fields();
+
+
 -- =========================================================
 -- COMMENTS
 -- =========================================================
@@ -1525,6 +1666,24 @@ COMMENT ON TRIGGER replies_after_insert ON replies IS 'AFTER INSERT: Update thre
 COMMENT ON TRIGGER replies_after_delete ON replies IS 'AFTER DELETE (statement): Recompute affected thread/forum data using the deleted_replies transition table.';
 COMMENT ON TRIGGER threads_after_delete ON threads IS 'AFTER DELETE (statement): Recompute affected forum data using the deleted_threads transition table.';
 
+
+COMMENT ON TABLE public.articles IS
+'Articles with optional associated forum discussions';
+
+COMMENT ON COLUMN public.articles.content IS
+'Article body stored as HTML';
+
+COMMENT ON COLUMN public.articles.slug IS
+'Unique URL-friendly article identifier';
+
+COMMENT ON COLUMN public.articles.thread_id IS
+'Optional forum thread used for article discussions';
+
+COMMENT ON COLUMN public.articles.views IS
+'Total article views';
+
+COMMENT ON COLUMN public.articles.published_at IS
+'Publication timestamp, NULL for drafts';
 -- The database consistency triggers do not replace authorization:
 -- restrict direct public/private table access and configure Supabase RLS or
 -- revoke client-facing PostgREST permissions if all access is through Go.

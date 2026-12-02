@@ -26,7 +26,7 @@ export default function ResetPassword() {
     return () => subscription.unsubscribe();
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
@@ -75,7 +75,10 @@ export default function ResetPassword() {
 
       {message && <p>{message}</p>}
 
-      <Link className="text-white" to="/">
+      <Link
+        className="text-white p-2 hover:opacity-70 bg-sky-500 rounded w-fit"
+        to="/"
+      >
         Go to Home
       </Link>
     </form>

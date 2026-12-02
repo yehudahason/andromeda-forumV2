@@ -57,6 +57,23 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 		"POST /api/forums/{forumID}/threads/{threadID}/replies",
 		h.CreateReply,
 	)
+
+	// Public articles
+	mux.HandleFunc("GET /api/articles", h.GetArticles)
+	mux.HandleFunc("GET /api/articles/{slug}", h.GetArticle)
+
+	// Article management
+	mux.HandleFunc("POST /api/articles", h.CreateArticle)
+	mux.HandleFunc("PATCH /api/articles/{id}", h.UpdateArticle)
+	mux.HandleFunc("DELETE /api/articles/{id}", h.DeleteArticle)
+
+	// Administrative articles
+	mux.HandleFunc("GET /api/admin/articles", h.GetAdminArticles)
+	mux.HandleFunc("GET /api/admin/articles/{id}", h.GetAdminArticle)
+
+	// Publication
+	mux.HandleFunc("POST /api/articles/{id}/publish", h.PublishArticle)
+	mux.HandleFunc("POST /api/articles/{id}/unpublish", h.UnpublishArticle)
 	//Private messages endpionts
 	h.RegisterPrivateRoutes(mux)
 	return mux

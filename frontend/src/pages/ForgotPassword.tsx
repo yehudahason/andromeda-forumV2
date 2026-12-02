@@ -6,7 +6,7 @@ export default function ForgotPassword() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
@@ -14,7 +14,7 @@ export default function ForgotPassword() {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo,
     });
-    console.log(redirectTo);
+    // console.log(redirectTo);
     setLoading(false);
 
     if (error) {

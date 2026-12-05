@@ -27,6 +27,7 @@ import CiteReply from "./pages/CiteReply";
 import MainLayout from "./components/MainLayout";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import NewArticle from "./pages/NewArticle";
 
 export default function App() {
   // const navigate = useNavigate();
@@ -135,6 +136,7 @@ export default function App() {
         />
         <Route path="/citeReply/:f/:t/:id" element={<CiteReply />} />
         <Route path="/about" element={<About />} />
+        <Route path="/articles/post" element={<NewArticle />} />
         <Route path="/upload" element={<UploadImage />} />
       </Route>
       <Route path="/forgot-password" element={<ForgotPassword />} />

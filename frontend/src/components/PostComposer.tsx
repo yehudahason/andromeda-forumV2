@@ -18,19 +18,27 @@ export type Post = {
   name?: string;
   content: string | undefined;
   notify: boolean;
+  slug?: string;
+  image_url?: string | null;
+  summary?: string;
+  thread_id?: number | null;
 };
 type PostComposerProps = {
   post?: Post;
-  mode: "thread" | "reply" | "private";
+  mode: "thread" | "reply" | "private" | "article";
   onSubmit: (data: Post) => void;
   submitText?: string;
   // initialContent?: string;
   disabled: boolean;
-  threadID?: number;
+  threadID?: number; //Thread id toggle follow
 };
 
 type BlockMode = "normal" | "h2" | "h3";
 type ListMode = "none" | "bullet" | "numbered";
+
+const INPUT_CLASSES =
+  "box-border w-full rounded-[5px] border border-[#888] bg-[#505050] px-2.5 py-2 " +
+  "text-[17px] text-white outline-none focus:border-[#aaa]";
 
 const CODE_CLASS =
   "bg-[#222] text-[#09bcdc] text-left [direction:ltr] " +
@@ -156,6 +164,8 @@ export default function PostComposer({
   const baseUrl = import.meta.env.BASE_URL;
   // Is It Thread
   const isThread = mode === "thread";
+  const isArticle = mode === "article";
+  const hasTitle = isThread || isArticle;
   const updateToolbarStates = useCallback((currentEditor: Editor) => {
     if (!currentEditor) return;
 
@@ -183,8 +193,8 @@ export default function PostComposer({
     setIsCodeActive(currentEditor.isActive("codeBlock"));
   }, []);
 
-  function addCite(str: string, name: string): string {
-    if (!post?.name) return str;
+  const addCite = useCallback((str: string, name: string): string => {
+    if (!name) return str;
     const safeName = name
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -197,7 +207,7 @@ export default function PostComposer({
     </blockquote>
     <p></p>
   `;
-  }
+  }, []);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -251,12 +261,13 @@ export default function PostComposer({
 
   useEffect(() => {
     if (!editor || !post) return;
-    editor.commands.setContent(addCite(post.content ?? "", post?.name ?? ""), {
+    const content = post.content ?? "";
+    editor.commands.setContent(isArticle ? content : addCite(content, post.name ?? ""), {
       emitUpdate: false,
     });
 
     editor.commands.focus("end");
-  }, [editor, post, addCite]);
+  }, [editor, post, addCite, isArticle]);
 
   const executeStyle = useCallback(
     (style: "bold" | "italic" | "underline") => {
@@ -414,6 +425,21 @@ export default function PostComposer({
       if (!editor) return;
       if (disabled) return;
 
+      let articleFields: Pick<Post, "slug" | "image_url" | "summary" | "thread_id"> = {};
+      if (isArticle) {
+        const formData = new FormData(e.currentTarget);
+        const slug = String(formData.get("slug") ?? "").trim();
+        const threadId = String(formData.get("thread_id") ?? "").trim();
+        if (!slug) return;
+
+        articleFields = {
+          slug,
+          image_url: String(formData.get("image_url") ?? "").trim() || null,
+          summary: String(formData.get("summary") ?? "").trim(),
+          thread_id: threadId ? Number(threadId) : null,
+        };
+      }
+
       //LTR or RTL wrapper
       const html = `
       <div dir="${direction}" style="text-align:${
@@ -424,9 +450,10 @@ export default function PostComposer({
     `;
 
       //UnFollow thread if not notify
-      if (!isThread && !notify) unFollow(threadID ?? null);
+      if (!hasTitle && !notify) unFollow(threadID ?? null);
       onSubmit({
-        title: isThread ? title : undefined,
+        ...articleFields,
+        title: hasTitle ? title : undefined,
         content: html,
         notify,
       });
@@ -436,7 +463,8 @@ export default function PostComposer({
       unFollow,
       disabled,
       editor,
-      isThread,
+      hasTitle,
+      isArticle,
       notify,
       onSubmit,
       title,
@@ -453,7 +481,7 @@ export default function PostComposer({
         dir="rtl"
         className="mx-auto mt-8 w-full max-w-[1280px] rounded-lg bg-[#505050] sm:px-4 px-1 py-8 text-white"
       >
-        {isThread && (
+        {hasTitle && (
           <div className="mb-[22px]">
             <label htmlFor="post-title" className="mb-2 flex gap-1 text-[15px]">
               <span>כותרת </span>
@@ -472,22 +500,58 @@ export default function PostComposer({
                 }
               }}
               required
-              className="
-                  box-border
-                  h-[60px]
-                  w-full
-                  rounded-[5px]
-                  border
-                  border-[#888]
-                  bg-[#505050]
-                  px-2.5
-                  py-2
-                  text-[17px]
-                  text-white
-                  outline-none
-                  focus:border-[#aaa]
-                "
+              className={`${INPUT_CLASSES} h-[60px]`}
             />
+          </div>
+        )}
+
+        {isArticle && (
+          <div className="mb-[22px] grid gap-4 sm:grid-cols-2">
+            <label className="block text-[15px]">
+              <span className="mb-2 block">
+                מזהה כתובת (Slug) <span className="mr-1.5 text-red-700">חובה</span>
+              </span>
+              <input
+                name="slug"
+                dir="ltr"
+                defaultValue={post?.slug ?? ""}
+                required
+                pattern=".*\S.*"
+                className={`${INPUT_CLASSES} h-[60px]`}
+              />
+            </label>
+            <label className="block text-[15px]">
+              <span className="mb-2 block">כתובת תמונה</span>
+              <input
+                name="image_url"
+                type="url"
+                dir="ltr"
+                defaultValue={post?.image_url ?? ""}
+                className={`${INPUT_CLASSES} h-[60px]`}
+              />
+            </label>
+            <label className="block text-[15px]">
+              <span className="mb-2 block">מזהה נושא מקושר</span>
+              <input
+                name="thread_id"
+                type="number"
+                min={1}
+                max={Number.MAX_SAFE_INTEGER}
+                step={1}
+                dir="ltr"
+                defaultValue={post?.thread_id ?? ""}
+                className={`${INPUT_CLASSES} h-[60px]`}
+              />
+            </label>
+            <label className="block text-[15px] sm:col-span-2">
+              <span className="mb-2 block">תקציר</span>
+              <textarea
+                name="summary"
+                rows={3}
+                defaultValue={post?.summary ?? ""}
+                className={`${INPUT_CLASSES} resize-y`}
+              />
+            </label>
           </div>
         )}
 
@@ -664,16 +728,7 @@ export default function PostComposer({
         </div>
 
         <div
-          className="
-              flex
-              min-h-[65px]
-              items-center
-              justify-start
-              gap-2.5
-              border-b
-              border-[#666]
-              px-2.5
-            "
+          className={`${isArticle ? "hidden" : "flex"} min-h-[65px] items-center justify-start gap-2.5 border-b border-[#666] px-2.5`}
         >
           <label className="relative inline-block h-[22px] w-[42px]">
             <input
@@ -734,7 +789,7 @@ export default function PostComposer({
           >
             {disabled
               ? "שולח..."
-              : (submitText ?? (isThread ? "פרסם נושא" : "שלח תגובה"))}
+              : (submitText ?? (isArticle ? "שמור מאמר" : isThread ? "פרסם נושא" : "שלח תגובה"))}
           </button>
         </div>
 

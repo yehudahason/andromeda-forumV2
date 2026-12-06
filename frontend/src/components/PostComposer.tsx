@@ -21,7 +21,8 @@ export type Post = {
   slug?: string;
   image_url?: string | null;
   summary?: string;
-  thread_id?: number | null;
+  thread_id?: number | null; //Linked thread id  to article
+  thread_url?: string; //Linked thread url  to article
 };
 type PostComposerProps = {
   post?: Post;
@@ -456,7 +457,9 @@ export default function PostComposer({
         const slug = String(formData.get("slug") ?? "").trim();
         const threadInput = e.currentTarget.elements.namedItem("thread_link");
         const threadLink =
-          threadInput instanceof HTMLInputElement ? threadInput.value.trim() : "";
+          threadInput instanceof HTMLInputElement
+            ? threadInput.value.trim()
+            : "";
         const threadId = threadLink ? getThreadId(threadLink) : null;
         if (!slug) return;
         if (
@@ -576,7 +579,7 @@ export default function PostComposer({
                 inputMode="url"
                 dir="ltr"
                 placeholder="/forum/12/345"
-                defaultValue={post?.thread_id ?? ""}
+                defaultValue={post?.thread_url ?? ""}
                 onChange={(e) => e.currentTarget.setCustomValidity("")}
                 className={`${INPUT_CLASSES} h-[60px]`}
               />

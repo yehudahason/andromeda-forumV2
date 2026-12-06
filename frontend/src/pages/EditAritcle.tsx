@@ -19,7 +19,12 @@ export default function EditArticle() {
 
   const queryClient = useQueryClient();
 
-  const { data: article, isPending, isError, error } = useQuery({
+  const {
+    data: article,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ["adminArticle", articleId],
     queryFn: ({ signal }) => getAdminArticle(articleId, signal),
     enabled: validId && canEdit,
@@ -46,7 +51,11 @@ export default function EditArticle() {
   });
 
   if (!canEdit) {
-    return <p className="p-4" dir="rtl">אין הרשאה לערוך את המאמר.</p>;
+    return (
+      <p className="p-4" dir="rtl">
+        אין הרשאה לערוך את המאמר.
+      </p>
+    );
   }
 
   if (!validId) {
@@ -80,7 +89,7 @@ export default function EditArticle() {
         slug: article.slug,
         image_url: article.image_url,
         summary: article.summary,
-        thread_id: article.thread_id,
+        thread_url: `/forum/${article.forum_id}/${article.thread_id}`,
       }}
       mode="article"
       disabled={updateArticleMutation.isPending}

@@ -54,7 +54,7 @@ export default function ArticleView({ article }: { article: Article }) {
 
           {/* Summary */}
           {article.summary && (
-            <p className="mb-6 text-lg leading-8 text-zinc-300">
+            <p className="mb-6 text-lg break-all leading-8 text-zinc-300">
               {article.summary}
             </p>
           )}

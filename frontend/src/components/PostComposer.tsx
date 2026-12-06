@@ -131,6 +131,25 @@ const FORCE_CODE_LTR_CSS = `
   }
 `;
 
+function getThreadId(value: string): number | null {
+  let id = Number(value);
+  if (!/^\d+$/.test(value)) {
+    try {
+      const url = new URL(
+        value,
+        value.startsWith("/") ? window.location.origin : undefined,
+      );
+      if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+      const match = /^\/forum\/\d+\/(\d+)\/?$/.exec(url.pathname);
+      id = Number(match?.[1]);
+    } catch {
+      return null;
+    }
+  }
+
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 export default function PostComposer({
   post,
   mode,
@@ -262,9 +281,12 @@ export default function PostComposer({
   useEffect(() => {
     if (!editor || !post) return;
     const content = post.content ?? "";
-    editor.commands.setContent(isArticle ? content : addCite(content, post.name ?? ""), {
-      emitUpdate: false,
-    });
+    editor.commands.setContent(
+      isArticle ? content : addCite(content, post.name ?? ""),
+      {
+        emitUpdate: false,
+      },
+    );
 
     editor.commands.focus("end");
   }, [editor, post, addCite, isArticle]);
@@ -425,18 +447,33 @@ export default function PostComposer({
       if (!editor) return;
       if (disabled) return;
 
-      let articleFields: Pick<Post, "slug" | "image_url" | "summary" | "thread_id"> = {};
+      let articleFields: Pick<
+        Post,
+        "slug" | "image_url" | "summary" | "thread_id"
+      > = {};
       if (isArticle) {
         const formData = new FormData(e.currentTarget);
         const slug = String(formData.get("slug") ?? "").trim();
-        const threadId = String(formData.get("thread_id") ?? "").trim();
+        const threadInput = e.currentTarget.elements.namedItem("thread_link");
+        const threadLink =
+          threadInput instanceof HTMLInputElement ? threadInput.value.trim() : "";
+        const threadId = threadLink ? getThreadId(threadLink) : null;
         if (!slug) return;
+        if (
+          threadLink &&
+          threadId === null &&
+          threadInput instanceof HTMLInputElement
+        ) {
+          threadInput.setCustomValidity("יש להזין קישור לנושא בפורום");
+          threadInput.reportValidity();
+          return;
+        }
 
         articleFields = {
           slug,
           image_url: String(formData.get("image_url") ?? "").trim() || null,
           summary: String(formData.get("summary") ?? "").trim(),
-          thread_id: threadId ? Number(threadId) : null,
+          thread_id: threadId,
         };
       }
 
@@ -509,7 +546,8 @@ export default function PostComposer({
           <div className="mb-[22px] grid gap-4 sm:grid-cols-2">
             <label className="block text-[15px]">
               <span className="mb-2 block">
-                מזהה כתובת (Slug) <span className="mr-1.5 text-red-700">חובה</span>
+                מזהה כתובת (Slug){" "}
+                <span className="mr-1.5 text-red-700">חובה</span>
               </span>
               <input
                 name="slug"
@@ -531,15 +569,15 @@ export default function PostComposer({
               />
             </label>
             <label className="block text-[15px]">
-              <span className="mb-2 block">מזהה נושא מקושר</span>
+              <span className="mb-2 block">קישור לנושא בפורום</span>
               <input
-                name="thread_id"
-                type="number"
-                min={1}
-                max={Number.MAX_SAFE_INTEGER}
-                step={1}
+                name="thread_link"
+                type="text"
+                inputMode="url"
                 dir="ltr"
+                placeholder="/forum/12/345"
                 defaultValue={post?.thread_id ?? ""}
+                onChange={(e) => e.currentTarget.setCustomValidity("")}
                 className={`${INPUT_CLASSES} h-[60px]`}
               />
             </label>
@@ -789,7 +827,12 @@ export default function PostComposer({
           >
             {disabled
               ? "שולח..."
-              : (submitText ?? (isArticle ? "שמור מאמר" : isThread ? "פרסם נושא" : "שלח תגובה"))}
+              : (submitText ??
+                (isArticle
+                  ? "שמור מאמר"
+                  : isThread
+                    ? "פרסם נושא"
+                    : "שלח תגובה"))}
           </button>
         </div>
 

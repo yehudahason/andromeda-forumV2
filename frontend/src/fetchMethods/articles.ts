@@ -69,6 +69,16 @@ type RequireAtLeastOne<T> = {
 
 export type UpdateArticleInput = RequireAtLeastOne<CreateArticleInput>;
 
+export class CreateArticleError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "CreateArticleError";
+    this.status = status;
+  }
+}
+
 // =========================================================
 // Public endpoints
 // =========================================================
@@ -144,7 +154,10 @@ export async function createArticle(
 
   if (!res.ok) {
     const message = await res.text();
-    throw new Error(message || "Failed to create article");
+    throw new CreateArticleError(
+      message || "Failed to create article",
+      res.status,
+    );
   }
 
   const data: DraftArticle = await res.json();

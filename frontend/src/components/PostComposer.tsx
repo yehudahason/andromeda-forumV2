@@ -160,7 +160,10 @@ export default function PostComposer({
   threadID,
 }: PostComposerProps) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showImagePrompt, setShowImagePrompt] = useState(false);
+  const [imagePromptTarget, setImagePromptTarget] = useState<
+    "content" | "cover" | null
+  >(null);
+  const [imageUrl, setImageUrl] = useState(post?.image_url ?? "");
   const [title, setTitle] = useState(post ? post.title : "");
   const [notify, setNotify] = useState(true);
   const [bold, setBold] = useState(false);
@@ -561,16 +564,26 @@ export default function PostComposer({
                 className={`${INPUT_CLASSES} h-[60px]`}
               />
             </label>
-            <label className="block text-[15px]">
-              <span className="mb-2 block">כתובת תמונה</span>
-              <input
-                name="image_url"
-                type="url"
-                dir="ltr"
-                defaultValue={post?.image_url ?? ""}
-                className={`${INPUT_CLASSES} h-[60px]`}
-              />
-            </label>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="block min-w-0 flex-1 text-[15px]">
+                <span className="mb-2 block">כתובת תמונת המאמר</span>
+                <input
+                  name="image_url"
+                  type="url"
+                  dir="ltr"
+                  value={imageUrl}
+                  onChange={(event) => setImageUrl(event.target.value)}
+                  className={`${INPUT_CLASSES} h-[60px]`}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setImagePromptTarget("cover")}
+                className="h-[60px] rounded-[5px] bg-[#09bcdc] px-4 text-sm font-medium text-[#111] hover:bg-[#19c8e5]"
+              >
+                העלה תמונה
+              </button>
+            </div>
             <label className="block text-[15px]">
               <span className="mb-2 block">קישור לנושא בפורום</span>
               <input
@@ -731,7 +744,7 @@ export default function PostComposer({
                   )}
                 </div>
                 <EditorButton
-                  onClick={() => setShowImagePrompt(true)}
+                  onClick={() => setImagePromptTarget("content")}
                   title="Add image"
                 >
                   🖼️
@@ -957,9 +970,9 @@ export default function PostComposer({
         )}
       </form>
       <ImagePrompt
-        open={showImagePrompt}
-        onClose={() => setShowImagePrompt(false)}
-        onSubmit={addImage}
+        open={imagePromptTarget !== null}
+        onClose={() => setImagePromptTarget(null)}
+        onSubmit={imagePromptTarget === "cover" ? setImageUrl : addImage}
       />
     </>
   );

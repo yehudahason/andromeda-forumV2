@@ -29,6 +29,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NewArticle from "./pages/NewArticle";
 import AdminArticles from "./pages/AdminArticles";
+import AdminUsers from "./pages/AdminUsers";
 import Articles from "./pages/Articles";
 import ArticlePage from "./pages/ArticlePage";
 import DraftArticlePage from "./pages/DraftArticlePage";
@@ -144,6 +145,7 @@ export default function App() {
         <Route path="/articles/post" element={<NewArticle />} />
         <Route path="/upload" element={<UploadImage />} />
         <Route path="/admin/articles" element={<AdminArticles />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/articles/:id" element={<DraftArticlePage />} />
         <Route path="/articles" element={<Articles />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />

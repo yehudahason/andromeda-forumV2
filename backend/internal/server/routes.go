@@ -70,6 +70,8 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 	// Administrative articles
 	mux.HandleFunc("GET /api/admin/articles", h.GetAdminArticles)
 	mux.HandleFunc("GET /api/admin/articles/{id}", h.GetAdminArticle)
+	mux.HandleFunc("GET /api/admin/users", h.ListRoleUsers)
+	mux.HandleFunc("PATCH /api/admin/users/{id}/role", h.SetUserRole)
 
 	// Publication
 	mux.HandleFunc("POST /api/articles/{id}/publish", h.PublishArticle)

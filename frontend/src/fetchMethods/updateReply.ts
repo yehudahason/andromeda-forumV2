@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/apiUrl";
 import type { Post } from "../components/PostComposer";
 import getToken from "../lib/getToken";
 
@@ -5,7 +6,7 @@ export async function updateReply(item: Post, replyID: string) {
   const token = await getToken();
 
   const res = await fetch(
-    `https://api.pitron-halomot.org/api/replies/${replyID}`,
+    `${apiUrl}/api/replies/${replyID}`,
     {
       method: "PUT",
       headers: {

@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 
 export type CreateForumData = {
@@ -17,7 +18,6 @@ export type CreatedForum = {
 export async function createForum(
   data: CreateForumData,
 ): Promise<CreatedForum | undefined> {
-  const url = "https://api.pitron-halomot.org";
 
   let token: string;
   try {
@@ -27,7 +27,7 @@ export async function createForum(
     return;
   }
 
-  const response = await fetch(`${url}/api/forums`, {
+  const response = await fetch(`${apiUrl}/api/forums`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

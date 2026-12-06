@@ -1,11 +1,10 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 
 export async function isFollowThread(threadID: number): Promise<boolean> {
-  const url = "https://api.pitron-halomot.org";
-
   const token = await getToken();
 
-  const response = await fetch(`${url}/api/threads/${threadID}/follow`, {
+  const response = await fetch(`${apiUrl}/api/threads/${threadID}/follow`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

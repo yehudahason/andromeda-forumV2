@@ -1,10 +1,10 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 import type { ThreadDetails } from "../types";
 export async function getThreadByID(
   threadID: number,
   forumId: number,
 ): Promise<ThreadDetails> {
-  const url = "https://api.pitron-halomot.org";
   let token;
   try {
     token = await getToken();
@@ -12,7 +12,7 @@ export async function getThreadByID(
     console.log(e);
     token = null;
   }
-  const res = await fetch(`${url}/api/threads/${threadID}?f=${forumId}`, {
+  const res = await fetch(`${apiUrl}/api/threads/${threadID}?f=${forumId}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",

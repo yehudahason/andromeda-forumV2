@@ -1,12 +1,12 @@
+import { apiUrl } from "../lib/apiUrl";
 import { type User } from "../types";
 
 export async function getUserByID(
   userID: string,
   signal?: AbortSignal,
 ): Promise<User> {
-  const url = "https://api.pitron-halomot.org";
   const response = await fetch(
-    `${url}/api/users/${encodeURIComponent(userID)}`,
+    `${apiUrl}/api/users/${encodeURIComponent(userID)}`,
     {
       method: "GET",
       signal,

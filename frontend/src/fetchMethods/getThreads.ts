@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/apiUrl";
 import type { ThreadType } from "../types";
 import getToken from "../lib/getToken";
 export type ThreadListResponse = {
@@ -13,14 +14,13 @@ export async function getThreads(
   page = 1,
 ): Promise<ThreadListResponse> {
   let token;
-  const url = "https://api.pitron-halomot.org";
   try {
     token = await getToken();
   } catch (e) {
     console.log(e);
   }
   const response = await fetch(
-    `${url}/api/forums/${forumID}/threads?page=${page}`,
+    `${apiUrl}/api/forums/${forumID}/threads?page=${page}`,
     {
       method: "GET",
       headers: {

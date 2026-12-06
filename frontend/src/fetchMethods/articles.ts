@@ -1,6 +1,5 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
-
-const url = "https://api.pitron-halomot.org";
 
 // =========================================================
 // Types
@@ -90,7 +89,7 @@ export async function getArticles(
 ): Promise<ArticleListResponse<"published">> {
   const params = new URLSearchParams({ page: String(page) });
 
-  const res = await fetch(`${url}/api/articles?${params.toString()}`, {
+  const res = await fetch(`${apiUrl}/api/articles?${params.toString()}`, {
     method: "GET",
     signal: signal ?? null,
   });
@@ -109,7 +108,7 @@ export async function getArticle(
   slug: string,
   signal?: AbortSignal,
 ): Promise<PublishedArticle> {
-  const res = await fetch(`${url}/api/articles/${encodeURIComponent(slug)}`, {
+  const res = await fetch(`${apiUrl}/api/articles/${encodeURIComponent(slug)}`, {
     method: "GET",
     signal: signal ?? null,
   });
@@ -135,7 +134,7 @@ export async function createArticle(
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${url}/api/articles`, {
+  const res = await fetch(`${apiUrl}/api/articles`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -173,7 +172,7 @@ export async function updateArticle(
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${url}/api/articles/${id}`, {
+  const res = await fetch(`${apiUrl}/api/articles/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -208,7 +207,7 @@ export async function deleteArticle(
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${url}/api/articles/${id}`, {
+  const res = await fetch(`${apiUrl}/api/articles/${id}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -253,7 +252,7 @@ export async function getAdminArticles(
     params.set("status", status);
   }
 
-  const res = await fetch(`${url}/api/admin/articles?${params.toString()}`, {
+  const res = await fetch(`${apiUrl}/api/admin/articles?${params.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -278,7 +277,7 @@ export async function getAdminArticle(
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${url}/api/admin/articles/${id}`, {
+  const res = await fetch(`${apiUrl}/api/admin/articles/${id}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -307,7 +306,7 @@ export async function publishArticle(
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${url}/api/articles/${id}/publish`, {
+  const res = await fetch(`${apiUrl}/api/articles/${id}/publish`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -332,7 +331,7 @@ export async function unpublishArticle(
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${url}/api/articles/${id}/unpublish`, {
+  const res = await fetch(`${apiUrl}/api/articles/${id}/unpublish`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

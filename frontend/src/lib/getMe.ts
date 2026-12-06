@@ -1,3 +1,4 @@
+import { apiUrl } from "./apiUrl";
 import getToken from "./getToken";
 export async function getMe(signal?: AbortSignal) {
   let token = null;
@@ -7,9 +8,8 @@ export async function getMe(signal?: AbortSignal) {
     if (e instanceof Error) console.log(e.message);
   }
   if (!token) return null;
-  const url = "https://api.pitron-halomot.org";
   try {
-    const res = await fetch(`${url}/api/me`, {
+    const res = await fetch(`${apiUrl}/api/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

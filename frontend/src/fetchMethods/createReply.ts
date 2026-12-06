@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/apiUrl";
 import type { Post } from "../components/PostComposer";
 import getToken from "../lib/getToken";
 import { getReplyPosition } from "./getReplyPosition";
@@ -8,9 +9,8 @@ export async function createReply(
   thread_id: number,
 ) {
   const token = await getToken();
-  const url = "https://api.pitron-halomot.org";
   const res = await fetch(
-    `${url}/api/forums/${forum_id}/threads/${thread_id}/replies`,
+    `${apiUrl}/api/forums/${forum_id}/threads/${thread_id}/replies`,
     {
       method: "POST",
 

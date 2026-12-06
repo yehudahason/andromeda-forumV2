@@ -1,8 +1,8 @@
+import { apiUrl } from "../lib/apiUrl";
 import type { ForumType } from "../types";
 
 export async function getForums(): Promise<ForumType[]> {
-  const url = "https://api.pitron-halomot.org";
-  const response = await fetch(`${url}/api/forums`);
+  const response = await fetch(`${apiUrl}/api/forums`);
 
   if (!response.ok) {
     const error = await response.text();

@@ -1,12 +1,12 @@
+import { apiUrl } from "../lib/apiUrl";
 import type { ReplyListResponse } from "../types";
 
 export async function getReplies(
   threadID: number | string,
   page = 1,
 ): Promise<ReplyListResponse> {
-  const url = "https://api.pitron-halomot.org";
   const response = await fetch(
-    `${url}/api/threads/${threadID}/replies?page=${page}`,
+    `${apiUrl}/api/threads/${threadID}/replies?page=${page}`,
   );
 
   if (!response.ok) {

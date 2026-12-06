@@ -1,6 +1,4 @@
-const apiUrl =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? "http://localhost:4000" : "https://api.pitron-halomot.org");
+import { apiUrl } from "../lib/apiUrl";
 
 export type UserRole = "admin" | "moderator" | "user";
 
@@ -22,7 +20,7 @@ export class AdminRolesError extends Error {
 async function request(path: string, password: string, options?: RequestInit) {
   const headers = new Headers(options?.headers);
   headers.set("Authorization", `Bearer ${password}`);
-  const response = await fetch(`${apiUrl.replace(/\/$/, "")}${path}`, {
+  const response = await fetch(`${apiUrl}${path}`, {
     ...options,
     headers,
     cache: "no-store",

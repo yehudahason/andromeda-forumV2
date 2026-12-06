@@ -1,3 +1,5 @@
+import { apiUrl } from "../lib/apiUrl";
+
 export type UserThread = {
   id: number;
   forum_id: number;
@@ -21,10 +23,8 @@ export async function getUserThreads(
   page = 1,
   signal?: AbortSignal,
 ): Promise<UserThreadsResponse> {
-  const url = "https://api.pitron-halomot.org";
-
   const response = await fetch(
-    `${url}/api/users/${userId}/threads?page=${page}`,
+    `${apiUrl}/api/users/${userId}/threads?page=${page}`,
     {
       method: "GET",
       signal,

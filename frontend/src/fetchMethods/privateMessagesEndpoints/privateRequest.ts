@@ -1,6 +1,5 @@
+import { apiUrl } from "../../lib/apiUrl";
 import getToken from "../../lib/getToken";
-
-const API_URL = "https://api.pitron-halomot.org";
 
 type PrivateRequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
@@ -24,7 +23,7 @@ export async function privateRequest<T>(
     headers["Content-Type"] = "application/json";
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${apiUrl}${path}`, {
     method,
     headers,
     signal,

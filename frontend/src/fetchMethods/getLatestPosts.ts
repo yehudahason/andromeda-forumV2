@@ -1,7 +1,7 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 import type { LatestPost } from "../types";
 export async function getLatestPosts(page: number = 1): Promise<LatestPost[]> {
-  const url = "https://api.pitron-halomot.org";
   let token;
   try {
     token = await getToken();
@@ -10,7 +10,7 @@ export async function getLatestPosts(page: number = 1): Promise<LatestPost[]> {
     token = null;
   }
   const res = await fetch(
-    `${url}/api/posts/latest?page=${page}`,
+    `${apiUrl}/api/posts/latest?page=${page}`,
 
     {
       method: "GET",

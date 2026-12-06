@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 
 type UploadResponse = {
@@ -5,7 +6,7 @@ type UploadResponse = {
 };
 export async function uploadToS3(formData: FormData) {
   const token = await getToken();
-  const response = await fetch("https://api.pitron-halomot.org/api/upload", {
+  const response = await fetch(`${apiUrl}/api/upload`, {
     method: "POST",
 
     headers: {

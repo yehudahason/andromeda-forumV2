@@ -1,3 +1,5 @@
+import { apiUrl } from "../lib/apiUrl";
+
 export type UserReply = {
   id: string;
   post: string;
@@ -21,10 +23,8 @@ export async function getUserReplies(
   page = 1,
   signal?: AbortSignal,
 ): Promise<UserRepliesResponse> {
-  const url = "https://api.pitron-halomot.org";
-
   const response = await fetch(
-    `${url}/api/users/${userId}/replies?page=${page}`,
+    `${apiUrl}/api/users/${userId}/replies?page=${page}`,
     {
       method: "GET",
       signal,

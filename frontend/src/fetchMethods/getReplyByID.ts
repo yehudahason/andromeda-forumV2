@@ -1,7 +1,7 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 import type { ReplyPost } from "../types";
 export async function getReplyByID(replyID: string): Promise<ReplyPost> {
-  const url = "https://api.pitron-halomot.org";
   let token;
   try {
     token = await getToken();
@@ -9,7 +9,7 @@ export async function getReplyByID(replyID: string): Promise<ReplyPost> {
     console.log(e);
     token = null;
   }
-  const res = await fetch(`${url}/api/replies/${replyID}`, {
+  const res = await fetch(`${apiUrl}/api/replies/${replyID}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",

@@ -1,10 +1,10 @@
+import { apiUrl } from "../lib/apiUrl";
+
 export async function getReplyPosition(
   threadID: number,
   replyID: string,
 ): Promise<number> {
-  const url = "https://api.pitron-halomot.org";
-
-  const res = await fetch(`${url}/api/replies/${threadID}/${replyID}/position`);
+  const res = await fetch(`${apiUrl}/api/replies/${threadID}/${replyID}/position`);
 
   if (!res.ok) {
     const message = await res.text();

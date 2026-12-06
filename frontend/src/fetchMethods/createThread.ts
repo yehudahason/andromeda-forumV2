@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 import type { Post } from "../components/PostComposer";
 import type { CreateThreadResponse } from "../types";
@@ -7,9 +8,8 @@ export async function createThread(
   forum_id: number,
 ): Promise<CreateThreadResponse> {
   const token = await getToken();
-  const url = "https://api.pitron-halomot.org";
 
-  const res = await fetch(`${url}/api/forums/${forum_id}/threads`, {
+  const res = await fetch(`${apiUrl}/api/forums/${forum_id}/threads`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

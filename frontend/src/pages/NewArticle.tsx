@@ -6,6 +6,7 @@ import {
 } from "../fetchMethods/articles";
 import AfterPost from "../components/AfterPost";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Navigate } from "react-router-dom";
 
 export default function NewArticle() {
   const queryClient = useQueryClient();
@@ -16,13 +17,8 @@ export default function NewArticle() {
     },
 
     onSuccess: () => {
-      // Refresh replies for this thread
-      // queryClient.invalidateQueries({
-      //   queryKey: ["threads"],
-      // });
-      // Refresh thread details too
-      queryClient.invalidateQueries({
-        queryKey: ["getThread"],
+      void queryClient.invalidateQueries({
+        queryKey: ["adminArticles"],
       });
     },
 
@@ -32,7 +28,9 @@ export default function NewArticle() {
   });
 
   if (createArticleMutation.isSuccess) {
-    return <AfterPost success={true} postLink={`/articles`} />;
+    return (
+      <Navigate to={`/admin/articles/${createArticleMutation.data.id}`} replace />
+    );
   }
 
   const error = createArticleMutation.error;

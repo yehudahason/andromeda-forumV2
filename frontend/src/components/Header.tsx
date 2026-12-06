@@ -181,6 +181,14 @@ export default function Header() {
                         קובץ להורדה
                       </a>
                     </li>
+                    <li>
+                      <a
+                        className="block  rounded-md p-2 text-white hover:bg-neutral-500"
+                        href="/articles/post"
+                      >
+                        צור מאמר
+                      </a>
+                    </li>
                   </ul>
                 </li>
                 <li
@@ -505,7 +513,12 @@ export default function Header() {
             <li>
               <a href="/newposts">מה חדש ?</a>
             </li>
-            <li>בלוגים</li>
+            <li>
+              <a href="/articles">בלוגים</a>
+            </li>
+            <li>
+              <a href="/admin/articles">admin</a>
+            </li>
             <li>אודות</li>
           </ul>
           <img

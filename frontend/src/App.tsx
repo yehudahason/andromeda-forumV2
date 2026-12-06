@@ -28,6 +28,11 @@ import MainLayout from "./components/MainLayout";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NewArticle from "./pages/NewArticle";
+import AdminArticles from "./pages/AdminArticles";
+import Articles from "./pages/Articles";
+import ArticlePage from "./pages/ArticlePage";
+import DraftArticlePage from "./pages/DraftArticlePage";
+import EditArticle from "./pages/EditAritcle";
 
 export default function App() {
   // const navigate = useNavigate();
@@ -138,6 +143,11 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/articles/post" element={<NewArticle />} />
         <Route path="/upload" element={<UploadImage />} />
+        <Route path="/admin/articles" element={<AdminArticles />} />
+        <Route path="/admin/articles/:id" element={<DraftArticlePage />} />
+        <Route path="/articles" element={<Articles />} />
+        <Route path="/articles/:slug" element={<ArticlePage />} />
+        <Route path="/editarticle/:slug/:id" element={<EditArticle />} />
       </Route>
       <Route path="/forgot-password" element={<ForgotPassword />} />
 

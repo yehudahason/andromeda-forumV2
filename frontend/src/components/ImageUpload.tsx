@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { uploadToS3 } from "../fetchMethods/uploadToS3";
 
 type ImageUploadProps = {
@@ -7,6 +7,7 @@ type ImageUploadProps = {
 };
 
 export default function ImageUpload({ onUploaded }: ImageUploadProps) {
+  const inputId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
@@ -63,6 +64,7 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
 
   const handleUpload = async (e: React.SubmitEvent) => {
     e.preventDefault();
+    if (uploading) return;
 
     if (!file) {
       setError("בחר תמונה");
@@ -107,7 +109,7 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
       className="w-full max-w-md space-y-4 rounded-lg bg-neutral-800 p-5 text-white"
     >
       <label
-        htmlFor="image-upload"
+        htmlFor={inputId}
         className="block cursor-pointer rounded-md border border-dashed border-neutral-500 p-6 text-center transition hover:border-cyan-400"
       >
         <span className="block text-lg font-medium">בחר תמונה</span>
@@ -117,10 +119,11 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
         </span>
 
         <input
-          id="image-upload"
+          id={inputId}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
           onChange={handleFileChange}
+          disabled={uploading}
           className="hidden"
         />
       </label>

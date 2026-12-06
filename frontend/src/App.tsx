@@ -8,7 +8,6 @@ import NewThread from "./pages/NewThread";
 import NewReply from "./pages/NewReply";
 // import AuthGuard from "./components/Guard";
 import NewPrivateMessage from "./pages/NewPrivateMessage";
-import UploadImage from "./pages/UploadImage";
 import EditThread from "./pages/EditThread";
 import EditReply from "./pages/EditReply";
 import NewPosts from "./pages/NewPosts";
@@ -34,6 +33,7 @@ import Articles from "./pages/Articles";
 import ArticlePage from "./pages/ArticlePage";
 import DraftArticlePage from "./pages/DraftArticlePage";
 import EditArticle from "./pages/EditAritcle";
+import ImageUpload from "./components/ImageUpload";
 
 export default function App() {
   // const navigate = useNavigate();
@@ -143,7 +143,10 @@ export default function App() {
         <Route path="/citeReply/:f/:t/:id" element={<CiteReply />} />
         <Route path="/about" element={<About />} />
         <Route path="/articles/post" element={<NewArticle />} />
-        <Route path="/upload" element={<UploadImage />} />
+        <Route
+          path="/upload"
+          element={<ImageUpload onUploaded={(url) => console.log(url)} />}
+        />
         <Route path="/admin/articles" element={<AdminArticles />} />
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/articles/:id" element={<DraftArticlePage />} />

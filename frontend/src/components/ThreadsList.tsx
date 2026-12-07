@@ -81,7 +81,7 @@ export default function ThreadsList({
           onPageChange={handlePage}
         />
       </div>
-      <ul className="w-full overflow-hidden rounded-md bg-[#555] text-white">
+      <ul className="w-full overflow-hidden rounded-md bg-content text-white">
         {/* Header */}
         <li className="flex h-fit items-center justify-between border-b border-white/15 "></li>
 
@@ -130,7 +130,7 @@ export default function ThreadsList({
                 <a
                   title="Go to Thread"
                   href={`/forum/${thread.forum_id}/${thread.id}`}
-                  className="block flex-1 break-all  text-[20px] font-medium text-custom-b hover:underline"
+                  className="block flex-1 break-all  text-[20px] font-medium text-highlight hover:underline"
                 >
                   {thread.title}
                 </a>
@@ -139,7 +139,7 @@ export default function ThreadsList({
                   <span>נפתח על ידי -</span>
                   <a
                     title="Go to Profile"
-                    className="text-custom-b"
+                    className="text-highlight"
                     href={`/users/${thread.author_id}/threads`}
                   >
                     {thread.author}
@@ -189,7 +189,7 @@ export default function ThreadsList({
                       <a
                         title="Go to Profie"
                         href={`/users/${thread.last_post_author_id}/threads`}
-                        className="text-sm text-custom-b"
+                        className="text-sm text-highlight"
                       >
                         {thread.last_post_author}
                       </a>

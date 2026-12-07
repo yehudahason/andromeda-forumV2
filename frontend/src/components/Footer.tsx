@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="mt-auto flex flex-col justify-end dark:bg-neutral-800 flex-1">
+    <footer className="mt-auto flex flex-col justify-end bg-primary flex-1">
       <div className="p-4 text-center text-[0.9rem] tracking-[0.5px] text-[rgb(209,154,82)]">
         Coded by
         <a

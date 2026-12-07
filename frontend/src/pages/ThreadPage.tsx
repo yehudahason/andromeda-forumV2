@@ -97,7 +97,7 @@ export default function ThreadPage() {
         <h3 className="text-2xl font-semibold">{tdetails?.forum_name}</h3>
         <div className="flex gap-5 items-center">
           <Link
-            className="bg-sky-400 text-black py-2 px-4 rounded-lg"
+            className="bg-highlight2 text-black py-2 px-4 rounded-lg"
             to={`/post/${f}/${t}`}
           >
             שלח תגובה

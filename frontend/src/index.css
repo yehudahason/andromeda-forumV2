@@ -1,16 +1,51 @@
 @import "tailwindcss";
 
+@source inline("bg-primary bg-content text-primary text-highlight text-highlight2 text-faded text-lightfade");
+
 :root {
+  --bg-primary: #000;
+  --bg-content: #525252;
+  --text-primary: #f4f4f5;
+  --text-highlight2: #00bcff;
+  --text-highlight: #0bd7fd;
+  --text-faded: #a1a1aa;
+  --text-lightfade: #93939e;
   --bn-colors-editor-background: #222;
   --bn-colors-editor-text: #fff;
   --bn-border-radius-large: 6px;
 }
+
+:root[data-theme="light"] {
+  --bg-primary: #f4f4f5;
+  --bg-content: #e1cfc4;
+  --text-primary: #18181b;
+  --text-highlight: #0369a1;
+  --text-highlight2: #075985;
+  --text-faded: #52525b;
+  --text-lightfade: #65656f;
+}
+
+@utility bg-primary {
+  background-color: var(--bg-primary);
+}
+
+@utility text-primary {
+  color: var(--text-primary);
+}
+
+@theme inline {
+  --color-content: var(--bg-content);
+  --color-highlight: var(--text-highlight);
+  --color-highlight2: var(--text-highlight2);
+  --color-faded: var(--text-faded);
+  --color-lightfade: var(--text-lightfade);
+}
+
 body {
   background-color: black;
 }
 
 @theme {
-  --color-primary: #1e3a8a;
   --color-secondary: #0284c7;
   --color-background: #0f172a;
   --color-custom-b: #0bd7fd;

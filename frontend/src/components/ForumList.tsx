@@ -106,7 +106,7 @@ export default function ForumList({
             <div className="min-w-0">
               <a
                 href={`/forum/${forum.id}`}
-                className="block flex-1 truncate text-[20px] font-medium text-[#0BD7FD] hover:underline"
+                className="block flex-1 truncate text-[20px] font-medium text-highlight hover:underline"
               >
                 {forum.name}
               </a>
@@ -129,7 +129,7 @@ export default function ForumList({
             {forum.last_post_title && (
               <a
                 href={`/forum/${forum.id}/${forum.last_post_thread_id}`}
-                className="block truncate text-[18px] text-[#0BD7FD] hover:underline"
+                className="block truncate text-[18px] text-highlight hover:underline"
               >
                 {forum.last_post_title}
               </a>

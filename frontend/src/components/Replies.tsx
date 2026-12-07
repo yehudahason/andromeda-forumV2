@@ -98,7 +98,7 @@ export default function Replies({
             <li
               key={tdetails.id}
               dir="rtl"
-              className=" rounded-md bg-[#555] sm:px-7 p-1 py-5 text-white"
+              className=" rounded-md bg-content sm:px-7 p-1 py-5 text-white"
             >
               {/* Header */}
 
@@ -170,7 +170,7 @@ export default function Replies({
           key={reply.id}
           id={reply.id}
           dir="rtl"
-          className="relative rounded-md bg-[#555] sm:px-5 p-1 py-4 text-white"
+          className="relative rounded-md bg-content sm:px-5 p-1 py-4 text-white"
         >
           {/* Header */}
           <button

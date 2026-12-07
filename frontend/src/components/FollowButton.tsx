@@ -62,7 +62,7 @@ export default function FollowButton({ threadID }: FollowButtonProps) {
       className={`px-4 py-2 cursor-pointer rounded-lg font-medium transition-colors disabled:opacity-50 ${
         isFollowing
           ? "bg-gray-600 text-white hover:bg-gray-700"
-          : "bg-sky-400 text-black hover:bg-sky-500"
+          : "bg-highlight2 text-black hover:opacity-70"
       }`}
     >
       {mutation.isPending

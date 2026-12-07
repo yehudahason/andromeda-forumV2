@@ -11,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { markAllNotificationsRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { markNotificationRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { formatDate } from "../utils/formatDate.ts";
+import ThemeToggle from "./ThemeToggle.tsx";
 
 const navigationLinks = [
   { to: "/", label: "פורומים" },
@@ -125,7 +126,10 @@ export default function Header() {
   if (error) console.log("Erorr fetching notifications:", error);
   return (
     <div className="flex flex-col">
-      <header className="bg-black w-full h-20">
+      <header className="bg-primary relative w-full h-20">
+        <div className="absolute right-2">
+          <ThemeToggle />
+        </div>
         <div className="mx-auto max-w-[1280px] px-4 w-full justify-between flex flex-row items-center ">
           <a href="/" className="h-20">
             <img
@@ -418,7 +422,11 @@ export default function Header() {
                   }}
                 >
                   <div className="hidden md:block">
-                    {GetAvatar({ name: user.name, image: user.image, size: 32 })}
+                    {GetAvatar({
+                      name: user.name,
+                      image: user.image,
+                      size: 32,
+                    })}
                   </div>
                   <button
                     ref={userMenuButtonRef}
@@ -522,7 +530,7 @@ export default function Header() {
           )}
         </div>
       </header>
-      <nav className="flex justify-center gap-4 bg-neutral-600 h-12 p-2 w-full">
+      <nav className="flex justify-center gap-4 bg-content h-12 p-2 w-full">
         <div className="flex max-w-[1280px]  p-4 flex-row justify-between w-full items-center">
           <div
             ref={mobileNavRef}

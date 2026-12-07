@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { getLatestPosts } from "../fetchMethods/getLatestPosts";
 import type { LatestPost } from "../types";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
 import { GetAvatar } from "../utils/GetAvatar";
 // import { formatDateFull } from "../utils/formatDateFull";
 import { formatDate } from "../utils/formatDate";
@@ -12,30 +11,41 @@ import { truncateHtml } from "../utils/truncateHtml";
 export default function NewPosts() {
   const baseUrl = import.meta.env.BASE_URL;
   const navigate = useNavigate();
-  const [page, setPage] = useState<number>(1);
-  const [latestPosts, setLatestPosts] = useState<LatestPost[]>([]);
-  const { data, isLoading, isFetching, isError, error } = useQuery({
-    queryKey: ["newPosts", page],
-    queryFn: () => getLatestPosts(page),
+  const {
+    data,
+    isPending,
+    isFetching,
+    isFetchingNextPage,
+    error,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["newPosts"],
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) => getLatestPosts(pageParam, signal),
+    getNextPageParam: (lastPage, _pages, lastPageNumber) =>
+      lastPage.length > 0 ? lastPageNumber + 1 : undefined,
   });
 
-  useEffect(() => {
-    function init() {
-      if (!data) return;
-      setLatestPosts((prev) => [...prev, ...data]);
+  const postsByThread = new Map<number, LatestPost>();
+  for (const page of data?.pages ?? []) {
+    for (const post of page) {
+      if (!postsByThread.has(post.thread_id)) {
+        postsByThread.set(post.thread_id, post);
+      }
     }
-    init();
-  }, [data]);
-  if (isLoading && latestPosts.length === 0) {
+  }
+  const latestPosts = Array.from(postsByThread.values());
+
+  if (isPending) {
     return (
       <div className="mt-12 text-center text-2xl text-amber-300">טוען...</div>
     );
   }
-  if (data) console.log(data);
-  if (isError) {
+  if (!data && error) {
     return (
       <div className="text-red-500  mt-12 text-2xl text-center">
-        {error?.message}
+        {error.message}
       </div>
     );
   }
@@ -47,7 +57,7 @@ export default function NewPosts() {
       <ul className="space-y-3 max-w-full">
         {latestPosts.map((item) => (
           <li
-            key={item.id}
+            key={item.thread_id}
             className="max-w-full  rounded-md bg-[#555] sm:px-7 p-1 py-5 text-white flex gap-4"
           >
             <div className="flex">
@@ -118,21 +128,22 @@ export default function NewPosts() {
         ))}
       </ul>
 
-      <div className="mt-4 flex w-full justify-center">
-        <button
-          disabled={isFetching}
-          className="
-      flex cursor-pointer items-center justify-center
-      rounded bg-gray-900 px-4 py-2
-      text-center text-2xl text-amber-100
-      disabled:cursor-not-allowed
-      disabled:opacity-50
-    "
-          onClick={() => setPage((prev) => prev + 1)}
-        >
-          {isFetching ? "טוען..." : "טען עוד"}
-        </button>
-      </div>
+      {error && (
+        <p role="alert" className="mt-4 text-center text-red-400">
+          {error.message}
+        </p>
+      )}
+      {hasNextPage && (
+        <div className="mt-4 flex w-full justify-center">
+          <button
+            disabled={isFetching}
+            className="flex cursor-pointer items-center justify-center rounded bg-gray-900 px-4 py-2 text-center text-2xl text-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => void fetchNextPage()}
+          >
+            {isFetchingNextPage ? "טוען..." : "טען עוד"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

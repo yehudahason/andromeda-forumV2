@@ -11,6 +11,7 @@ import NewPrivateMessage from "./pages/NewPrivateMessage";
 import EditThread from "./pages/EditThread";
 import EditReply from "./pages/EditReply";
 import NewPosts from "./pages/NewPosts";
+import ForumSearch from "./pages/ForumSearch";
 import { useEffect } from "react";
 import { useUserStore } from "./stores/userStore";
 import { supabase } from "./lib/supabase";
@@ -100,6 +101,7 @@ export default function App() {
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/forum/:f" element={<ForumPage />} />
         <Route path="/newposts" element={<NewPosts />} />
+        <Route path="/search" element={<ForumSearch />} />
         <Route path="/privatethread/:userid" element={<NewPrivateThread />} />
         <Route path="/privatemessage/:tid" element={<NewPrivateMessage />} />
         <Route path="/forum/:f/:t" element={<ThreadPage />} />

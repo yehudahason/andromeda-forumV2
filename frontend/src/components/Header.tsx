@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getMe } from "../lib/getMe.ts";
 import { GetAvatar } from "../utils/GetAvatar.tsx";
-import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useUserStore } from "../stores/userStore";
 import { useSessionStore } from "../stores/sessionStore";
@@ -12,19 +11,36 @@ import { useQueryClient } from "@tanstack/react-query";
 import { markAllNotificationsRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { markNotificationRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { formatDate } from "../utils/formatDate.ts";
+
+const navigationLinks = [
+  { to: "/", label: "פורומים" },
+  { to: "/newposts", label: "מה חדש ?" },
+  { to: "/articles", label: "בלוגים" },
+  { to: "/admin/articles", label: "admin" },
+  { to: "/about", label: "אודות" },
+];
+
 export default function Header() {
   const [tzurMenu, setTzurMenu] = useState<boolean>(false);
   const [notiMenu, setNotiMenu] = useState<boolean>(false);
   const [mailMenu, setMailMenu] = useState<boolean>(false);
   const [isMenu, setIsMenu] = useState<boolean>(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const tzurRef = useRef<HTMLLIElement>(null);
   const notiRef = useRef<HTMLLIElement>(null);
   const mailRef = useRef<HTMLLIElement>(null);
   const menuRef = useRef<HTMLLIElement>(null);
+  const userMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const mobileNavButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: PointerEvent) {
       const target = event.target as Node;
+
+      if (!mobileNavRef.current?.contains(target)) {
+        setMobileNavOpen(false);
+      }
 
       if (
         !tzurRef.current?.contains(target) &&
@@ -120,16 +136,10 @@ export default function Header() {
           </a>
           {user ? (
             <>
-              <img
-                className="md:hidden block"
-                src={`${baseUrl}account.png`}
-                alt=""
-              />
-
-              <ul className="md:flex  hidden items-center h-18 py-8  flex-row justify-end ">
+              <ul className="flex h-18 flex-row items-center justify-end md:py-8">
                 <li
                   ref={tzurRef}
-                  className="group relative flex  border-l border-l-blue-200 px-3 text-white"
+                  className="group relative hidden border-l border-l-blue-200 px-3 text-white md:flex"
                 >
                   <button
                     onClick={() => {
@@ -193,7 +203,7 @@ export default function Header() {
                 </li>
                 <li
                   ref={notiRef}
-                  className="px-2 relative flex justify-center items-center"
+                  className="relative hidden items-center justify-center px-2 md:flex"
                 >
                   {tNotReadLength && (
                     <span className="bg-sky-500 px-1.5 py-0 text-white  absolute -top-4 right-1 rounded-full">
@@ -297,7 +307,7 @@ export default function Header() {
 
                 <li
                   ref={mailRef}
-                  className="px-2 border-l border-l-blue-200  relative flex justify-center items-center"
+                  className="relative hidden items-center justify-center border-l border-l-blue-200 px-2 md:flex"
                 >
                   {pmNotReadLength && (
                     <span className="bg-amber-200 px-1.5 py-0 text-amber-900  absolute -top-4 right-1 rounded-full">
@@ -400,29 +410,42 @@ export default function Header() {
                 <li
                   ref={menuRef}
                   className="px-2 flex items-center gap-2 text-white relative"
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && isMenu) {
+                      setIsMenu(false);
+                      userMenuButtonRef.current?.focus();
+                    }
+                  }}
                 >
-                  {user &&
-                    GetAvatar({
-                      name: user.name,
-                      image: user.image,
-                      size: 32,
-                    })}
-                  <span className="flex  truncate">
-                    <button
-                      className="flex cursor-pointer"
-                      onClick={() => {
-                        setIsMenu(!isMenu);
-                        setMailMenu(false);
-                        setNotiMenu(false);
-                        setTzurMenu(false);
-                      }}
-                    >
-                      {" "}
-                      {user?.name}
+                  <div className="hidden md:block">
+                    {GetAvatar({ name: user.name, image: user.image, size: 32 })}
+                  </div>
+                  <button
+                    ref={userMenuButtonRef}
+                    type="button"
+                    aria-label={`תפריט משתמש, ${user.name}`}
+                    aria-expanded={isMenu}
+                    aria-controls="header-user-menu"
+                    className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center md:gap-2"
+                    onClick={() => {
+                      setIsMenu((open) => !open);
+                      setMailMenu(false);
+                      setNotiMenu(false);
+                      setTzurMenu(false);
+                    }}
+                  >
+                    <img
+                      className="md:hidden"
+                      src={`${baseUrl}account.png`}
+                      alt=""
+                    />
+                    <span className="hidden items-center gap-2 md:flex">
+                      <span className="truncate">{user.name}</span>
                       <img src={`${baseUrl}arrowdown.png`} alt="" />
-                    </button>
-                  </span>
+                    </span>
+                  </button>
                   <ul
+                    id="header-user-menu"
                     className={`${isMenu ? "visible opacity-100" : "opacity-0 invisible"}
        absolute left-1 top-[140%] z-50
       w-fit rounded-md bg-neutral-600
@@ -501,36 +524,70 @@ export default function Header() {
       </header>
       <nav className="flex justify-center gap-4 bg-neutral-600 h-12 p-2 w-full">
         <div className="flex max-w-[1280px]  p-4 flex-row justify-between w-full items-center">
-          <img
-            className="sm:hidden block"
-            src={`${baseUrl}menu_sky.png`}
-            alt=""
-          />
-          <ul className="sm:flex hidden items-center gap-4 text-lg font-medium text-white">
-            <li>
-              <Link to="/">פורומים</Link>
-            </li>
-            <li>
-              <a href="/newposts">מה חדש ?</a>
-            </li>
-            <li>
-              <a href="/articles">בלוגים</a>
-            </li>
-            <li>
-              <a href="/admin/articles">admin</a>
-            </li>
-            <li>אודות</li>
-          </ul>
-          <img
-            className="md:hidden block"
-            src={`${baseUrl}search.png`}
-            alt=""
-          />
+          <div
+            ref={mobileNavRef}
+            className="relative"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && mobileNavOpen) {
+                setMobileNavOpen(false);
+                mobileNavButtonRef.current?.focus();
+              }
+            }}
+          >
+            <button
+              ref={mobileNavButtonRef}
+              type="button"
+              aria-label="תפריט ניווט"
+              aria-expanded={mobileNavOpen}
+              aria-controls="header-navigation"
+              onClick={() => setMobileNavOpen((open) => !open)}
+              className="flex size-10 cursor-pointer items-center justify-center sm:hidden"
+            >
+              <img src={`${baseUrl}menu_sky.png`} alt="" />
+            </button>
+            <ul
+              id="header-navigation"
+              className={`${mobileNavOpen ? "flex" : "hidden"} absolute start-0 top-full z-40 mt-1 min-w-40 flex-col rounded-lg border border-neutral-500 bg-neutral-700 py-1 text-lg font-medium text-white shadow-lg sm:static sm:mt-0 sm:flex sm:min-w-0 sm:flex-row sm:items-center sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+            >
+              {navigationLinks.map(({ to, label }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    onClick={() => setMobileNavOpen(false)}
+                    className="block whitespace-nowrap px-4 py-2 hover:bg-neutral-600 sm:p-0 sm:hover:bg-transparent sm:hover:text-sky-300"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link to="/search" aria-label="חיפוש בפורום" className="md:hidden">
+            <img src={`${baseUrl}search.png`} alt="" />
+          </Link>
           <div className="md:flex hidden">
-            <form className="relative w-full max-w-md">
+            <form
+              action="/search"
+              method="get"
+              role="search"
+              className="relative w-full max-w-md"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = String(
+                  new FormData(event.currentTarget).get("q") ?? "",
+                ).trim();
+                if (query) {
+                  navigate(`/search?${new URLSearchParams({ q: query })}`);
+                }
+              }}
+            >
               <input
                 type="search"
-                placeholder="חיפוש..."
+                name="q"
+                required
+                maxLength={120}
+                aria-label="חיפוש בפורום"
+                placeholder="חיפוש בפורום..."
                 dir="rtl"
                 className="
       h-8 w-full rounded-full

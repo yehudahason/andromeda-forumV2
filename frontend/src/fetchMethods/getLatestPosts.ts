@@ -1,7 +1,10 @@
 import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 import type { LatestPost } from "../types";
-export async function getLatestPosts(page: number = 1): Promise<LatestPost[]> {
+export async function getLatestPosts(
+  page = 1,
+  signal?: AbortSignal,
+): Promise<LatestPost[]> {
   let token;
   try {
     token = await getToken();
@@ -14,6 +17,7 @@ export async function getLatestPosts(page: number = 1): Promise<LatestPost[]> {
 
     {
       method: "GET",
+      signal,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

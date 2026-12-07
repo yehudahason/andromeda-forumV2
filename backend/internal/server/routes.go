@@ -10,6 +10,7 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 	mux := http.NewServeMux()
 	//Public Endpoints
 	mux.HandleFunc("GET /api/forums", h.GetForums)
+	mux.HandleFunc("GET /api/search", h.SearchForum)
 	mux.HandleFunc("GET /api/forums/{forumID}/threads", h.GetThreads)
 	mux.HandleFunc("GET /api/threads/{threadID}/replies", h.GetReplies)
 	mux.HandleFunc("GET /api/threads/{threadID}", h.GetThreadByID)

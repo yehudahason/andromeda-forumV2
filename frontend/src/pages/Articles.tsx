@@ -2,6 +2,7 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { getArticles } from "../fetchMethods/articles";
 import { formatDateFull } from "../utils/formatDateFull";
+import ArticleCover from "../components/ArticleCover";
 
 export default function Articles() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -62,21 +63,12 @@ export default function Articles() {
           >
             {/* Article image */}
             <Link to={`/articles/${encodeURIComponent(article.slug)}`}>
-              {article.image_url ? (
-                <img
-                  src={article.image_url}
-                  alt={article.title}
-                  loading="lazy"
-                  className="aspect-video w-full object-cover"
-                />
-              ) : (
-                <div
-                  className="flex aspect-video items-center
-                             justify-center bg-zinc-800 text-zinc-500"
-                >
-                  מאמר
-                </div>
-              )}
+              <ArticleCover
+                imageUrl={article.image_url}
+                alt={article.title}
+                loading="lazy"
+                className="aspect-video w-full object-cover"
+              />
             </Link>
 
             {/* Article information */}

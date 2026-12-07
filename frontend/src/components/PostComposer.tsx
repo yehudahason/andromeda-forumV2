@@ -24,6 +24,7 @@ export type Post = {
   thread_id?: number | null; //Linked thread id  to article
   thread_url?: string; //Linked thread url  to article
 };
+
 type PostComposerProps = {
   post?: Post;
   mode: "thread" | "reply" | "private" | "article";
@@ -163,6 +164,8 @@ export default function PostComposer({
   const [imagePromptTarget, setImagePromptTarget] = useState<
     "content" | "cover" | null
   >(null);
+
+  //article img
   const [imageUrl, setImageUrl] = useState(post?.image_url ?? "");
   const [title, setTitle] = useState(post ? post.title : "");
   const [notify, setNotify] = useState(true);

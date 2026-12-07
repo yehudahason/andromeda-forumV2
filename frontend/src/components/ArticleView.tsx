@@ -3,6 +3,7 @@ import type { Article } from "../fetchMethods/articles";
 import { useUserStore } from "../stores/userStore";
 import { formatDateFull } from "../utils/formatDateFull";
 import HtmlContent from "./HtmlContent";
+import ArticleCover from "./ArticleCover";
 
 export default function ArticleView({ article }: { article: Article }) {
   const role = useUserStore((state) => state.user?.role);
@@ -35,13 +36,11 @@ export default function ArticleView({ article }: { article: Article }) {
                           border-zinc-700 bg-zinc-900"
       >
         {/* Cover image */}
-        {article.image_url && (
-          <img
-            src={article.image_url}
-            alt={article.title}
-            className="max-h-120 w-full object-cover"
-          />
-        )}
+        <ArticleCover
+          imageUrl={article.image_url}
+          alt={article.title}
+          className="max-h-120 w-full object-cover"
+        />
 
         <div className="p-4 md:p-8">
           {/* Title */}

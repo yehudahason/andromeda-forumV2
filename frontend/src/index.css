@@ -1,15 +1,19 @@
 @import "tailwindcss";
-
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @source inline("bg-primary bg-content text-primary text-highlight text-highlight2 text-faded text-lightfade");
 
-:root {
+:root,
+:root[data-theme="dark"] {
   --bg-primary: #000;
   --bg-content: #525252;
+  --bg-background: #0f172a;
   --text-primary: #f4f4f5;
-  --text-highlight2: #00bcff;
   --text-highlight: #0bd7fd;
+  --text-highlight2: #00bcff;
   --text-faded: #a1a1aa;
   --text-lightfade: #93939e;
+  --theme-secondary: #0284c7;
+  --theme-custom-b: #0bd7fd;
   --bn-colors-editor-background: #222;
   --bn-colors-editor-text: #fff;
   --bn-border-radius-large: 6px;
@@ -18,11 +22,17 @@
 :root[data-theme="light"] {
   --bg-primary: #f4f4f5;
   --bg-content: #e1cfc4;
+  --bg-background: #e4e4e7;
   --text-primary: #18181b;
   --text-highlight: #0369a1;
   --text-highlight2: #075985;
   --text-faded: #52525b;
   --text-lightfade: #65656f;
+  --theme-secondary: #0369a1;
+  --theme-custom-b: #075985;
+  --bn-colors-editor-background: #fff;
+  --bn-colors-editor-text: #18181b;
+  --bn-border-radius-large: 6px;
 }
 
 @utility bg-primary {
@@ -39,14 +49,11 @@
   --color-highlight2: var(--text-highlight2);
   --color-faded: var(--text-faded);
   --color-lightfade: var(--text-lightfade);
+  --color-secondary: var(--theme-secondary);
+  --color-background: var(--bg-background);
+  --color-custom-b: var(--theme-custom-b);
 }
 
 body {
-  background-color: black;
-}
-
-@theme {
-  --color-secondary: #0284c7;
-  --color-background: #0f172a;
-  --color-custom-b: #0bd7fd;
+  background-color: var(--bg-primary);
 }

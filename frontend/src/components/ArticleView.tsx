@@ -16,7 +16,7 @@ export default function ArticleView({ article }: { article: Article }) {
     <main dir="rtl" className="mx-auto max-w-5xl p-4 text-white">
       {/* Navigation */}
       <nav className="mb-5 text-sm text-zinc-400">
-        <Link to="/" className="hover:text-sky-400">
+        <Link to="/" className="hover:text-highlight2">
           ראשי
         </Link>
 

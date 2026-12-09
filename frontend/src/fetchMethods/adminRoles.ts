@@ -30,14 +30,23 @@ async function request(path: string, password: string, options?: RequestInit) {
   return response;
 }
 
-export async function getRoleUsers(password: string): Promise<RoleUser[]> {
-  const response = await request("/api/admin/users", password);
+export async function getRoleUsers(
+  password: string,
+  signal?: AbortSignal,
+): Promise<RoleUser[]> {
+  const response = await request("/api/admin/users", password, { signal });
   return (await response.json()) ?? [];
 }
 
-export async function setUserRole(password: string, id: string, role: UserRole) {
+export async function setUserRole(
+  password: string,
+  id: string,
+  role: UserRole,
+  signal?: AbortSignal,
+) {
   await request(`/api/admin/users/${encodeURIComponent(id)}/role`, password, {
     method: "PATCH",
+    signal,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ role }),
   });

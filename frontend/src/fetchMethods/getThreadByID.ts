@@ -4,6 +4,7 @@ import type { ThreadDetails } from "../types";
 export async function getThreadByID(
   threadID: number,
   forumId: number,
+  signal?: AbortSignal,
 ): Promise<ThreadDetails> {
   let token;
   try {
@@ -14,6 +15,7 @@ export async function getThreadByID(
   }
   const res = await fetch(`${apiUrl}/api/threads/${threadID}?f=${forumId}`, {
     method: "GET",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

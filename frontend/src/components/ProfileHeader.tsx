@@ -19,7 +19,7 @@ export default function ProfileHeader({ userId, isThreads }: ProfileHeader) {
   const { data: userProfile } = useQuery({
     queryKey: ["userProfile", userId],
 
-    queryFn: () => getUserByID(userId!),
+    queryFn: ({ signal }) => getUserByID(userId!, signal),
 
     enabled: !!userId,
 

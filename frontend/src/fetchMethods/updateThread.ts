@@ -2,13 +2,14 @@ import { apiUrl } from "../lib/apiUrl";
 import type { Post } from "../components/PostComposer";
 import getToken from "../lib/getToken";
 
-export async function updateThread(item: Post, threadID: number) {
+export async function updateThread(item: Post, threadID: number, signal?: AbortSignal) {
   const token = await getToken();
 
   const res = await fetch(
     `${apiUrl}/api/threads/${threadID}`,
     {
       method: "PUT",
+      signal,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

@@ -17,7 +17,7 @@ export default function EditReply() {
     isError: isReplyError,
   } = useQuery<ReplyPost>({
     queryKey: ["reply", id],
-    queryFn: () => getReplyByID(id!),
+    queryFn: ({ signal }) => getReplyByID(id!, signal),
     enabled: !!id,
   });
 
@@ -27,7 +27,7 @@ export default function EditReply() {
     isError: isPositionError,
   } = useQuery({
     queryKey: ["replyPosition", t, id],
-    queryFn: () => getReplyPosition(Number(t), id!),
+    queryFn: ({ signal }) => getReplyPosition(Number(t), id!, signal),
     enabled: !!t && !!id,
   });
 

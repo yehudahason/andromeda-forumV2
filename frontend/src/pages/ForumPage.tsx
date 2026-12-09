@@ -12,7 +12,7 @@ export default function ForumPage() {
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["threads", f, page],
-    queryFn: () => getThreads(f, Number(page ?? "1")),
+    queryFn: ({ signal }) => getThreads(f, Number(page ?? "1"), signal),
   });
 
   const threads: ThreadType[] = useMemo(() => {

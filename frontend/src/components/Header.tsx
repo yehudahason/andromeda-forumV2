@@ -209,8 +209,8 @@ export default function Header() {
                   ref={notiRef}
                   className="relative hidden items-center justify-center px-2 md:flex"
                 >
-                  {tNotReadLength && (
-                    <span className="bg-sky-500 px-1.5 py-0 text-white  absolute -top-4 right-1 rounded-full">
+                  {tNotReadLength !== 0 && (
+                    <span className="bg-highlight2  px-1.5 py-0 text-white  absolute -top-4 right-1 rounded-full">
                       {tNotReadLength}
                     </span>
                   )}
@@ -255,7 +255,7 @@ export default function Header() {
                           await markAllNotificationsRead();
                           await refreshNotifications();
                         }}
-                        className="text-sky-400
+                        className="text-highlight
                   flex justify-center items-center gap-2
                   active:scale-[0.94] transition-transform duration-150"
                       >
@@ -297,7 +297,7 @@ export default function Header() {
                         אין התראות להצגה
                       </li>
                     )}
-                    <li className="flex flex-row justify-center items-center text-sky-400 px-4 py-6">
+                    <li className="flex flex-row justify-center items-center text-highlight2 px-4 py-6">
                       <a
                         href="/notification"
                         className=" flex flex-row justify-center items-center rounded-md gap-2 hover:bg-neutral-500"
@@ -313,7 +313,7 @@ export default function Header() {
                   ref={mailRef}
                   className="relative hidden items-center justify-center border-l border-l-blue-200 px-2 md:flex"
                 >
-                  {pmNotReadLength && (
+                  {pmNotReadLength !== 0 && (
                     <span className="bg-amber-200 px-1.5 py-0 text-amber-900  absolute -top-4 right-1 rounded-full">
                       {pmNotReadLength}
                     </span>
@@ -358,7 +358,7 @@ export default function Header() {
                       </h3>
                       <a
                         href=""
-                        className="bg-sky-400 px-2 py-1 rounded-lg text-black
+                        className="bg-highlight2 px-2 py-1 rounded-lg text-black
                   flex justify-center items-center gap-2
                   "
                       >
@@ -399,7 +399,7 @@ export default function Header() {
                       </li>
                     )}
 
-                    <li className="flex flex-row justify-center items-center text-sky-400 px-4 py-6">
+                    <li className="flex flex-row justify-center items-center text-highlight2 px-4 py-6">
                       <a
                         href="/inbox"
                         className=" flex flex-row justify-center items-center rounded-md gap-2 hover:bg-neutral-500"
@@ -522,7 +522,7 @@ export default function Header() {
                 onClick={() => {
                   navigate("/auth?mode=login");
                 }}
-                className="w-fit py-2 font-medium px-4  cursor-pointer rounded-lg bg-sky-400"
+                className="w-fit py-2 font-medium px-4  cursor-pointer rounded-lg bg-highlight2"
               >
                 התחבר
               </button>
@@ -562,7 +562,7 @@ export default function Header() {
                   <Link
                     to={to}
                     onClick={() => setMobileNavOpen(false)}
-                    className="block whitespace-nowrap px-4 py-2 hover:bg-neutral-600 sm:p-0 sm:hover:bg-transparent sm:hover:text-sky-300"
+                    className="block whitespace-nowrap px-4 py-2 hover:bg-neutral-600 sm:p-0 sm:hover:bg-transparent sm:hover:text-highlight"
                   >
                     {label}
                   </Link>

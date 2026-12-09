@@ -12,6 +12,7 @@ export type ThreadListResponse = {
 export async function getThreads(
   forumID: string | undefined,
   page = 1,
+  signal?: AbortSignal,
 ): Promise<ThreadListResponse> {
   let token;
   try {
@@ -23,6 +24,7 @@ export async function getThreads(
     `${apiUrl}/api/forums/${forumID}/threads?page=${page}`,
     {
       method: "GET",
+      signal,
       headers: {
         Authorization: `Bearer ${token}`,
       },

@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef } from "react";
 
-const defaultCoverUrl = `${import.meta.env.VITE_SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/forum/forum/4e1160e5-a8fd-41ee-9ea7-e1b2d752e274.jpg`;
+const defaultCoverUrl = `http://127.0.0.1:54321/storage/v1/object/public/forum/forum/b07cbea2-6670-457a-b52e-737f54968521.webp`;
 const bundledCoverUrl = `${import.meta.env.BASE_URL}pitronlogo.png`;
 
 type ArticleCoverProps = Pick<
@@ -8,7 +8,10 @@ type ArticleCoverProps = Pick<
   "alt" | "className" | "loading"
 > & { imageUrl?: string | null };
 
-export default function ArticleCover({ imageUrl, ...props }: ArticleCoverProps) {
+export default function ArticleCover({
+  imageUrl,
+  ...props
+}: ArticleCoverProps) {
   const src = imageUrl?.trim() || defaultCoverUrl;
 
   return (

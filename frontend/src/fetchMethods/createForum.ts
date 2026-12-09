@@ -17,6 +17,7 @@ export type CreatedForum = {
 
 export async function createForum(
   data: CreateForumData,
+  signal?: AbortSignal,
 ): Promise<CreatedForum | undefined> {
 
   let token: string;
@@ -29,6 +30,7 @@ export async function createForum(
 
   const response = await fetch(`${apiUrl}/api/forums`, {
     method: "POST",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

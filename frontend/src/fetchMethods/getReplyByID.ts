@@ -1,7 +1,7 @@
 import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 import type { ReplyPost } from "../types";
-export async function getReplyByID(replyID: string): Promise<ReplyPost> {
+export async function getReplyByID(replyID: string, signal?: AbortSignal): Promise<ReplyPost> {
   let token;
   try {
     token = await getToken();
@@ -11,6 +11,7 @@ export async function getReplyByID(replyID: string): Promise<ReplyPost> {
   }
   const res = await fetch(`${apiUrl}/api/replies/${replyID}`, {
     method: "GET",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

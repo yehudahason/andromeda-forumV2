@@ -7,12 +7,14 @@ export async function createReply(
   item: Post,
   forum_id: number,
   thread_id: number,
+  signal?: AbortSignal,
 ) {
   const token = await getToken();
   const res = await fetch(
     `${apiUrl}/api/forums/${forum_id}/threads/${thread_id}/replies`,
     {
       method: "POST",
+      signal,
 
       headers: {
         "Content-Type": "application/json",

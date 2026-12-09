@@ -18,7 +18,7 @@ export default function FollowButton({ threadID }: FollowButtonProps) {
     isError,
   } = useQuery({
     queryKey,
-    queryFn: () => isFollowThread(threadID),
+    queryFn: ({ signal }) => isFollowThread(threadID, signal),
     enabled: threadID > 0,
   });
 

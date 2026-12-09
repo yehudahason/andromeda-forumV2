@@ -4,9 +4,11 @@ import type { ReplyListResponse } from "../types";
 export async function getReplies(
   threadID: number | string,
   page = 1,
+  signal?: AbortSignal,
 ): Promise<ReplyListResponse> {
   const response = await fetch(
     `${apiUrl}/api/threads/${threadID}/replies?page=${page}`,
+    { signal },
   );
 
   if (!response.ok) {

@@ -18,7 +18,7 @@ export default function CiteReply() {
     isError: isReplyError,
   } = useQuery<ReplyPost>({
     queryKey: ["reply", id],
-    queryFn: () => getReplyByID(id!),
+    queryFn: ({ signal }) => getReplyByID(id!, signal),
     enabled: !!id,
   });
 

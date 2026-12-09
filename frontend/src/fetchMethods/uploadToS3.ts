@@ -4,10 +4,11 @@ import getToken from "../lib/getToken";
 type UploadResponse = {
   url: string;
 };
-export async function uploadToS3(formData: FormData) {
+export async function uploadToS3(formData: FormData, signal?: AbortSignal) {
   const token = await getToken();
   const response = await fetch(`${apiUrl}/api/upload`, {
     method: "POST",
+    signal,
 
     headers: {
       Authorization: `Bearer ${token}`,

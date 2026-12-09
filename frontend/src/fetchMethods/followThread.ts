@@ -1,7 +1,7 @@
 import { apiUrl } from "../lib/apiUrl";
 import getToken from "../lib/getToken";
 
-export async function followThread(threadID: number) {
+export async function followThread(threadID: number, signal?: AbortSignal) {
   let token;
   try {
     token = await getToken();
@@ -11,6 +11,7 @@ export async function followThread(threadID: number) {
   }
   const response = await fetch(`${apiUrl}/api/threads/${threadID}/follow`, {
     method: "POST",
+    signal,
     headers: {
       Authorization: `Bearer ${token}`,
     },

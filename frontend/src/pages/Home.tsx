@@ -11,7 +11,7 @@ export default function Home() {
   const [dataU, setDataU] = useState<CreateForumData | undefined>();
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["forums", showMenu],
-    queryFn: () => getForums(),
+    queryFn: ({ signal }) => getForums(signal),
   });
 
   const baseUrl = import.meta.env.BASE_URL;

@@ -5,6 +5,7 @@ import type { CreateForumData, CreatedForum } from "./createForum";
 
 export async function updateForum(
   data: CreateForumData,
+  signal?: AbortSignal,
 ): Promise<CreatedForum | undefined> {
 
   let token: string;
@@ -18,6 +19,7 @@ export async function updateForum(
 
   const response = await fetch(`${apiUrl}/api/forums/${data.id}`, {
     method: "PUT",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

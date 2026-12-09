@@ -13,7 +13,7 @@ export default function EditThread() {
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["getThread", f, t],
-    queryFn: () => getThreadByID(Number(t), Number(f)),
+    queryFn: ({ signal }) => getThreadByID(Number(t), Number(f), signal),
     enabled: !!t && !!f,
   });
 

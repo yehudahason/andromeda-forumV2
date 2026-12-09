@@ -16,7 +16,7 @@ export default function ThreadPage() {
   //Replies
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["replies", f, t, tpage],
-    queryFn: () => getReplies(t ?? 1, Number(tpage ?? "1")),
+    queryFn: ({ signal }) => getReplies(t ?? 1, Number(tpage ?? "1"), signal),
   });
 
   //Thread info
@@ -27,13 +27,13 @@ export default function ThreadPage() {
     error: error2,
   } = useQuery({
     queryKey: ["getThread", f, t],
-    queryFn: () => getTID(),
+    queryFn: ({ signal }) => getTID(signal),
   });
 
-  async function getTID() {
+  async function getTID(signal: AbortSignal) {
     if (!t) return;
     if (!f) return;
-    return getThreadByID(+t, +f);
+    return getThreadByID(+t, +f, signal);
   }
 
   useEffect(() => {

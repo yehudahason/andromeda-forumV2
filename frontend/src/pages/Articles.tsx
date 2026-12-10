@@ -1,39 +1,48 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { getArticles } from "../fetchMethods/articles";
 import { formatDateFull } from "../utils/formatDateFull";
 import ArticleCover from "../components/ArticleCover";
 
 export default function Articles() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const requestedPage = Number(searchParams.get("page") ?? 1);
 
-  const page =
+  const initialPage =
     Number.isSafeInteger(requestedPage) && requestedPage > 0
       ? requestedPage
       : 1;
 
-  const { data, isPending, isError, error, isFetching } = useQuery({
-    queryKey: ["articles", page],
-
-    queryFn: ({ signal }) => getArticles(page, signal),
-
-    placeholderData: keepPreviousData,
+  const {
+    data,
+    error,
+    isFetching,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["articles", "infinite", initialPage],
+    initialPageParam: initialPage,
+    queryFn: ({ pageParam, signal }) => getArticles(pageParam, signal),
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.total_pages ? lastPage.page + 1 : undefined,
   });
 
-  function changePage(newPage: number) {
-    setSearchParams({ page: String(newPage) });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!data) {
+    return error ? (
+      <p role="alert" className="p-4 text-red-400">{error.message}</p>
+    ) : (
+      <p className="p-4">טוען מאמרים...</p>
+    );
   }
 
-  if (isPending) {
-    return <p className="p-4">טוען מאמרים...</p>;
-  }
-
-  if (isError) {
-    return <p className="p-4 text-red-400">{error.message}</p>;
-  }
+  const articles = [...new Map(
+    data.pages.flatMap((page) =>
+      page.articles.map((article) => [article.id, article] as const),
+    ),
+  ).values()];
+  const total = data.pages.at(-1)?.total ?? 0;
 
   return (
     <main dir="rtl" className="mx-auto max-w-6xl p-4 text-white">
@@ -42,19 +51,15 @@ export default function Articles() {
 
         <p className="mt-2 text-zinc-400">מאמרים, מידע ותוכן מקצועי</p>
 
-        <p className="mt-2 text-sm text-zinc-500">סה״כ מאמרים: {data.total}</p>
+        <p className="mt-2 text-sm text-zinc-500">סה״כ מאמרים: {total}</p>
       </header>
 
-      {data.articles.length === 0 && (
+      {articles.length === 0 && (
         <p className="py-10 text-center text-zinc-400">לא נמצאו מאמרים</p>
       )}
 
-      <div
-        className={`grid grid-cols-1 gap-5 transition-opacity
-                    sm:grid-cols-2 lg:grid-cols-3
-                    ${isFetching ? "opacity-60" : ""}`}
-      >
-        {data.articles.map((article) => (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {articles.map((article) => (
           <article
             key={article.id}
             className="flex flex-col overflow-hidden rounded-lg
@@ -130,31 +135,23 @@ export default function Articles() {
         ))}
       </div>
 
-      {/* Pagination */}
-      {data.total_pages > 1 && (
-        <nav className="mt-8 flex items-center justify-center gap-4">
+      {error && (
+        <p role="alert" className="mt-4 text-center text-red-400">
+          {error.message}
+        </p>
+      )}
+      {hasNextPage && (
+        <div className="mt-8 flex justify-center">
           <button
-            disabled={page <= 1 || isFetching}
-            onClick={() => changePage(page - 1)}
+            type="button"
+            disabled={isFetching}
+            onClick={() => void fetchNextPage({ cancelRefetch: false })}
             className="rounded bg-zinc-800 px-4 py-2
                        hover:bg-zinc-700 disabled:opacity-30"
           >
-            הקודם
+            {isFetchingNextPage ? "טוען..." : "טען עוד"}
           </button>
-
-          <span className="text-zinc-400">
-            עמוד {page} מתוך {data.total_pages}
-          </span>
-
-          <button
-            disabled={page >= data.total_pages || isFetching}
-            onClick={() => changePage(page + 1)}
-            className="rounded bg-zinc-800 px-4 py-2
-                       hover:bg-zinc-700 disabled:opacity-30"
-          >
-            הבא
-          </button>
-        </nav>
+        </div>
       )}
     </main>
   );

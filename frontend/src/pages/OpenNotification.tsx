@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { openNotification } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs";
+import getToken from "../lib/getToken";
 
 export default function OpenNotification() {
   const { notificationID = "" } = useParams();
@@ -10,7 +11,10 @@ export default function OpenNotification() {
   const validID = /^[1-9]\d*$/.test(notificationID);
   const { data, isError } = useQuery({
     queryKey: ["openNotification", notificationID],
-    queryFn: ({ signal }) => openNotification(notificationID, signal),
+    queryFn: async ({ signal }) => {
+      if (!(await getToken())) return null;
+      return openNotification(notificationID, signal);
+    },
     enabled: validID,
     retry: false,
     gcTime: 0,
@@ -23,6 +27,10 @@ export default function OpenNotification() {
     void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     void navigate(data.path, { replace: true });
   }, [data, navigate, queryClient]);
+
+  if (data === null) {
+    return <Navigate to={`/auth?mode=login&notification=${notificationID}`} replace />;
+  }
 
   if (!validID || isError) {
     return (

@@ -40,6 +40,8 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 	mux.HandleFunc("PATCH /api/me/image", h.UpdateProfileImage)
 	mux.HandleFunc("PUT /api/notifications/read-all", h.MarkAllNotificationsRead)
 	mux.HandleFunc("GET /api/notifications", h.GetNotifications)
+	mux.HandleFunc("GET /api/notifications/email-preferences", h.GetNotificationEmailPreferences)
+	mux.HandleFunc("PUT /api/notifications/email-preferences", h.SetNotificationEmailPreferences)
 	mux.HandleFunc("PUT /api/notifications/{id}/read", h.MarkNotificationRead)
 	mux.HandleFunc("POST /api/threads/{threadID}/follow", h.FollowThreadHandler)
 	mux.HandleFunc("DELETE /api/threads/{threadID}/follow", h.UnfollowThreadHandler)
@@ -74,6 +76,7 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 	mux.HandleFunc("GET /api/admin/articles/{id}", h.GetAdminArticle)
 	mux.HandleFunc("GET /api/admin/users", h.ListRoleUsers)
 	mux.HandleFunc("PATCH /api/admin/users/{id}/role", h.SetUserRole)
+	mux.HandleFunc("POST /api/admin/email", h.SendEmail)
 
 	// Publication
 	mux.HandleFunc("POST /api/articles/{id}/publish", h.PublishArticle)

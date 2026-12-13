@@ -23,6 +23,24 @@ export interface NotificationResponse {
   page: number;
   total_pages: number;
 }
+
+export interface NotificationEmailPreferences {
+  thread_replies: boolean;
+  private_messages: boolean;
+}
+
+export function getNotificationEmailPreferences(signal?: AbortSignal): Promise<NotificationEmailPreferences> {
+  return privateRequest("/api/notifications/email-preferences", { signal });
+}
+
+export function setNotificationEmailPreferences(
+  preferences: NotificationEmailPreferences,
+): Promise<NotificationEmailPreferences> {
+  return privateRequest("/api/notifications/email-preferences", {
+    method: "PUT",
+    body: preferences,
+  });
+}
 // Get all notifications
 export function getNotifications(
   page: number,

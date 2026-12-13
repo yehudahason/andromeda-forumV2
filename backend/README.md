@@ -73,6 +73,65 @@ The code reads these environment variables (copy their existing values from your
 
 Do not commit `.env` or credentials to version control.
 
+## Send email over SMTP
+
+Set these values in the backend `.env` to use the Mailgun SMTP server configured
+in `supabase/config.toml`:
+
+```dotenv
+SMTP_HOST=smtp.eu.mailgun.org
+SMTP_PORT=587
+SMTP_ADMIN_EMAIL=postmaster@your-mailgun-domain.example
+SMTP_SENDER_NAME="Pitron Halomot"
+MAILGUN_KEY=
+```
+
+Use your Mailgun **SMTP password** for `MAILGUN_KEY` or `SMTP_PASSWORD`. Set
+`SMTP_USER` if your SMTP login differs from `SMTP_ADMIN_EMAIL`. The backend uses
+STARTTLS on port 587 and implicit TLS on port 465.
+
+`POST /api/admin/email` requires a signed-in admin's Supabase access token.
+Send a single recipient, a subject, and a plain-text message:
+
+```bash
+curl -X POST http://localhost:4000/api/admin/email \
+  -H "Authorization: Bearer ${ADMIN_ACCESS_TOKEN}" \
+  -H 'Content-Type: application/json' \
+  -d '{"to":"recipient@example.com","subject":"Test email","text":"Hello from Pitron."}'
+```
+
+The endpoint returns `204 No Content` when the SMTP server accepts the message
+and `503 Service Unavailable` when SMTP is unconfigured.
+
+### Notification emails
+
+The **All Notifications** page lets each user control emails for thread replies
+and private messages separately. Both are on by default for accounts without
+saved choices. The Go server emails new notifications to the recipient's
+confirmed account address with a link to the notification.
+Set `NOTIFICATION_EMAIL_BASE_URL` in the backend `.env` to the public frontend
+URL before starting the notification email worker.
+
+For a database that already has the baseline migration, apply just the new
+schema section once from the repository root with `DATABASE_URL` set:
+
+```bash
+sed -n '/^-- BEGIN NOTIFICATION EMAIL$/,/^-- END NOTIFICATION EMAIL$/p' \
+  supabase/migrations/20261003201000_forum_documented.sql \
+  | psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f -
+```
+
+If the notification email tables and trigger are already installed, update the
+column defaults and trigger function instead. This preserves saved choices:
+
+```bash
+{
+  printf '%s\n' 'ALTER TABLE public.notification_email_preferences ALTER COLUMN thread_replies SET DEFAULT TRUE, ALTER COLUMN private_messages SET DEFAULT TRUE;'
+  sed -n '/^CREATE OR REPLACE FUNCTION public\.queue_notification_email()/,/^\$\$;$/p' \
+    supabase/migrations/20261003201000_forum_documented.sql
+} | psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f -
+```
+
 ## Migration notes
 
 - `package main` now only contains startup code in `cmd/api/main.go`.

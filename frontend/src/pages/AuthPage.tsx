@@ -10,6 +10,11 @@ export default function AuthPage() {
   const [searchParams] = useSearchParams();
 
   const initMode = searchParams.get("mode") as Mode;
+  const notificationID = searchParams.get("notification") ?? "";
+  const notificationPath = /^[1-9]\d*$/.test(notificationID)
+    ? `/notification/${notificationID}`
+    : null;
+  const signInDestination = notificationPath ?? "/";
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<Mode>(initMode);
@@ -39,14 +44,14 @@ export default function AuthPage() {
       // Existing login, email verification return,
       // Google OAuth return, normal login, etc.
       if (session) {
-        navigate("/", { replace: true });
+        navigate(signInDestination, { replace: true });
       }
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [navigate]);
+  }, [navigate, signInDestination]);
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -77,7 +82,7 @@ export default function AuthPage() {
         // If email confirmation is disabled,
         // Supabase may return a session immediately.
         if (data.session) {
-          navigate("/", { replace: true });
+          navigate(signInDestination, { replace: true });
           return;
         }
 
@@ -113,6 +118,9 @@ export default function AuthPage() {
     setError("");
     setMessage("");
 
+    if (notificationPath) {
+      sessionStorage.setItem("notification-after-login", notificationID);
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
 
@@ -122,6 +130,7 @@ export default function AuthPage() {
     });
 
     if (error) {
+      if (notificationPath) sessionStorage.removeItem("notification-after-login");
       setError(error.message);
       setLoading(false);
     }

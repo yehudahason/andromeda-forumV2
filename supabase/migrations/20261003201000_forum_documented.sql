@@ -1664,6 +1664,50 @@ ALTER TABLE public.private_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.thread_follows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
 
+-- BEGIN NOTIFICATION EMAIL
+CREATE TABLE public.notification_email_preferences (
+    user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    thread_replies BOOLEAN NOT NULL DEFAULT TRUE,
+    private_messages BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE public.notification_email_queue (
+    notification_id BIGINT PRIMARY KEY REFERENCES public.notifications(id) ON DELETE CASCADE,
+    available_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    attempts INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX notification_email_queue_available_idx
+ON public.notification_email_queue (available_at, notification_id);
+
+ALTER TABLE public.notification_email_preferences ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notification_email_queue ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.queue_notification_email()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+    INSERT INTO public.notification_email_queue (notification_id)
+    SELECT NEW.id
+    FROM (VALUES (NEW.user_id)) AS recipient(user_id)
+    LEFT JOIN public.notification_email_preferences AS p ON p.user_id = recipient.user_id
+    WHERE CASE NEW.type
+        WHEN 'thread_reply' THEN COALESCE(p.thread_replies, TRUE)
+        WHEN 'private_message' THEN COALESCE(p.private_messages, TRUE)
+        ELSE FALSE
+    END;
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER notifications_queue_email
+AFTER INSERT ON public.notifications
+FOR EACH ROW
+EXECUTE FUNCTION public.queue_notification_email();
+-- END NOTIFICATION EMAIL
+
 -- =========================================================
 -- COMMENTS
 -- =========================================================

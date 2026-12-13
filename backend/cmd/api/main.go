@@ -13,6 +13,8 @@ import (
 
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/auth"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/handlers"
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/mailer"
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/notificationemail"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/server"
 )
 
@@ -39,6 +41,15 @@ func main() {
 	logger.Info("Connected to PostgreSQL")
 	authentication := &auth.Service{DB: db, JWKS: jwks, Logger: logger}
 	h := handlers.New(db, logger, authentication)
+	h.Mailer, err = mailer.FromEnv()
+	if err != nil {
+		logger.Error("invalid SMTP configuration", "error", err)
+	}
+	if h.Mailer != nil {
+		emailContext, stopEmailDelivery := context.WithCancel(ctx)
+		defer stopEmailDelivery()
+		go notificationemail.Run(emailContext, db, h.Mailer, logger, os.Getenv("NOTIFICATION_EMAIL_BASE_URL"))
+	}
 	mux := server.NewMux(h)
 	handler := server.RecoverMiddleware(
 		server.LoggerMiddleware(

@@ -38,7 +38,6 @@ import EditArticle from "./pages/EditAritcle";
 import ImageUpload from "./components/ImageUpload";
 
 export default function App() {
-  // const navigate = useNavigate();
   const setUser = useUserStore((state) => state.setUser);
   useEffect(() => {
     async function loadSession() {
@@ -50,6 +49,17 @@ export default function App() {
         // navigate("/auth", { replace: true });
         console.log("No session");
         return;
+      }
+
+      if (window.location.pathname === "/") {
+        const notificationID = sessionStorage.getItem("notification-after-login");
+        if (notificationID) {
+          sessionStorage.removeItem("notification-after-login");
+          if (/^[1-9]\d*$/.test(notificationID)) {
+            window.location.replace(`/notification/${notificationID}`);
+            return;
+          }
+        }
       }
 
       await setMe();

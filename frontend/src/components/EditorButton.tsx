@@ -34,8 +34,8 @@ export const EditorButton = memo(function EditorButton({
         text-[16px]
         ${
           active
-            ? "bg-[#666] text-white"
-            : "bg-transparent text-[#ddd] hover:bg-[#444]"
+            ? "bg-surface-muted text-primary"
+            : "bg-transparent text-muted hover:bg-surface-hover"
         }
       `}
     >

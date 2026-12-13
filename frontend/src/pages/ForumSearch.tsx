@@ -26,7 +26,7 @@ export default function ForumSearch() {
   }
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl px-4 py-6 text-white">
+    <main dir="rtl" className="mx-auto max-w-5xl px-4 py-6 text-primary">
       <h1 className="mb-4 text-2xl font-bold">חיפוש בפורום</h1>
       <form
         action="/search"
@@ -52,20 +52,20 @@ export default function ForumSearch() {
           maxLength={120}
           aria-label="מילות חיפוש"
           placeholder="חיפוש לפי כותרת או תוכן"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 focus:border-sky-400"
+          className="min-w-0 flex-1 rounded-lg border border-field bg-surface-muted px-4 py-2 focus:border-accent"
         />
-        <button className="rounded-lg bg-sky-700 px-4 py-2 hover:bg-sky-600">
+        <button className="rounded-lg theme-action px-4 py-2 hover:bg-action-hover">
           חיפוש
         </button>
       </form>
 
       {queryTooLong ? (
-        <p role="alert" className="text-red-400">יש להזין עד 120 תווים.</p>
+        <p role="alert" className="text-danger">יש להזין עד 120 תווים.</p>
       ) : query && (
         <>
           {isPending && <p role="status">מחפש בפורום...</p>}
           {isError && (
-            <div role="alert" className="flex flex-wrap items-center gap-3 text-red-400">
+            <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
               <p>{error.message}</p>
               <button type="button" className="underline" onClick={() => void refetch()}>
                 נסה שוב
@@ -81,20 +81,20 @@ export default function ForumSearch() {
                   {data.results.map((result) => (
                     <li
                       key={result.thread_id}
-                      className="rounded-lg border border-zinc-700 bg-zinc-900 p-4"
+                      className="rounded-lg border border-line bg-content p-4"
                     >
                       <Link
                         to={`/forum/${result.forum_id}/${result.thread_id}`}
-                        className="wrap-break-word text-lg font-bold text-sky-300 hover:underline"
+                        className="wrap-break-word text-lg font-bold text-accent hover:underline"
                       >
                         {result.title}
                       </Link>
-                      <p className="mt-1 text-sm text-zinc-400">
+                      <p className="mt-1 text-sm text-subtle">
                         {result.forum_name}
                         {result.is_reply && " · התאמה בתגובה"}
                       </p>
                       {result.excerpt && (
-                        <p dir="auto" className="mt-2 wrap-break-word leading-relaxed text-zinc-200">
+                        <p dir="auto" className="mt-2 wrap-break-word leading-relaxed text-muted">
                           {result.excerpt}
                         </p>
                       )}
@@ -105,13 +105,13 @@ export default function ForumSearch() {
               {(page > 1 || data.has_next) && (
                 <nav aria-label="עמודי תוצאות" className="mt-6 flex items-center justify-center gap-4">
                   {page > 1 && (
-                    <Link to={pageLink(page - 1)} className="text-sky-300 hover:underline">
+                    <Link to={pageLink(page - 1)} className="text-accent hover:underline">
                       הקודם
                     </Link>
                   )}
                   <span>עמוד {page}</span>
                   {data.has_next && (
-                    <Link to={pageLink(page + 1)} className="text-sky-300 hover:underline">
+                    <Link to={pageLink(page + 1)} className="text-accent hover:underline">
                       הבא
                     </Link>
                   )}

@@ -39,9 +39,9 @@ export default function ArticlePage() {
   if (isError) {
     return (
       <div className="p-4">
-        <p className="text-red-400">{error.message}</p>
+        <p className="text-danger">{error.message}</p>
 
-        <Link to="/articles" className="text-sky-400">
+        <Link to="/articles" className="text-accent">
           חזרה למאמרים
         </Link>
       </div>

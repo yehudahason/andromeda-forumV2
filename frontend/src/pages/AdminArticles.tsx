@@ -64,10 +64,10 @@ export default function AdminArticles() {
   }
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-white">
+    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">ניהול מאמרים</h1>
-        <Link to="/admin/users" className="text-sky-400 hover:underline">
+        <Link to="/admin/users" className="text-accent hover:underline">
           ניהול תפקידי משתמשים
         </Link>
       </div>
@@ -79,7 +79,7 @@ export default function AdminArticles() {
             key={value}
             onClick={() => changeFilter(value)}
             className={`rounded px-4 py-2 transition ${
-              filter === value ? "bg-sky-600" : "bg-zinc-800 hover:bg-zinc-700"
+              filter === value ? "theme-action" : "bg-surface-muted hover:bg-surface-hover"
             }`}
           >
             {label}
@@ -91,16 +91,16 @@ export default function AdminArticles() {
       {isPending && <p>טוען מאמרים...</p>}
 
       {/* Query error */}
-      {isError && <p className="text-red-400">{error.message}</p>}
+      {isError && <p className="text-danger">{error.message}</p>}
 
       {/* Mutation error */}
       {statusMutation.isError && (
-        <p className="mb-4 text-red-400">{statusMutation.error.message}</p>
+        <p className="mb-4 text-danger">{statusMutation.error.message}</p>
       )}
 
       {data && (
         <>
-          <div className="mb-4 flex justify-between text-zinc-400">
+          <div className="mb-4 flex justify-between text-subtle">
             <span>סה״כ מאמרים: {data.total}</span>
 
             {isFetching && <span>מעדכן...</span>}
@@ -114,15 +114,15 @@ export default function AdminArticles() {
               <article
                 key={article.id}
                 className="flex flex-wrap items-center justify-between
-                           gap-4 rounded-lg border border-zinc-700
-                           bg-zinc-900 p-4"
+                           gap-4 rounded-lg border border-line
+                           bg-content p-4"
               >
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words text-lg font-bold">
                     {article.status === "draft" ? (
                       <Link
                         to={`/admin/articles/${article.id}`}
-                        className="hover:text-sky-400 hover:underline"
+                        className="hover:text-accent hover:underline"
                       >
                         {article.title}
                       </Link>
@@ -131,11 +131,11 @@ export default function AdminArticles() {
                     )}
                   </h2>
 
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-subtle">
                     מאת: {article.author_name}
                   </p>
 
-                  <p className="mt-1 text-sm text-zinc-400">
+                  <p className="mt-1 text-sm text-subtle">
                     צפיות: {article.views}
                   </p>
 
@@ -143,8 +143,8 @@ export default function AdminArticles() {
                     className={`mt-2 inline-block rounded px-2 py-1
                                 text-xs ${
                                   article.status === "published"
-                                    ? "bg-green-900 text-green-300"
-                                    : "bg-yellow-900 text-yellow-300"
+                                    ? "bg-success-soft text-success"
+                                    : "bg-warning-soft text-warning"
                                 }`}
                   >
                     {article.status === "published" ? "פורסם" : "טיוטה"}
@@ -158,8 +158,8 @@ export default function AdminArticles() {
                   className={`rounded px-4 py-2 transition
                               disabled:opacity-50 ${
                                 article.status === "draft"
-                                  ? "bg-green-700 hover:bg-green-600"
-                                  : "bg-orange-700 hover:bg-orange-600"
+                                  ? "bg-success-soft text-success hover:brightness-95"
+                                  : "bg-warning-soft text-warning hover:brightness-95"
                               }`}
                 >
                   {statusMutation.isPending &&
@@ -178,7 +178,7 @@ export default function AdminArticles() {
             <button
               disabled={page <= 1}
               onClick={() => setPage((prev) => prev - 1)}
-              className="rounded bg-zinc-800 px-4 py-2
+              className="rounded bg-surface-muted px-4 py-2
                          disabled:opacity-30"
             >
               הקודם
@@ -191,7 +191,7 @@ export default function AdminArticles() {
             <button
               disabled={page >= data.total_pages}
               onClick={() => setPage((prev) => prev + 1)}
-              className="rounded bg-zinc-800 px-4 py-2
+              className="rounded bg-surface-muted px-4 py-2
                          disabled:opacity-30"
             >
               הבא

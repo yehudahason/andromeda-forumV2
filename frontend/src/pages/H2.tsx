@@ -52,7 +52,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-inset text-primary">
         טוען...
       </div>
     );
@@ -61,26 +61,26 @@ export default function Home() {
   return (
     <div
       dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-slate-950 px-4"
+      className="flex min-h-screen items-center justify-center bg-inset px-4"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-slate-900 p-8 text-white shadow-xl">
+      <div className="w-full max-w-lg rounded-2xl bg-content p-8 text-primary shadow-xl">
         <h1 className="mb-6 text-3xl font-bold">שלום 👋</h1>
 
-        <div className="space-y-3 text-slate-300">
+        <div className="space-y-3 text-muted">
           <p>
-            <span className="font-semibold text-white">Email:</span>{" "}
+            <span className="font-semibold text-primary">Email:</span>{" "}
             {user?.email}
           </p>
 
           <p>
-            <span className="font-semibold text-white">User ID:</span>{" "}
+            <span className="font-semibold text-primary">User ID:</span>{" "}
             <span className="break-all" dir="ltr">
               {user?.id}
             </span>
           </p>
 
           <p>
-            <span className="font-semibold text-white">Provider:</span>{" "}
+            <span className="font-semibold text-primary">Provider:</span>{" "}
             {user?.app_metadata.provider}
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function Home() {
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-8 w-full rounded-lg bg-red-500 px-4 py-3 font-semibold text-white transition hover:bg-red-400"
+          className="mt-8 w-full rounded-lg theme-danger-action px-4 py-3 font-semibold transition hover:bg-danger-hover"
         >
           התנתק
         </button>

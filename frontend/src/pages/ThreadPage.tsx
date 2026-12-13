@@ -73,31 +73,31 @@ export default function ThreadPage() {
   }, [data]);
   if (isLoading || isLoading2) {
     return (
-      <div className="text-amber-300  mt-12 text-2xl text-center">טוען...</div>
+      <div className="text-warning  mt-12 text-2xl text-center">טוען...</div>
     );
   }
 
   if (isError) {
     return (
-      <div className="text-red-500  mt-12 text-2xl text-center">
+      <div className="text-danger  mt-12 text-2xl text-center">
         {error?.message}
       </div>
     );
   }
   if (isError2) {
     return (
-      <div className="text-red-500  mt-12 text-2xl text-center">
+      <div className="text-danger  mt-12 text-2xl text-center">
         {error2?.message}
       </div>
     );
   }
   return (
     <section className="mx-auto max-w-[1280px]">
-      <div className="flex my-8 text-white justify-between items-center w-full">
+      <div className="flex my-8 text-primary justify-between items-center w-full">
         <h3 className="text-2xl font-semibold">{tdetails?.forum_name}</h3>
         <div className="flex gap-5 items-center">
           <Link
-            className="bg-highlight2 text-black py-2 px-4 rounded-lg"
+            className="theme-action py-2 px-4 rounded-lg"
             to={`/post/${f}/${t}`}
           >
             שלח תגובה
@@ -112,9 +112,9 @@ export default function ThreadPage() {
         total={total ?? 0}
         tdetails={tdetails ?? null}
       />
-      <div className="flex my-8 text-white justify-between items-center w-full">
+      <div className="flex my-8 text-primary justify-between items-center w-full">
         <Link
-          className="bg-sky-400 text-black py-2 px-4 rounded-lg"
+          className="theme-action py-2 px-4 rounded-lg"
           to={`/post/${f}/${t}`}
         >
           שלח תגובה

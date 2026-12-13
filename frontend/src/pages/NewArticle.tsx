@@ -54,7 +54,7 @@ export default function NewArticle() {
         <div
           role="alert"
           dir="rtl"
-          className="mx-auto mt-8 w-full max-w-[1280px] rounded-lg border border-red-400 bg-red-950 px-4 py-3 text-red-100"
+          className="mx-auto mt-8 w-full max-w-[1280px] rounded-lg border border-danger-line bg-danger-soft px-4 py-3 text-danger"
         >
           {hasConflict ? (
             <>

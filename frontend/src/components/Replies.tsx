@@ -87,7 +87,7 @@ export default function Replies({
       {/* Header */}
       {replies && tdetails && (
         <>
-          <li className="flex h-fit items-center justify-between  border-b border-white/15 ">
+          <li className="flex h-fit items-center justify-between  border-b border-line ">
             <Pagination
               total={total}
               currentPage={currentPage}
@@ -98,12 +98,12 @@ export default function Replies({
             <li
               key={tdetails.id}
               dir="rtl"
-              className=" rounded-md bg-content sm:px-7 p-1 py-5 text-white"
+              className=" rounded-md bg-content sm:px-7 p-1 py-5 text-primary"
             >
               {/* Header */}
 
               <div className="w-full flex flex-col gap-4">
-                <div className="break-all pb-4 border-b border-b-neutral-500 text-center text-2xl">
+                <div className="break-all pb-4 border-b border-b-line text-center text-2xl">
                   {tdetails.title}
                 </div>
 
@@ -141,7 +141,7 @@ export default function Replies({
                   <div className="flex gap-4 justify-center items-center">
                     {user?.id !== tdetails.author.id ? (
                       <Link
-                        className="text-amber-50 p-2 rounded-lg bg-gray-600"
+                        className="text-primary p-2 rounded-lg bg-surface-muted"
                         title="thread"
                         to={`/privatethread/${tdetails.author.id}`}
                       >
@@ -149,7 +149,7 @@ export default function Replies({
                       </Link>
                     ) : (
                       <Link to={`/editThread/${forum}/${tdetails.id}`}>
-                        <img src={`${baseUrl}edit.png`} alt="" />
+                        <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
                       </Link>
                     )}
                     <button className="py-2 px-4 bg-none rounded-lg">
@@ -170,7 +170,7 @@ export default function Replies({
           key={reply.id}
           id={reply.id}
           dir="rtl"
-          className="relative rounded-md bg-content sm:px-5 p-1 py-4 text-white"
+          className="relative rounded-md bg-content sm:px-5 p-1 py-4 text-primary"
         >
           {/* Header */}
           <button
@@ -179,13 +179,13 @@ export default function Replies({
             onClick={() => handleDeleteReply(reply.id)}
             className="absolute top-1 left-3 cursor-pointer"
           >
-            <img className="w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
+            <img className="theme-icon w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
           </button>
 
           <a
             href={`${baseUrl}forum/${forum}/${tid}/?tpage=${currentPage}#${reply.id}`}
             title="קישור לתגובה"
-            className="absolute w-4 h-4 text-blue-500 top-1 right-3 cursor-pointer"
+            className="absolute w-4 h-4 text-accent top-1 right-3 cursor-pointer"
           >
             #
           </a>
@@ -210,7 +210,7 @@ export default function Replies({
             </div>
 
             <div className="flex flex-col justify-between flex-1 min-w-0">
-              <p className="w-full text-right text-sm text-gray-200">
+              <p className="w-full text-right text-sm text-muted">
                 {formatDateFull(reply.created_at)}
               </p>
 
@@ -223,7 +223,7 @@ export default function Replies({
               </div>
 
               {/* Footer */}
-              <div className="mt-4 w-full border-t pt-4 border-t-gray-500 flex items-center justify-between">
+              <div className="mt-4 w-full border-t pt-4 border-t-line flex items-center justify-between">
                 <div className="flex items-center gap-8">
                   {/* Quote */}
                   <Link
@@ -231,14 +231,14 @@ export default function Replies({
                     className="flex items-center gap-2 text-sm"
                   >
                     <span>ציטוט</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded bg-white text-black">
+                    <span className="flex h-9 w-9 items-center justify-center rounded bg-content text-primary">
                       ✓
                     </span>
                   </Link>
 
                   {user?.id !== reply.author.id ? (
                     <Link
-                      className="text-amber-50 p-2 rounded-lg bg-gray-600"
+                      className="text-primary p-2 rounded-lg bg-surface-muted"
                       title="thread"
                       to={`/privatethread/${reply.author.id}`}
                     >
@@ -246,14 +246,14 @@ export default function Replies({
                     </Link>
                   ) : (
                     <Link to={`/editReply/${forum}/${tid}/${reply.id}`}>
-                      <img src={`${baseUrl}edit.png`} alt="" />
+                      <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
                     </Link>
                   )}
                 </div>
                 {/* Like */}
                 <button
                   type="button"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 text-2xl text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-2xl text-primary"
                 >
                   ♥
                 </button>
@@ -262,7 +262,7 @@ export default function Replies({
           </div>
         </li>
       ))}
-      <li className="flex h-fit items-center justify-between border-b border-white/15 ">
+      <li className="flex h-fit items-center justify-between border-b border-line ">
         <Pagination
           total={total}
           currentPage={currentPage}

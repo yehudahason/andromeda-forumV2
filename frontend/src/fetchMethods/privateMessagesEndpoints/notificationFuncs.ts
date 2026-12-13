@@ -34,12 +34,11 @@ export function getNotifications(
   });
 }
 
-// Mark one notification as read
-export function markNotificationRead(
-  notificationID: number,
+export function openNotification(
+  notificationID: string,
   signal?: AbortSignal,
-): Promise<void> {
-  return privateRequest(`/api/notifications/${notificationID}/read`, {
+): Promise<{ path: string }> {
+  return privateRequest(`/api/notifications/${notificationID}/read?resolve_target=true`, {
     method: "PUT",
     signal,
   });

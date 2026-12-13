@@ -110,7 +110,7 @@ export default function PrivateInbox() {
   if (isPending) {
     return (
       <div dir="rtl" className="mx-auto max-w-4xl p-6">
-        <p className="text-gray-500">טוען הודעות פרטיות...</p>
+        <p className="text-subtle">טוען הודעות פרטיות...</p>
       </div>
     );
   }
@@ -118,12 +118,12 @@ export default function PrivateInbox() {
   if (isError) {
     return (
       <div dir="rtl" className="mx-auto max-w-4xl p-6">
-        <p className="text-red-500">שגיאה בטעינת ההודעות: {error.message}</p>
+        <p className="text-danger">שגיאה בטעינת ההודעות: {error.message}</p>
 
         <button
           type="button"
           onClick={() => void refetch()}
-          className="mt-4 rounded bg-blue-600 px-4 py-2 text-white"
+          className="mt-4 rounded theme-action px-4 py-2"
         >
           נסה שוב
         </button>
@@ -135,7 +135,7 @@ export default function PrivateInbox() {
     <>
       <main dir="rtl" className="mx-auto max-w-7xl px-4 py-6">
         {totalPages && (
-          <div className="flex h-fit items-center justify-between border-b  border-white/15 ">
+          <div className="flex h-fit items-center justify-between border-b  border-line ">
             <Pagination
               total={total}
               currentPage={page}
@@ -146,19 +146,19 @@ export default function PrivateInbox() {
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl py-4 text-white font-bold">דואר נכנס</h1>
+            <h1 className="text-2xl py-4 text-primary font-bold">דואר נכנס</h1>
             <button
               type="button"
               onClick={deleteAllThreads}
-              className="rounded bg-red-700 w-fit px-3 py-1 text-white
-             hover:bg-red-800 active:scale-95 transition"
+              className="rounded theme-danger-action w-fit px-3 py-1
+             hover:bg-danger-hover active:scale-95 transition"
             >
               מחק את כל השיחות
             </button>
-            <p className="mt-1 text-sm text-gray-300">
+            <p className="mt-1 text-sm text-muted">
               {total} שיחות
               {unreadCount > 0 && (
-                <span className="mr-2 text-blue-400">
+                <span className="mr-2 text-accent">
                   • {unreadCount} הודעות שלא נקראו בעמוד זה
                 </span>
               )}
@@ -168,7 +168,7 @@ export default function PrivateInbox() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="rounded-lg border text-white px-4 py-2 hover:bg-gray-100"
+            className="rounded-lg border text-primary px-4 py-2 hover:bg-surface-hover"
           >
             רענן
           </button>
@@ -181,7 +181,7 @@ export default function PrivateInbox() {
               {total === 0 ? "אין הודעות פרטיות" : "אין שיחות בעמוד זה"}
             </h2>
 
-            <p className="mt-2 text-gray-500">
+            <p className="mt-2 text-subtle">
               {total === 0
                 ? "השיחות הפרטיות שלך יופיעו כאן."
                 : "נסה לעבור לעמוד אחר."}
@@ -203,9 +203,9 @@ export default function PrivateInbox() {
                   transition-colors
                   last:border-b-0
                   relative
-                  text-white
+                  text-primary
                   rounded
-                  bg-neutral-600
+                  bg-content
                 `}
                 >
                   <button
@@ -218,7 +218,7 @@ export default function PrivateInbox() {
                     className="border-0 z-2 absolute left-2 top-2 bg-transparent"
                   >
                     <img
-                      className=" w-4 h-4"
+                      className="theme-icon  w-4 h-4"
                       src={`${baseUrl}delete.png`}
                       alt=""
                     />
@@ -265,9 +265,9 @@ export default function PrivateInbox() {
                       {unread && (
                         <span
                           className="
-                          rounded-full bg-blue-600
+                          rounded-full theme-action
                           px-2 py-0.5
-                          text-xs font-semibold text-white
+                          text-xs font-semibold
                         "
                         >
                           {thread.unread_count}
@@ -282,7 +282,7 @@ export default function PrivateInbox() {
                       className={`
       
                       mt-1 break-all text-sm
-                       text-gray-100
+                       text-primary
                        mb-2
                     `}
                     >
@@ -293,7 +293,7 @@ export default function PrivateInbox() {
                     </Link>
 
                     {/* Date */}
-                    <div className="shrink-0 text-center  text-xs text-gray-300">
+                    <div className="shrink-0 text-center  text-xs text-muted">
                       {formatDateFull(
                         thread.last_message_at ?? thread.created_at,
                       )}
@@ -307,7 +307,7 @@ export default function PrivateInbox() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex h-fit items-center justify-between border-b  border-white/15 ">
+          <div className="flex h-fit items-center justify-between border-b  border-line ">
             <Pagination
               total={total}
               currentPage={page}

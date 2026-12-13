@@ -15,9 +15,9 @@ const roles: Record<UserRole, string> = {
 };
 
 const inputClass =
-  "rounded border border-zinc-600 bg-zinc-800 px-3 py-2 text-white focus:border-sky-400";
+  "rounded border border-field bg-surface-muted px-3 py-2 text-primary focus:border-accent";
 const buttonClass =
-  "rounded bg-sky-700 px-4 py-2 hover:bg-sky-600 disabled:opacity-50";
+  "rounded theme-action px-4 py-2 hover:bg-action-hover disabled:opacity-50";
 
 export default function AdminUsers() {
   const [password, setPassword] = useState("");
@@ -103,13 +103,13 @@ export default function AdminUsers() {
   );
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-white">
+    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">ניהול תפקידי משתמשים</h1>
         {users && (
           <button
             type="button"
-            className="rounded bg-zinc-800 px-4 py-2 hover:bg-zinc-700 disabled:opacity-50"
+            className="rounded bg-surface-muted px-4 py-2 hover:bg-surface-hover disabled:opacity-50"
             onClick={lock}
             disabled={pending}
           >
@@ -118,8 +118,8 @@ export default function AdminUsers() {
         )}
       </div>
 
-      {error && <p role="alert" className="mb-4 text-red-400">{error}</p>}
-      {message && <p role="status" className="mb-4 text-green-400">{message}</p>}
+      {error && <p role="alert" className="mb-4 text-danger">{error}</p>}
+      {message && <p role="status" className="mb-4 text-success">{message}</p>}
 
       {visibleUsers ? (
         <>
@@ -137,7 +137,7 @@ export default function AdminUsers() {
             {visibleUsers.map((user) => (
               <li
                 key={user.id}
-                className="rounded-lg border border-zinc-700 bg-zinc-900 p-4"
+                className="rounded-lg border border-line bg-content p-4"
               >
                 <form
                   onSubmit={(event) => void saveRole(event, user)}
@@ -147,7 +147,7 @@ export default function AdminUsers() {
                     <p className="wrap-break-word font-medium">{user.name}</p>
                     <p
                       dir="ltr"
-                      className="wrap-break-word text-right text-xs text-zinc-400"
+                      className="wrap-break-word text-right text-xs text-subtle"
                     >
                       {user.id}
                     </p>
@@ -179,7 +179,7 @@ export default function AdminUsers() {
       ) : (
         <form
           onSubmit={(event) => void unlock(event)}
-          className="max-w-md space-y-4 rounded-lg border border-zinc-700 bg-zinc-900 p-4"
+          className="max-w-md space-y-4 rounded-lg border border-line bg-content p-4"
         >
           <label className="block">
             <span className="mb-2 block">סיסמת ניהול</span>

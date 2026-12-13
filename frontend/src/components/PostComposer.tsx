@@ -10,6 +10,8 @@ import Link from "@tiptap/extension-link";
 import CodeBlock from "@tiptap/extension-code-block";
 import Image from "@tiptap/extension-image";
 import { CollapsibleBlockquote } from "./CollapsibleBlockquote";
+import type { Theme as EmojiTheme } from "emoji-picker-react";
+import { useTheme } from "../lib/theme";
 const EmojiPicker = React.lazy(() => import("emoji-picker-react"));
 import { unFollowThread } from "../fetchMethods/unFollowThread";
 
@@ -39,28 +41,28 @@ type BlockMode = "normal" | "h2" | "h3";
 type ListMode = "none" | "bullet" | "numbered";
 
 const INPUT_CLASSES =
-  "box-border w-full rounded-[5px] border border-[#888] bg-[#505050] px-2.5 py-2 " +
-  "text-[17px] text-white outline-none focus:border-[#aaa]";
+  "box-border w-full rounded-[5px] border border-field bg-content px-2.5 py-2 " +
+  "text-[17px] text-primary outline-none focus:border-accent";
 
 const CODE_CLASS =
-  "bg-[#222] text-[#09bcdc] text-left [direction:ltr] " +
+  "bg-inset text-accent text-left [direction:ltr] " +
   "[unicode-bidi:plaintext] block w-full max-w-full overflow-x-auto " +
   "whitespace-pre align-middle px-2 py-0.5 rounded font-mono text-[14px]";
 
 const EDITOR_CLASSES = `
   min-h-[225px]
-  bg-[#505050]
-  text-white
+  bg-content
+  text-primary
   outline-none
   break-words
   [overflow-wrap:anywhere]
 
   [&_.ProseMirror]:min-h-[225px]
-  [&_.ProseMirror]:bg-[#505050]
+  [&_.ProseMirror]:bg-content
   [&_.ProseMirror]:p-[15px]
   [&_.ProseMirror]:text-[16px]
   [&_.ProseMirror]:leading-[1.6]
-  [&_.ProseMirror]:text-white
+  [&_.ProseMirror]:text-primary
   [&_.ProseMirror]:outline-none
   [&_.ProseMirror]:break-words
   [&_.ProseMirror]:[overflow-wrap:anywhere]
@@ -81,7 +83,7 @@ const EDITOR_CLASSES = `
 [&_.ProseMirror_ol]:list-decimal
 [&_.ProseMirror_ol]:list-outside
 
-  [&_.ProseMirror_a]:text-cyan-300
+  [&_.ProseMirror_a]:text-accent
   [&_.ProseMirror_a]:underline
 
   [&_.ProseMirror_pre]:m-0
@@ -89,7 +91,7 @@ const EDITOR_CLASSES = `
   [&_.ProseMirror_pre]:max-w-full
   [&_.ProseMirror_pre]:overflow-x-auto
   [&_.ProseMirror_pre]:rounded
-  [&_.ProseMirror_pre]:bg-[#222]
+  [&_.ProseMirror_pre]:bg-inset
   [&_.ProseMirror_pre]:px-2
   [&_.ProseMirror_pre]:py-0.5
   [&_.ProseMirror_pre]:text-left
@@ -105,7 +107,7 @@ const EDITOR_CLASSES = `
   [&_.ProseMirror_pre_code]:p-0
   [&_.ProseMirror_pre_code]:font-mono
   [&_.ProseMirror_pre_code]:text-[14px]
-  [&_.ProseMirror_pre_code]:text-[#09bcdc]
+  [&_.ProseMirror_pre_code]:text-accent
   [&_.ProseMirror_pre_code]:text-left
   [&_.ProseMirror_pre_code]:[direction:ltr]
   [&_.ProseMirror_pre_code]:[unicode-bidi:plaintext]
@@ -121,11 +123,11 @@ const FORCE_CODE_LTR_CSS = `
   }
 
   .tiptap-custom-editor .ProseMirror {
-    caret-color: white;
+    caret-color: var(--text-primary);
   }
 
   .tiptap-custom-editor .ProseMirror p.is-editor-empty:first-child::before {
-    color: #aaa;
+    color: var(--text-subtle);
     content: attr(data-placeholder);
     float: right;
     pointer-events: none;
@@ -161,6 +163,7 @@ export default function PostComposer({
   threadID,
 }: PostComposerProps) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const theme = useTheme();
   const [imagePromptTarget, setImagePromptTarget] = useState<
     "content" | "cover" | null
   >(null);
@@ -525,13 +528,13 @@ export default function PostComposer({
       <form
         onSubmit={handleSubmit}
         dir="rtl"
-        className="mx-auto mt-8 w-full max-w-[1280px] rounded-lg bg-[#505050] sm:px-4 px-1 py-8 text-white"
+        className="mx-auto mt-8 w-full max-w-[1280px] rounded-lg bg-content sm:px-4 px-1 py-8 text-primary"
       >
         {hasTitle && (
           <div className="mb-[22px]">
             <label htmlFor="post-title" className="mb-2 flex gap-1 text-[15px]">
               <span>כותרת </span>
-              <span className="mr-1.5 text-red-700">חובה</span>
+              <span className="mr-1.5 text-danger">חובה</span>
             </label>
 
             <input
@@ -556,7 +559,7 @@ export default function PostComposer({
             <label className="block text-[15px]">
               <span className="mb-2 block">
                 מזהה כתובת (Slug){" "}
-                <span className="mr-1.5 text-red-700">חובה</span>
+                <span className="mr-1.5 text-danger">חובה</span>
               </span>
               <input
                 name="slug"
@@ -582,7 +585,7 @@ export default function PostComposer({
               <button
                 type="button"
                 onClick={() => setImagePromptTarget("cover")}
-                className="h-[60px] rounded-[5px] bg-[#09bcdc] px-4 text-sm font-medium text-[#111] hover:bg-[#19c8e5]"
+                className="h-[60px] rounded-[5px] theme-action px-4 text-sm font-medium hover:bg-action-hover"
               >
                 העלה תמונה
               </button>
@@ -614,7 +617,7 @@ export default function PostComposer({
 
         <div className="mb-[22px]">
           <label className="mb-2 block text-[15px]">
-            תוכן <span className="mr-1.5 text-red-700">חובה</span>
+            תוכן <span className="mr-1.5 text-danger">חובה</span>
           </label>
           <p dir="ltr" className="text-left mb-2">
             Enter new line after a code block.
@@ -623,7 +626,7 @@ export default function PostComposer({
             Default is RTL ,Change to LTR as neccessery.
           </p>
 
-          <div className="relative rounded-[5px] border border-[#888] bg-[#222]">
+          <div className="relative rounded-[5px] border border-field bg-inset">
             <div
               className="
                     flex
@@ -635,10 +638,10 @@ export default function PostComposer({
                     gap-2
                     relative
                     border-b
-                    border-[#111]
+                    border-line
                     bg-gradient-to-b
-                    from-[#333]
-                    to-[#222]
+                    from-surface-muted
+                    to-inset
                     p-3
                   "
             >
@@ -729,14 +732,15 @@ export default function PostComposer({
                     onClick={() => setShowEmojiPicker((prev) => !prev)}
                     title="Emoji"
                   >
-                    <img className="h-6" src={`${baseUrl}mood.png`} alt="" />
+                    <img className="theme-icon h-6" src={`${baseUrl}mood.png`} alt="" />
                   </EditorButton>
 
                   {showEmojiPicker && (
-                    <div className="absolute sm:left-16 left-0 top-[120%] z-50 mt-2">
+                    <div className="emoji-picker absolute top-[120%] left-0 z-50 mt-2 sm:left-16">
                       <Suspense fallback={null}>
                         <EmojiPicker
-                          width={340}
+                          theme={theme as EmojiTheme}
+                          width="min(340px, calc(100vw - 2rem))"
                           onEmojiClick={(emojiData) => {
                             insertEmoji(emojiData.emoji);
                             setShowEmojiPicker(false);
@@ -785,7 +789,7 @@ export default function PostComposer({
         </div>
 
         <div
-          className={`${isArticle ? "hidden" : "flex"} min-h-[65px] items-center justify-start gap-2.5 border-b border-[#666] px-2.5`}
+          className={`${isArticle ? "hidden" : "flex"} min-h-[65px] items-center justify-start gap-2.5 border-b border-line px-2.5`}
         >
           <label className="relative inline-block h-[22px] w-[42px]">
             <input
@@ -801,22 +805,26 @@ export default function PostComposer({
                   inset-0
                   cursor-pointer
                   rounded-full
-                  bg-[#777]
+                  bg-field
                   transition
+                  peer-checked:bg-action
+                  peer-focus-visible:outline-2
+                  peer-focus-visible:outline-offset-2
+                  peer-focus-visible:outline-accent
                 "
             />
 
             <span
-              className={`absolute
+              className="pointer-events-none absolute
                   left-[2px]
                   top-[2px]
                   h-[18px]
                   w-[18px]
                   rounded-full
-                  ${notify ? "bg-red-500" : "bg-white"}
+                  bg-content
                   transition
                   peer-checked:translate-x-[20px]
-                `}
+                  peer-checked:bg-on-action"
             />
           </label>
 
@@ -831,17 +839,16 @@ export default function PostComposer({
     cursor-pointer
     rounded-[5px]
     border-0
-    bg-[#09bcdc]
+    theme-action
     px-[25px]
     py-[14px]
     text-[16px]
-    text-[#111]
     transition
-    hover:bg-[#19c8e5]
+    hover:bg-action-hover
 
     disabled:cursor-not-allowed
     disabled:opacity-50
-    disabled:hover:bg-[#09bcdc]
+    disabled:hover:bg-action
   "
           >
             {disabled
@@ -856,12 +863,12 @@ export default function PostComposer({
         </div>
 
         {showLinkModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div className="w-full max-w-md rounded-lg border border-[#666] bg-[#333] p-6 text-white shadow-xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
+            <div className="w-full max-w-md rounded-lg border border-line bg-inset p-6 text-primary shadow-xl">
               <h3 className="mb-4 text-lg font-bold">הוספת קישור</h3>
 
               <div className="mb-4">
-                <label className="mb-1 block text-sm font-medium text-gray-300">
+                <label className="mb-1 block text-sm font-medium text-muted">
                   כתובת URL:
                 </label>
 
@@ -876,20 +883,20 @@ export default function PostComposer({
                       w-full
                       rounded
                       border
-                      border-[#666]
-                      bg-[#222]
+                      border-line
+                      bg-inset
                       p-2
                       text-sm
-                      text-white
+                      text-primary
                       outline-none
-                      focus:border-[#09bcdc]
+                      focus:border-accent
                     "
                 />
               </div>
 
               {!hasSelection && (
                 <div className="mb-6">
-                  <label className="mb-1 block text-sm font-medium text-gray-300">
+                  <label className="mb-1 block text-sm font-medium text-muted">
                     טקסט להצגה (אופציונלי):
                   </label>
 
@@ -902,13 +909,13 @@ export default function PostComposer({
                         w-full
                         rounded
                         border
-                        border-[#666]
-                        bg-[#222]
+                        border-line
+                        bg-inset
                         p-2
                         text-sm
-                        text-white
+                        text-primary
                         outline-none
-                        focus:border-[#09bcdc]
+                        focus:border-accent
                       "
                   />
                 </div>
@@ -921,11 +928,11 @@ export default function PostComposer({
                     onClick={handleUnlink}
                     className="
                         rounded
-                        bg-red-600/80
+                        theme-danger-action
                         px-3
                         py-2
                         text-sm
-                        hover:bg-red-600
+                        hover:bg-danger-hover
                       "
                   >
                     הסר קישור
@@ -940,11 +947,11 @@ export default function PostComposer({
                     onClick={() => setShowLinkModal(false)}
                     className="
                         rounded
-                        bg-[#505050]
+                        bg-content
                         px-4
                         py-2
                         text-sm
-                        hover:bg-[#606060]
+                        hover:bg-surface-hover
                       "
                   >
                     ביטול
@@ -955,13 +962,12 @@ export default function PostComposer({
                     onClick={handleLinkSubmit}
                     className="
                         rounded
-                        bg-[#09bcdc]
+                        theme-action
                         px-4
                         py-2
                         text-sm
                         font-bold
-                        text-[#111]
-                        hover:bg-[#19c8e5]
+                        hover:bg-action-hover
                       "
                   >
                     אישור

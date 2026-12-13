@@ -12,8 +12,8 @@ export function BlockquoteView() {
         aria-expanded={!collapsed}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setCollapsed((prev) => !prev)}
-        className="cursor-pointer text-yellow-400 text-sm
-                   hover:text-yellow-200 mb-2 font-bold"
+        className="cursor-pointer text-warning text-sm
+                   hover:text-warning hover:underline mb-2 font-bold"
       >
         {collapsed ? "▼ הצג ציטוט" : "▲ הסתר ציטוט"}
       </button>

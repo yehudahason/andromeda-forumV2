@@ -21,6 +21,7 @@ import NewPrivateThread from "./pages/NewPrivateThread";
 import PrivateInbox from "./pages/PrivateInbox";
 import PrivateThread from "./pages/PrivateThread";
 import AllNotification from "./pages/AllNotification";
+import OpenNotification from "./pages/OpenNotification";
 import UserThreads from "./pages/UserThreads";
 import UserReplies from "./pages/UserReplies";
 import CiteReply from "./pages/CiteReply";
@@ -107,6 +108,7 @@ export default function App() {
         <Route path="/forum/:f/:t" element={<ThreadPage />} />
         <Route path="/inbox/" element={<PrivateInbox />} />
         <Route path="/notification/" element={<AllNotification />} />
+        <Route path="/notification/:notificationID" element={<OpenNotification />} />
         <Route path="/private/:tid" element={<PrivateThread />} />
         <Route path="/users/:userId/threads" element={<UserThreads />} />
         <Route path="/users/:userId/replies" element={<UserReplies />} />

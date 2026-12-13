@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"math"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/models"
 )
 
@@ -182,24 +184,74 @@ func (h *Handler) MarkNotificationRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.DB.Exec(r.Context(), `
-		UPDATE public.notifications
-		SET is_read = TRUE
-		WHERE id = $1
-		  AND user_id = $2
-	`, notificationID, user.ID)
+	if r.URL.Query().Get("resolve_target") != "true" {
+		result, err := h.DB.Exec(r.Context(), `
+			UPDATE public.notifications
+			SET is_read = TRUE
+			WHERE id = $1 AND user_id = $2
+		`, notificationID, user.ID)
+		if err != nil {
+			http.Error(w, "Failed to update notification", http.StatusInternalServerError)
+			return
+		}
+		if result.RowsAffected() == 0 {
+			http.Error(w, "Notification not found", http.StatusNotFound)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
 
+	var forumID *int64
+	var threadID, page int64
+	var targetID string
+	err = h.DB.QueryRow(r.Context(), `
+		WITH opened AS (
+			UPDATE public.notifications
+			SET is_read = TRUE
+			WHERE id = $1 AND user_id = $2
+			RETURNING thread_id, reply_id, message_id
+		)
+		SELECT t.forum_id, t.id AS thread_id, r.id::text AS target_id,
+			(SELECT COUNT(*) FROM public.replies AS earlier
+			 WHERE earlier.thread_id = r.thread_id
+			   AND (earlier.created_at, earlier.id) < (r.created_at, r.id)) / $3::bigint + 1 AS page
+		FROM opened AS n
+		JOIN public.replies AS r ON r.id = n.reply_id AND r.thread_id = n.thread_id
+		JOIN public.threads AS t ON t.id = r.thread_id
+
+		UNION ALL
+
+		SELECT NULL::bigint, m.thread_id, m.id::text,
+			(SELECT COUNT(*) FROM public.private_messages AS earlier
+			 WHERE earlier.thread_id = m.thread_id
+			   AND (earlier.created_at, earlier.id) < (m.created_at, m.id)) / $4::bigint + 1
+		FROM opened AS n
+		JOIN public.private_messages AS m ON m.id = n.message_id
+		JOIN public.private_thread_participants AS p ON p.thread_id = m.thread_id AND p.user_id = $2
+	`, notificationID, user.ID, replyPageSize, privatePageSize).Scan(&forumID, &threadID, &targetID, &page)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		http.Error(w, "Notification or target not found", http.StatusNotFound)
+		return
+	}
 	if err != nil {
-		http.Error(w, "Failed to update notification", http.StatusInternalServerError)
+		http.Error(w, "Failed to open notification", http.StatusInternalServerError)
 		return
 	}
 
-	if result.RowsAffected() == 0 {
-		http.Error(w, "Notification not found", http.StatusNotFound)
-		return
+	var path string
+	if forumID != nil {
+		path = fmt.Sprintf("/forum/%d/%d/?tpage=%d#%s", *forumID, threadID, page, targetID)
+	} else {
+		path = fmt.Sprintf("/private/%d/?page=%d#%s", threadID, page, targetID)
 	}
-
-	w.WriteHeader(http.StatusNoContent)
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(struct {
+		Path string `json:"path"`
+	}{Path: path}); err != nil {
+		slog.Error("Failed to encode notification destination", "error", err)
+	}
 }
 
 func (h *Handler) MarkAllNotificationsRead(w http.ResponseWriter, r *http.Request) {

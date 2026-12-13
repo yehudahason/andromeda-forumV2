@@ -1,7 +1,7 @@
 export default function Footer() {
   return (
     <footer className="mt-auto flex flex-col justify-end bg-primary flex-1">
-      <div className="p-4 text-center text-[0.9rem] tracking-[0.5px] text-[rgb(209,154,82)]">
+      <div className="p-4 text-center text-[0.9rem] tracking-[0.5px] text-subtle">
         Coded by
         <a
           href="https://www.frontendmentor.io/profile/yehudahason"
@@ -10,7 +10,7 @@ export default function Footer() {
           className="
             mx-1
             font-semibold
-            text-[rgb(210,93,50)]
+            text-accent
             no-underline
             hover:opacity-50
           "

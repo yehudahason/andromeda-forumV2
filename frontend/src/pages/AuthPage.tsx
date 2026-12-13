@@ -2,6 +2,7 @@ import { type SubmitEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useSearchParams } from "react-router-dom";
+import ThemeToggle from "../components/ThemeToggle";
 
 type Mode = "login" | "signup";
 
@@ -130,7 +131,7 @@ export default function AuthPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-inset text-primary">
         טוען...
       </div>
     );
@@ -140,35 +141,42 @@ export default function AuthPage() {
     <div
       dir="rtl"
       onClick={() => navigate("/")}
-      className="flex fixed top-0 left-0 h-full w-full items-center justify-center  sm:px-4 px-1"
+      className="fixed inset-0 z-50 flex overflow-y-auto bg-overlay p-3 sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-slate-900 sm:px-8 px-4 py-2 shadow-xl relative"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-title"
+        className="m-auto w-full max-w-md rounded-2xl border border-line bg-content p-4 shadow-xl sm:px-8"
       >
-        <button onClick={() => navigate("/")}>
-          <img
-            className="absolute top-4 left-4"
-            src={`${baseUrl}close2.png`}
-            alt=""
-          />
-        </button>
-        <h1 className="mb-2 text-center text-3xl font-bold text-white">
+        <div className="mb-2 flex items-center justify-between">
+          <ThemeToggle />
+          <button
+            type="button"
+            aria-label="סגירה"
+            className="rounded-full p-1.5 hover:bg-surface-hover"
+            onClick={() => navigate("/")}
+          >
+            <img className="theme-icon" src={`${baseUrl}close2.png`} alt="" />
+          </button>
+        </div>
+        <h1 id="auth-title" className="mb-2 text-center text-3xl font-bold text-primary">
           {mode === "login" ? "התחברות" : "הרשמה"}
         </h1>
 
-        <p className="mb-4 text-center text-sm text-slate-400">
+        <p className="mb-4 text-center text-sm text-subtle">
           {mode === "login" ? "התחבר לחשבון שלך" : "צור חשבון חדש"}
         </p>
 
         {error && (
-          <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+          <div className="mb-5 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
             {error}
           </div>
         )}
 
         {message && (
-          <div className="mb-5 rounded-lg border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-400">
+          <div className="mb-5 rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success">
             {message}
           </div>
         )}
@@ -178,7 +186,7 @@ export default function AuthPage() {
             <div>
               <label
                 htmlFor="name"
-                className="mb-2 block text-sm font-medium text-slate-300"
+                className="mb-2 block text-sm font-medium text-muted"
               >
                 שם משתמש
               </label>
@@ -189,14 +197,14 @@ export default function AuthPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none transition focus:border-cyan-400"
+                className="w-full rounded-lg border border-field bg-inset px-4 py-3 text-primary transition focus:border-accent"
               />
             </div>
           )}
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-medium text-slate-300"
+              className="mb-2 block text-sm font-medium text-muted"
             >
               אימייל
             </label>
@@ -210,14 +218,14 @@ export default function AuthPage() {
               required
               dir="ltr"
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none transition focus:border-cyan-400"
+              className="w-full rounded-lg border border-field bg-inset px-4 py-3 text-primary transition focus:border-accent"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-medium text-slate-300"
+              className="mb-2 block text-sm font-medium text-muted"
             >
               סיסמה
             </label>
@@ -232,32 +240,32 @@ export default function AuthPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               dir="ltr"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none transition focus:border-cyan-400"
+              className="w-full rounded-lg border border-field bg-inset px-4 py-3 text-primary transition focus:border-accent"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg theme-action px-4 py-3 font-semibold transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "טוען..." : mode === "login" ? "התחבר" : "הרשם"}
           </button>
         </form>
 
         <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-700" />
+          <div className="h-px flex-1 bg-surface-hover" />
 
-          <span className="text-sm text-slate-500">או</span>
+          <span className="text-sm text-subtle">או</span>
 
-          <div className="h-px flex-1 bg-slate-700" />
+          <div className="h-px flex-1 bg-surface-hover" />
         </div>
 
         <button
           type="button"
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-700 bg-white px-4 py-3 font-medium text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-line bg-content px-4 py-3 font-medium text-primary transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
             <path
@@ -283,7 +291,7 @@ export default function AuthPage() {
           המשך עם Google
         </button>
 
-        <div className="mt-8 text-center text-sm text-slate-400">
+        <div className="mt-8 text-center text-sm text-subtle">
           {mode === "login" ? "עדיין אין לך חשבון?" : "כבר יש לך חשבון?"}
 
           <button
@@ -294,12 +302,12 @@ export default function AuthPage() {
               setError("");
               setMessage("");
             }}
-            className="mr-2 font-medium text-cyan-400 hover:text-cyan-300"
+            className="mr-2 font-medium text-accent hover:text-accent"
           >
             {mode === "login" ? "הרשם" : "התחבר"}
           </button>
         </div>
-        <Link to="/forgot-password" className="text-sky-400 underline">
+        <Link to="/forgot-password" className="text-accent underline">
           שכחתי סיסמה
         </Link>
       </div>

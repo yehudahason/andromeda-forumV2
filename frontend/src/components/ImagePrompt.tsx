@@ -32,18 +32,18 @@ function ImagePromptForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="הוספת תמונה"
-        className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-gray-800 p-4"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-surface-muted p-4"
         dir="rtl"
       >
         <ImageUpload onUploaded={setUrl} />
 
-        <form onSubmit={handleSubmit} className="mt-4 border-t border-gray-600 pt-4">
-          <label htmlFor={urlId} className="mb-2 block text-sm text-gray-200">
+        <form onSubmit={handleSubmit} className="mt-4 border-t border-field pt-4">
+          <label htmlFor={urlId} className="mb-2 block text-sm text-muted">
             קישור לתמונה
           </label>
 
@@ -55,21 +55,21 @@ function ImagePromptForm({
             onChange={(e) => setUrl(e.target.value)}
             autoFocus
             placeholder="https://example.com/image.jpg"
-            className="w-full rounded border border-gray-600 bg-gray-900 px-3 py-2 text-white outline-none focus:border-cyan-400"
+            className="w-full rounded border border-field bg-inset px-3 py-2 text-primary outline-none focus:border-accent"
           />
 
           <div className="mt-4 flex gap-2">
             <button
               type="submit"
               disabled={!url.trim()}
-              className="rounded bg-cyan-600 px-4 py-2 text-white disabled:opacity-50"
+              className="rounded theme-action px-4 py-2 disabled:opacity-50"
             >
               הוסף
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded bg-gray-600 px-4 py-2 text-white"
+              className="rounded bg-surface-muted px-4 py-2 text-primary"
             >
               ביטול
             </button>

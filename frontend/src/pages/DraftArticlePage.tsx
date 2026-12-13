@@ -26,11 +26,11 @@ export default function DraftArticlePage() {
 
   if (!validId || isError) {
     return (
-      <main dir="rtl" className="mx-auto max-w-5xl p-4 text-white">
-        <p role="alert" className="mb-3 text-red-400">
+      <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
+        <p role="alert" className="mb-3 text-danger">
           {isError ? error.message : "טיוטה לא נמצאה"}
         </p>
-        <Link to="/admin/articles" className="text-sky-400">
+        <Link to="/admin/articles" className="text-accent">
           חזרה לניהול מאמרים
         </Link>
       </main>

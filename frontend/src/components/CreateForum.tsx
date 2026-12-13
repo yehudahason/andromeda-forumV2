@@ -52,17 +52,17 @@ export default function CreateForum({ setShowMenu, data }: CreateForumProps) {
     <form
       onSubmit={handleSubmit}
       dir="rtl"
-      className="bg-gray-500 p-4  z-20 rounded-xl fixed top-[50%] translate-x-[-50%] translate-y-[-50%] left-[50%] mx-auto mt-10 flex max-w-xl flex-col gap-2 "
+      className="fixed top-1/2 left-1/2 z-20 mx-auto mt-10 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded-xl border border-line bg-popover p-4 shadow-xl"
     >
       <button className="cursor-pointer" onClick={() => setShowMenu(false)}>
         <img
-          className="absolute top-2 left-2"
+          className="theme-icon absolute top-2 left-2"
           src={`${baseUrl}close2.png`}
           alt=""
         />
       </button>
 
-      <label className="text-white" htmlFor="name">
+      <label className="text-primary" htmlFor="name">
         שם הפורום
       </label>
       <input
@@ -72,10 +72,10 @@ export default function CreateForum({ setShowMenu, data }: CreateForumProps) {
         value={name}
         onChange={(e) => setName(e.target.value)}
         required
-        className="rounded bg-slate-800 p-3 text-white"
+        className="rounded border border-field bg-inset p-3 text-primary focus:border-accent"
       />
 
-      <label className="text-white" htmlFor="description">
+      <label className="text-primary" htmlFor="description">
         תיאור הפורום
       </label>
       <textarea
@@ -83,9 +83,9 @@ export default function CreateForum({ setShowMenu, data }: CreateForumProps) {
         placeholder="תיאור"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        className="rounded bg-slate-800 p-3 text-white"
+        className="rounded border border-field bg-inset p-3 text-primary focus:border-accent"
       />
-      <label className="text-white" htmlFor="index">
+      <label className="text-primary" htmlFor="index">
         מספר הדירוג
       </label>
       <input
@@ -94,12 +94,12 @@ export default function CreateForum({ setShowMenu, data }: CreateForumProps) {
         min="1"
         value={sortOrder}
         onChange={(e) => setSortOrder(Number(e.target.value))}
-        className="rounded bg-slate-800 p-3 text-white"
+        className="rounded border border-field bg-inset p-3 text-primary focus:border-accent"
       />
 
       <button
         disabled={loading}
-        className="rounded bg-cyan-500 p-3 font-bold text-black disabled:opacity-50"
+        className="rounded theme-action p-3 font-bold disabled:opacity-50"
       >
         {data
           ? loading

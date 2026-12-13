@@ -63,7 +63,7 @@ export default function EditArticle() {
   }
 
   if (isError) {
-    return <h3 className="text-red-500 text-center py-8">{error.message}</h3>;
+    return <h3 className="text-danger text-center py-8">{error.message}</h3>;
   }
 
   if (updateArticleMutation.isSuccess) {
@@ -78,7 +78,7 @@ export default function EditArticle() {
   }
 
   if (isPending) {
-    return <h3 className="text-amber-300 text-center py-8">המתן..</h3>;
+    return <h3 className="text-warning text-center py-8">המתן..</h3>;
   }
   return (
     <PostComposer

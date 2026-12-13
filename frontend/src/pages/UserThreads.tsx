@@ -41,7 +41,7 @@ export default function UserThreads() {
   if (isPending) {
     return (
       <div dir="rtl" className="mx-auto  max-w-4xl p-6">
-        <p className="text-white">טוען פרופיל ...</p>
+        <p className="text-primary">טוען פרופיל ...</p>
       </div>
     );
   }
@@ -49,15 +49,15 @@ export default function UserThreads() {
   if (isError) {
     return (
       <div dir="rtl" className="mx-auto max-w-4xl p-6">
-        <p className="text-red-500 mb-6">שגיאה: {error.message}</p>
+        <p className="text-danger mb-6">שגיאה: {error.message}</p>
 
         <a
           href={`/users/${userId}/threads`}
-          className="m-4 rounded bg-blue-600 px-4 py-2 text-white"
+          className="m-4 rounded theme-action px-4 py-2"
         >
           נסה שוב
         </a>
-        <a href={`/`} className="m-4 rounded bg-blue-600 px-4 py-2 text-white">
+        <a href={`/`} className="m-4 rounded theme-action px-4 py-2">
           חזור לדף הבית
         </a>
       </div>
@@ -71,7 +71,7 @@ export default function UserThreads() {
         className=" min-h-[80vh] flex flex-col gap-4 mx-auto max-w-7xl sm:px-4 px-0.5 py-3"
       >
         {totalPages && (
-          <div className="flex w-full h-fit items-center justify-between border-b  border-white/15 ">
+          <div className="flex w-full h-fit items-center justify-between border-b  border-line ">
             <Pagination
               total={total}
               currentPage={page}
@@ -82,18 +82,18 @@ export default function UserThreads() {
         {/* Header */}
 
         <ProfileHeader userId={userId} isThreads={true} />
-        <div className="flex w-full  flex-1 bg-neutral-600 p-2 sm:p-6 rounded-xl">
+        <div className="flex w-full  flex-1 bg-content p-2 sm:p-6 rounded-xl">
           <ul className="flex  w-full flex-col gap-3 ">
             {threads.map((item, index) => {
               return (
                 <li
                   key={item.id}
-                  className="text-white 
-                border-b border-b-blue-800 pb-2 
+                  className="text-primary
+                border-b border-b-line pb-2
                 text-lg"
                 >
                   <span className="flex break-all flex-col sm:flex-row  items-center sm:gap-4 gap-2">
-                    <span className="py-0.5 px-2 rounded bg-sky-900 text-white">
+                    <span className="py-0.5 px-2 rounded bg-accent-soft text-primary">
                       {`${index + 1 + (page - 1) * 14}`}
                     </span>
                     <span className="whitespace-nowrap">
@@ -121,7 +121,7 @@ export default function UserThreads() {
           </ul>
         </div>
         {totalPages > 1 && (
-          <div className="flex h-fit items-center justify-between border-b  border-white/15 ">
+          <div className="flex h-fit items-center justify-between border-b  border-line ">
             <Pagination
               total={total}
               currentPage={page}

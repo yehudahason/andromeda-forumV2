@@ -44,7 +44,7 @@ export default function UserReplies() {
   if (isPending) {
     return (
       <div dir="rtl" className="mx-auto max-w-4xl p-6">
-        <p className="text-white">טוען...</p>
+        <p className="text-primary">טוען...</p>
       </div>
     );
   }
@@ -52,15 +52,15 @@ export default function UserReplies() {
   if (isError) {
     return (
       <div dir="rtl" className="mx-auto max-w-4xl p-6">
-        <p className="text-red-500 mb-6">שגיאה: {error.message}</p>
+        <p className="text-danger mb-6">שגיאה: {error.message}</p>
 
         <a
           href={`/users/${userId}/replies`}
-          className="m-4 rounded bg-blue-600 px-4 py-2 text-white"
+          className="m-4 rounded theme-action px-4 py-2"
         >
           נסה שוב
         </a>
-        <a href={`/`} className="m-4 rounded bg-blue-600 px-4 py-2 text-white">
+        <a href={`/`} className="m-4 rounded theme-action px-4 py-2">
           חזור לדף הבית
         </a>
       </div>
@@ -74,7 +74,7 @@ export default function UserReplies() {
         className="gap-4 min-h-[80vh] flex flex-col  mx-auto max-w-7xl sm:px-4 px-1 py-3"
       >
         {totalPages && (
-          <div className="flex w-full h-fit items-center justify-between border-b  border-white/15 ">
+          <div className="flex w-full h-fit items-center justify-between border-b  border-line ">
             <Pagination
               total={total}
               currentPage={page}
@@ -87,29 +87,29 @@ export default function UserReplies() {
         {/* <div>
           <h1
             className="
-          text-2xl py-4 text-white font-bold"
+          text-2xl py-4 text-primary font-bold"
           >
             {user?.name}
           </h1>
-          <a className="text-white m-2" href={`/users/${userId}/threads`}>
+          <a className="text-primary m-2" href={`/users/${userId}/threads`}>
             כל השירשורים
           </a>
-          <a className="text-sky-500 m-2" href={`/users/${userId}/replies`}>
+          <a className="text-accent m-2" href={`/users/${userId}/replies`}>
             כל ההודעות
           </a>
         </div> */}
         <ProfileHeader userId={userId} isThreads={false} />
-        <div className="flex w-full  flex-1 bg-neutral-600  p-1 sm:p-6 rounded-xl">
+        <div className="flex w-full  flex-1 bg-content  p-1 sm:p-6 rounded-xl">
           <ul className="flex flex-col w-full gap-3">
             {replies.map((item, index) => {
               return (
                 <li
                   key={item.id}
-                  className="text-white w-full border-b
-                   border-b-sky-900 text-lg sm:p-3 p-1"
+                  className="text-primary w-full border-b
+                   border-b-line text-lg sm:p-3 p-1"
                 >
                   <span className="flex min-w-0 break-all w-full flex-col sm:flex-row   items-center sm:gap-4 gap-2">
-                    <span className="py-0.5 px-2 rounded bg-sky-900 text-white">
+                    <span className="py-0.5 px-2 rounded bg-accent-soft text-primary">
                       {`${index + 1 + (page - 1) * 14}`}
                     </span>
                     <span className="whitespace-nowrap">
@@ -136,7 +136,7 @@ export default function UserReplies() {
           </ul>
         </div>
         {totalPages > 1 && (
-          <div className="flex h-fit items-center justify-between border-b  border-white/15 ">
+          <div className="flex h-fit items-center justify-between border-b  border-line ">
             <Pagination
               total={total}
               currentPage={page}

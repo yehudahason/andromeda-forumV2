@@ -74,23 +74,23 @@ export default function ThreadsList({
   }, []);
   return (
     <>
-      <div className="flex h-fit items-center justify-between border-b mb-4 border-white/15 ">
+      <div className="flex h-fit items-center justify-between border-b mb-4 border-line ">
         <Pagination
           total={total}
           currentPage={currentPage}
           onPageChange={handlePage}
         />
       </div>
-      <ul className="w-full overflow-hidden rounded-md bg-content text-white">
+      <ul className="w-full overflow-hidden rounded-md bg-content text-primary">
         {/* Header */}
-        <li className="flex h-fit items-center justify-between border-b border-white/15 "></li>
+        <li className="flex h-fit items-center justify-between border-b border-line "></li>
 
         {threads.map((thread) => (
           <li
             key={thread.id}
             dir="rtl"
             className="relative grid min-h-[120px] p-4 gap-4 grid-cols-1 sm:grid-cols-[4fr_2fr] items-center border-b 
-           border-white/15  last:border-b-0"
+           border-line  last:border-b-0"
           >
             <button
               disabled={isDeleting}
@@ -103,7 +103,7 @@ export default function ThreadsList({
               }}
               className="absolute top-1 left-3 cursor-pointer"
             >
-              <img className="w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
+              <img className="theme-icon w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
             </button>
             {/* Forum */}
             <div className="flex min-w-0 items-center sm:gap-1 gap-3 text-right">
@@ -113,13 +113,13 @@ export default function ThreadsList({
               >
                 <img
                   title="יש הודעות חדשות"
-                  className={`${thread.unread ? "block" : "hidden"}`}
+                  className={`theme-icon ${thread.unread ? "block" : "hidden"}`}
                   src={`${baseUrl}notifications_unread.png`}
                   alt=""
                 />{" "}
                 <img
                   title="אין הודעות חדשות"
-                  className={`${thread.unread ? "hidden" : "block"}`}
+                  className={`theme-icon ${thread.unread ? "hidden" : "block"}`}
                   src={`${baseUrl}notifications.png`}
                   alt=""
                 />
@@ -130,16 +130,16 @@ export default function ThreadsList({
                 <a
                   title="Go to Thread"
                   href={`/forum/${thread.forum_id}/${thread.id}`}
-                  className="block flex-1 break-all  text-[20px] font-medium text-highlight hover:underline"
+                  className="block flex-1 break-all  text-[20px] font-medium text-accent hover:underline"
                 >
                   {thread.title}
                 </a>
 
-                <p className="hidden  truncate text-[16px] text-white sm:flex gap-2">
+                <p className="hidden  truncate text-[16px] text-primary sm:flex gap-2">
                   <span>נפתח על ידי -</span>
                   <a
                     title="Go to Profile"
-                    className="text-highlight"
+                    className="text-accent"
                     href={`/users/${thread.author_id}/threads`}
                   >
                     {thread.author}
@@ -153,20 +153,20 @@ export default function ThreadsList({
             <div className="flex gap-2 items-center justify-between">
               <div className="sm:text-center gap-2 items-center justify-items-center flex sm:flex-col text-right sm:px-1">
                 <div className="sm:block flex gap-1">
-                  <p className="text-sm break-all text-center text-neutral-300">
+                  <p className="text-sm break-all text-center text-muted">
                     {thread.messages_count.toLocaleString()}
                   </p>
 
-                  <p className="text-sm text-center text-white font-medium">
+                  <p className="text-sm text-center text-primary font-medium">
                     הודעות
                   </p>
                 </div>
                 <div className="sm:block flex gap-1">
-                  <p className="text-sm  text-neutral-300 break-all text-center">
+                  <p className="text-sm  text-muted break-all text-center">
                     {thread.views}
                   </p>
 
-                  <p className="text-sm text-center text-white font-medium">
+                  <p className="text-sm text-center text-primary font-medium">
                     צפיות
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export default function ThreadsList({
                     <a
                       title="Go to Thread"
                       href={`/forum/${thread.forum_id}/${thread.id}`}
-                      className="text-sm mt-1 text-white"
+                      className="text-sm mt-1 text-primary"
                     >
                       תגובה אחרונה ב {formatDate(thread.last_post_date)}
                     </a>
@@ -189,7 +189,7 @@ export default function ThreadsList({
                       <a
                         title="Go to Profie"
                         href={`/users/${thread.last_post_author_id}/threads`}
-                        className="text-sm text-highlight"
+                        className="text-sm text-accent"
                       >
                         {thread.last_post_author}
                       </a>
@@ -201,7 +201,7 @@ export default function ThreadsList({
           </li>
         ))}
       </ul>
-      <div className="flex h-fit items-center justify-between border-b border-white/15 ">
+      <div className="flex h-fit items-center justify-between border-b border-line ">
         <Pagination
           total={total}
           currentPage={currentPage}

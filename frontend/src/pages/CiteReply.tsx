@@ -49,7 +49,7 @@ export default function CiteReply() {
   });
 
   if (isReplyLoading) {
-    return <div className="text-center my-8 text-amber-200">Loading...</div>;
+    return <div className="text-center my-8 text-warning">Loading...</div>;
   }
 
   if (ReplyMutation.isError || isReplyError) {

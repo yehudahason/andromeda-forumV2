@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -26,11 +27,14 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="min-h-screen w-full flex flex-col">
+    <main className="flex min-h-screen w-full flex-col p-4">
+      <div className="self-end">
+        <ThemeToggle />
+      </div>
       <form
         dir="ltr"
         onSubmit={handleSubmit}
-        className="flex mt-8 flex-col w-[300px] text-white gap-4 max-w-md mx-auto p-4"
+        className="mx-auto mt-8 flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-content p-6"
       >
         <h1 className="text-2xl text-center font-bold">Forgot Password</h1>
 
@@ -39,13 +43,13 @@ export default function ForgotPassword() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
-          className="border w-full rounded p-2"
+          className="w-full rounded border border-field bg-inset p-2 focus:border-accent"
           required
         />
 
         <button
           disabled={loading}
-          className="bg-sky-600 text-white w-full p-2 rounded"
+          className="theme-action w-full rounded p-2 hover:bg-action-hover disabled:opacity-50"
         >
           {loading ? "Sending..." : "Reset Password"}
         </button>

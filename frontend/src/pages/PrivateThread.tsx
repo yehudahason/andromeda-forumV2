@@ -130,7 +130,7 @@ export default function PrivateThread() {
 
   if (isError) {
     return (
-      <div className="text-red-500">
+      <div className="text-danger">
         {error instanceof Error ? error.message : "שגיאה בטעינת ההודעות"}
       </div>
     );
@@ -146,11 +146,11 @@ export default function PrivateThread() {
   return (
     <div
       dir="rtl"
-      className="mx-auto  text-white flex w-full max-w-7xl flex-col gap-4 p-4"
+      className="mx-auto  text-primary flex w-full max-w-7xl flex-col gap-4 p-4"
     >
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex h-fit  items-center justify-between border-b mb-4 border-white/15 ">
+        <div className="flex h-fit  items-center justify-between border-b mb-4 border-line ">
           <Pagination
             total={total}
             currentPage={page}
@@ -159,22 +159,22 @@ export default function PrivateThread() {
         </div>
       )}
 
-      {isFetching && <p className="text-sm text-gray-400">מעדכן הודעות...</p>}
+      {isFetching && <p className="text-sm text-subtle">מעדכן הודעות...</p>}
 
       {/* Messages */}
-      <div className="flex flex-col gap-4 text-white">
-        <a className="text-white" href="/inbox">
+      <div className="flex flex-col gap-4 text-primary">
+        <a className="text-primary" href="/inbox">
           Inbox
         </a>
         {data?.messages.length === 0 ? (
-          <p className="text-center text-gray-500">אין הודעות להצגה</p>
+          <p className="text-center text-subtle">אין הודעות להצגה</p>
         ) : (
           <>
             {data?.messages.map((message, index) => (
               <div
                 id={String(message.id)}
                 key={message.id}
-                className={`flex relative bg-neutral-600 gap-4 rounded-lg border border-gray-700   p-2`}
+                className={`flex relative bg-content gap-4 rounded-lg border border-line   p-2`}
               >
                 {message.sender_id === user?.id && (
                   <>
@@ -194,7 +194,7 @@ export default function PrivateThread() {
                       className="border-0 z-2 absolute left-2 top-2 bg-transparent"
                     >
                       <img
-                        className=" w-4 h-4"
+                        className="theme-icon  w-4 h-4"
                         src={`${baseUrl}delete.png`}
                         alt=""
                       />
@@ -223,7 +223,7 @@ export default function PrivateThread() {
                       index === 0 ? "flex visible flex-col gap-0" : "invisible"
                     }
                   >
-                    <p className="text-center text-gray-200">
+                    <p className="text-center text-muted">
                       {formatDateFull(message.created_at)}
                     </p>
                     <h2 className="w-full  -mt-2 text-xl font-bold break-all">
@@ -234,7 +234,7 @@ export default function PrivateThread() {
                   <HtmlContent html={message.content} />
 
                   {index === 0 && (
-                    <div className="border-t border-t-neutral-400 pt-2 flex gap-2 justify-between  ">
+                    <div className="border-t border-t-line pt-2 flex gap-2 justify-between  ">
                       <div className="flex justify-center items-center gap-6 ">
                         <button
                           onClick={() =>
@@ -249,7 +249,7 @@ export default function PrivateThread() {
                         >
                           <div className="flex justify-center items-center gap-2">
                             <span>ציטוט</span>
-                            <span className="p-1 px-2 rounded bg-neutral-400">
+                            <span className="p-1 px-2 rounded bg-surface-muted">
                               ✓
                             </span>
                           </div>
@@ -270,7 +270,7 @@ export default function PrivateThread() {
                             className="cursor-pointer  border-0 z-2  left-3 bottom-3 bg-transparent"
                           >
                             <img
-                              className=" w-6 h-6"
+                              className="theme-icon  w-6 h-6"
                               src={`${baseUrl}edit.png`}
                               alt=""
                             />
@@ -286,7 +286,7 @@ export default function PrivateThread() {
 
                   {index !== 0 && (
                     <div className="flex flex-col gap-2">
-                      <div className="flex pt-2 border-t border-t-neutral-400 items-center  sm:gap-5 gap-2">
+                      <div className="flex pt-2 border-t border-t-line items-center  sm:gap-5 gap-2">
                         <button
                           onClick={() =>
                             setShowCite({
@@ -300,7 +300,7 @@ export default function PrivateThread() {
                         >
                           <div className="flex justify-center items-center gap-2">
                             <span>ציטוט</span>
-                            <span className="sm:p-1 sm:px-2 px-1 py-0.5 rounded bg-neutral-400">
+                            <span className="sm:p-1 sm:px-2 px-1 py-0.5 rounded bg-surface-muted">
                               ✓
                             </span>
                           </div>
@@ -321,14 +321,14 @@ export default function PrivateThread() {
                             className="cursor-pointer  border-0 z-2  left-3 bottom-3 bg-transparent"
                           >
                             <img
-                              className=" w-6 h-6"
+                              className="theme-icon  w-6 h-6"
                               src={`${baseUrl}edit.png`}
                               alt=""
                             />
                           </button>
                         )}
                       </div>
-                      <p className="flex justify-center   text-center text-gray-200">
+                      <p className="flex justify-center   text-center text-muted">
                         {formatDateFull(message.created_at)}
                       </p>
                     </div>
@@ -341,7 +341,7 @@ export default function PrivateThread() {
       </div>
 
       <Link
-        className="bg-sky-600 w-fit px-2 py-1 rounded text-neutral-300"
+        className="theme-action w-fit px-2 py-1 rounded"
         to={`/privatemessage/${tid}`}
       >
         {" "}
@@ -350,7 +350,7 @@ export default function PrivateThread() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex h-fit  items-center justify-between border-b mb-4 border-white/15 ">
+        <div className="flex h-fit  items-center justify-between border-b mb-4 border-line ">
           <Pagination
             total={total}
             currentPage={page}

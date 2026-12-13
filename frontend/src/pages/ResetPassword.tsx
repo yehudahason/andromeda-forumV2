@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Link } from "react-router-dom";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
@@ -46,41 +47,46 @@ export default function ResetPassword() {
   }
 
   return (
-    <form
-      dir="ltr"
-      onSubmit={handleSubmit}
-      className="flex text-white flex-col gap-4 max-w-md mx-auto p-4"
-    >
-      <h1 className="text-2xl text-center font-bold">Reset Password</h1>
-
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="New password"
-        className="border rounded p-2"
-        minLength={8}
-        autoComplete="new-password"
-        required
-      />
-
-      <button
-        disabled={loading || !ready}
-        className="bg-sky-600 text-white p-2 rounded disabled:opacity-50"
+    <main className="flex min-h-screen w-full flex-col p-4">
+      <div className="self-end">
+        <ThemeToggle />
+      </div>
+      <form
+        dir="ltr"
+        onSubmit={handleSubmit}
+        className="mx-auto mt-8 flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-content p-6"
       >
-        {loading ? "Updating..." : "Update Password"}
-      </button>
+        <h1 className="text-2xl text-center font-bold">Reset Password</h1>
 
-      {!ready && <p>Waiting for a valid session.</p>}
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="New password"
+          className="rounded border border-field bg-inset p-2 focus:border-accent"
+          minLength={8}
+          autoComplete="new-password"
+          required
+        />
 
-      {message && <p>{message}</p>}
+        <button
+          disabled={loading || !ready}
+          className="theme-action rounded p-2 hover:bg-action-hover disabled:opacity-50"
+        >
+          {loading ? "Updating..." : "Update Password"}
+        </button>
 
-      <Link
-        className="text-white p-2 hover:opacity-70 bg-sky-500 rounded w-fit"
-        to="/"
-      >
-        Go to Home
-      </Link>
-    </form>
+        {!ready && <p>Waiting for a valid session.</p>}
+
+        {message && <p>{message}</p>}
+
+        <Link
+          className="w-fit rounded p-2 text-accent hover:underline"
+          to="/"
+        >
+          Go to Home
+        </Link>
+      </form>
+    </main>
   );
 }

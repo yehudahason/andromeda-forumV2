@@ -1,15 +1,18 @@
 -- REVIEWED/DOCUMENTED COPY: original upload remains untouched.
--- Two scoped behavioral fixes versus the original migration:
---   (1) Enforce private-message sender membership/non-NULL at INSERT time.
---   (2) Allow private_messages.sender_id to become NULL on auth.users DELETE.
+-- Preserves existing tables, column names, indexes, RLS and application API.
+-- Scoped fixes: lock compatibility, private-message timestamp recalculation,
+-- deterministic latest-post ordering, notification position and ID protection.
 -- DO NOT run a complete CREATE TABLE migration again on an existing database.
--- See forum_trigger_review.md and private_trigger_patch_existing.sql.
+-- For an already migrated database, review forum_schema_existing_patch.sql.
 -- Static review only: no live PostgreSQL instance was available for runtime tests.
 
 -- Forum schema - full UP migration
 -- Supabase version: auth.users handles authentication; public.profiles preserves forum identity; public.forum_user_stats tracks active-user counts.
 
 BEGIN;
+
+-- All unqualified migration objects belong to the public schema.
+SET LOCAL search_path = public, pg_temp;
 
 -- =========================================================
 -- USER PROFILE + MESSAGE COUNT
@@ -257,7 +260,8 @@ CREATE TABLE public.notifications (
     thread_id BIGINT
         REFERENCES public.threads(id) ON DELETE CASCADE,
 
-    thread_page BIGINT  NOT NULL DEFAULT 1 ,
+    thread_page BIGINT  NOT NULL DEFAULT 1
+        CONSTRAINT notifications_page_positive CHECK (thread_page >= 1),
 
     reply_id UUID
         REFERENCES public.replies(id) ON DELETE CASCADE,
@@ -509,6 +513,16 @@ LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 BEGIN
+    -- Serialize with message insertion and other deletions before recalculating.
+    PERFORM 1
+    FROM public.private_threads
+    WHERE id = OLD.thread_id
+    FOR NO KEY UPDATE;
+
+    IF NOT FOUND THEN
+        RETURN NULL;
+    END IF;
+
     UPDATE public.private_threads AS t
     SET last_message_at = (
         SELECT MAX(m.created_at)
@@ -665,13 +679,14 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-    v_page INTEGER;
+    v_page BIGINT;
 BEGIN
     -- Calculate the page of the new reply (14 replies per page)
-    SELECT ((COUNT(*) - 1) / 14 + 1)::INTEGER
+    SELECT (COUNT(*) - 1) / 14 + 1
     INTO v_page
     FROM public.replies
-    WHERE thread_id = NEW.thread_id;
+    WHERE thread_id = NEW.thread_id
+      AND (created_at, id) <= (NEW.created_at, NEW.id);
 
     -- Notify all followers except the reply author
     INSERT INTO public.notifications (
@@ -799,9 +814,10 @@ ON public.replies (
 -- =========================================================
 
 -- FUNCTION: Reset forum aggregate columns to their initial values on insert.
-CREATE OR REPLACE FUNCTION forum_prepare_forum_insert()
+CREATE OR REPLACE FUNCTION public.forum_prepare_forum_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     NEW.messages_count := 0;
@@ -825,9 +841,10 @@ EXECUTE FUNCTION forum_prepare_forum_insert();
 -- =========================================================
 
 -- FUNCTION: Maintain updated_at on forum profiles, categories, threads, and replies.
-CREATE OR REPLACE FUNCTION forum_set_updated_at()
+CREATE OR REPLACE FUNCTION public.forum_set_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     NEW.updated_at := clock_timestamp();
@@ -910,9 +927,10 @@ EXECUTE FUNCTION public.forum_validate_article_insert();
 
 
 -- FUNCTION: Require active thread author; initialize reply count and last-post metadata.
-CREATE OR REPLACE FUNCTION forum_prepare_thread_insert()
+CREATE OR REPLACE FUNCTION public.forum_prepare_thread_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     IF NEW.user_id IS NULL THEN
@@ -952,12 +970,16 @@ EXECUTE FUNCTION forum_prepare_thread_insert();
 -- IMMUTABLE RELATION / CREATION FIELDS
 -- =========================================================
 
--- FUNCTION: Prevent reparenting/reassigning threads and changes to their creation timestamp; allow author SET NULL on profile deletion.
-CREATE OR REPLACE FUNCTION forum_prevent_thread_relation_changes()
+-- FUNCTION: Prevent changing thread IDs, reparenting/reassigning threads and changes to their creation timestamp; allow author SET NULL on profile deletion.
+CREATE OR REPLACE FUNCTION public.forum_prevent_thread_relation_changes()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
+    IF NEW.id IS DISTINCT FROM OLD.id THEN
+        RAISE EXCEPTION 'thread id cannot be changed';
+    END IF;
     IF NEW.forum_id IS DISTINCT FROM OLD.forum_id THEN
         RAISE EXCEPTION 'thread forum_id cannot be changed';
     END IF;
@@ -972,9 +994,10 @@ BEGIN
 END;
 $$;
 
--- TRIGGER (BEFORE UPDATE on threads): Forbid editing thread parent, author or created_at (except author SET NULL).
+-- TRIGGER (BEFORE UPDATE on threads): Forbid editing thread ID, parent, author or created_at (except author SET NULL).
 CREATE TRIGGER threads_prevent_relation_changes
 BEFORE UPDATE OF
+    id,
     forum_id,
     user_id,
     created_at
@@ -982,12 +1005,16 @@ ON threads
 FOR EACH ROW
 EXECUTE FUNCTION forum_prevent_thread_relation_changes();
 
--- FUNCTION: Prevent reparenting/reassigning replies and changes to their creation timestamp; allow author SET NULL on profile deletion.
-CREATE OR REPLACE FUNCTION forum_prevent_reply_relation_changes()
+-- FUNCTION: Prevent changing reply IDs, reparenting/reassigning replies and changes to their creation timestamp; allow author SET NULL on profile deletion.
+CREATE OR REPLACE FUNCTION public.forum_prevent_reply_relation_changes()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
+    IF NEW.id IS DISTINCT FROM OLD.id THEN
+        RAISE EXCEPTION 'reply id cannot be changed';
+    END IF;
     IF NEW.thread_id IS DISTINCT FROM OLD.thread_id THEN
         RAISE EXCEPTION 'reply thread_id cannot be changed';
     END IF;
@@ -1002,9 +1029,10 @@ BEGIN
 END;
 $$;
 
--- TRIGGER (BEFORE UPDATE on replies): Forbid editing reply parent, author or created_at (except author SET NULL).
+-- TRIGGER (BEFORE UPDATE on replies): Forbid editing reply ID, parent, author or created_at (except author SET NULL).
 CREATE TRIGGER replies_prevent_relation_changes
 BEFORE UPDATE OF
+    id,
     thread_id,
     user_id,
     created_at
@@ -1018,9 +1046,10 @@ EXECUTE FUNCTION forum_prevent_reply_relation_changes();
 -- =========================================================
 
 -- FUNCTION: Require every newly inserted reply to reference an active forum profile.
-CREATE OR REPLACE FUNCTION forum_validate_reply_insert()
+CREATE OR REPLACE FUNCTION public.forum_validate_reply_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     IF NEW.user_id IS NULL THEN
@@ -1055,9 +1084,10 @@ EXECUTE FUNCTION forum_validate_reply_insert();
 -- =========================================================
 
 -- FUNCTION: Reject direct updates of forum cached counts/latest-post metadata; allow nested trigger maintenance.
-CREATE OR REPLACE FUNCTION forum_guard_forum_denormalized_update()
+CREATE OR REPLACE FUNCTION public.forum_guard_forum_denormalized_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     IF pg_trigger_depth() = 1 THEN
@@ -1092,9 +1122,10 @@ FOR EACH ROW
 EXECUTE FUNCTION forum_guard_forum_denormalized_update();
 
 -- FUNCTION: Reject direct updates of thread cached counts/latest-post metadata; allow nested trigger maintenance.
-CREATE OR REPLACE FUNCTION forum_guard_thread_denormalized_update()
+CREATE OR REPLACE FUNCTION public.forum_guard_thread_denormalized_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     IF pg_trigger_depth() = 1 THEN
@@ -1131,33 +1162,46 @@ EXECUTE FUNCTION forum_guard_thread_denormalized_update();
 -- =========================================================
 
 -- FUNCTION: Update forum latest-post metadata and total messages; increment author message count.
-CREATE OR REPLACE FUNCTION forum_after_thread_insert()
+CREATE OR REPLACE FUNCTION public.forum_after_thread_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     -- Lock the forum before updating
-    PERFORM 1 FROM forums WHERE id = NEW.forum_id FOR UPDATE;
-    UPDATE forums
+    PERFORM 1 FROM public.forums WHERE id = NEW.forum_id FOR NO KEY UPDATE;
+    UPDATE public.forums
     SET
         messages_count = messages_count + 1,
         last_post_thread_id = CASE
-            WHEN last_post_date IS NULL OR NEW.last_post_date >= last_post_date
+            WHEN last_post_date IS NULL
+                 OR NEW.last_post_date > last_post_date
+                 OR (NEW.last_post_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.id >= last_post_thread_id))
                 THEN NEW.id
             ELSE last_post_thread_id
         END,
         last_post_title = CASE
-            WHEN last_post_date IS NULL OR NEW.last_post_date >= last_post_date
+            WHEN last_post_date IS NULL
+                 OR NEW.last_post_date > last_post_date
+                 OR (NEW.last_post_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.id >= last_post_thread_id))
                 THEN NEW.title
             ELSE last_post_title
         END,
         last_post_author_id = CASE
-            WHEN last_post_date IS NULL OR NEW.last_post_date >= last_post_date
+            WHEN last_post_date IS NULL
+                 OR NEW.last_post_date > last_post_date
+                 OR (NEW.last_post_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.id >= last_post_thread_id))
                 THEN NEW.last_post_author_id
             ELSE last_post_author_id
         END,
         last_post_date = CASE
-            WHEN last_post_date IS NULL OR NEW.last_post_date >= last_post_date
+            WHEN last_post_date IS NULL
+                 OR NEW.last_post_date > last_post_date
+                 OR (NEW.last_post_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.id >= last_post_thread_id))
                 THEN NEW.last_post_date
             ELSE last_post_date
         END
@@ -1183,9 +1227,10 @@ EXECUTE FUNCTION forum_after_thread_insert();
 -- =========================================================
 
 -- FUNCTION: Keep cached thread last_post_title synchronized with title during title updates.
-CREATE OR REPLACE FUNCTION forum_sync_thread_title()
+CREATE OR REPLACE FUNCTION public.forum_sync_thread_title()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     NEW.last_post_title := NEW.title;
@@ -1202,12 +1247,13 @@ WHEN (NEW.title IS DISTINCT FROM OLD.title)
 EXECUTE FUNCTION forum_sync_thread_title();
 
 -- FUNCTION: Propagate a thread title change into the forum latest-post title when applicable.
-CREATE OR REPLACE FUNCTION forum_after_thread_title_update()
+CREATE OR REPLACE FUNCTION public.forum_after_thread_title_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
-    UPDATE forums
+    UPDATE public.forums
     SET last_post_title = NEW.title
     WHERE id = NEW.forum_id
       AND last_post_thread_id = NEW.id;
@@ -1224,65 +1270,91 @@ WHEN (NEW.title IS DISTINCT FROM OLD.title)
 EXECUTE FUNCTION forum_after_thread_title_update();
 
 -- FUNCTION: Increment thread/forum reply counters and update latest-post metadata and author stats.
-CREATE OR REPLACE FUNCTION forum_after_reply_insert()
+CREATE OR REPLACE FUNCTION public.forum_after_reply_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 DECLARE
     v_forum_id BIGINT;
     v_thread_title TEXT;
+    v_thread_user_id UUID;
+    v_thread_created_at TIMESTAMPTZ;
+    v_latest_author_id UUID;
+    v_latest_date TIMESTAMPTZ;
 BEGIN
-    UPDATE threads
-    SET
-        messages_count = messages_count + 1,
-        last_post_title = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
-                THEN title
-            ELSE last_post_title
-        END,
-        last_post_author_id = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
-                THEN NEW.user_id
-            ELSE last_post_author_id
-        END,
-        last_post_date = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
-                THEN NEW.created_at
-            ELSE last_post_date
-        END
-    WHERE id = NEW.thread_id
-    RETURNING forum_id, title
-    INTO v_forum_id, v_thread_title;
+    -- Lock the thread first; a separate query then sees committed replies
+    -- under READ COMMITTED. Match the deletion trigger's (created_at, id) order.
+    SELECT t.forum_id, t.title, t.user_id, t.created_at
+    INTO v_forum_id, v_thread_title, v_thread_user_id, v_thread_created_at
+    FROM public.threads AS t
+    WHERE t.id = NEW.thread_id
+    FOR NO KEY UPDATE;
+
     IF NOT FOUND THEN
         RAISE EXCEPTION 'thread % does not exist', NEW.thread_id;
     END IF;
+
+    SELECT r.user_id, r.created_at
+    INTO v_latest_author_id, v_latest_date
+    FROM public.replies AS r
+    WHERE r.thread_id = NEW.thread_id
+    ORDER BY r.created_at DESC, r.id DESC
+    LIMIT 1;
+
+    -- A backdated reply must not supersede a newer opening post.
+    IF v_latest_date IS NULL OR v_latest_date < v_thread_created_at THEN
+        v_latest_author_id := v_thread_user_id;
+        v_latest_date := v_thread_created_at;
+    END IF;
+
+    UPDATE public.threads
+    SET
+        messages_count = messages_count + 1,
+        last_post_title = v_thread_title,
+        last_post_author_id = v_latest_author_id,
+        last_post_date = v_latest_date
+    WHERE id = NEW.thread_id;
+
     PERFORM 1
-    FROM forums
+    FROM public.forums
     WHERE id = v_forum_id
-    FOR UPDATE;
+    FOR NO KEY UPDATE;
     -- Forum count intentionally remains:
     -- total forum messages = threads + replies.
-    UPDATE forums
+    UPDATE public.forums
     SET
         messages_count = messages_count + 1,
         last_post_thread_id = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
+            WHEN last_post_date IS NULL
+                 OR v_latest_date > last_post_date
+                 OR (v_latest_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.thread_id >= last_post_thread_id))
                 THEN NEW.thread_id
             ELSE last_post_thread_id
         END,
         last_post_title = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
+            WHEN last_post_date IS NULL
+                 OR v_latest_date > last_post_date
+                 OR (v_latest_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.thread_id >= last_post_thread_id))
                 THEN v_thread_title
             ELSE last_post_title
         END,
         last_post_author_id = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
-                THEN NEW.user_id
+            WHEN last_post_date IS NULL
+                 OR v_latest_date > last_post_date
+                 OR (v_latest_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.thread_id >= last_post_thread_id))
+                THEN v_latest_author_id
             ELSE last_post_author_id
         END,
         last_post_date = CASE
-            WHEN last_post_date IS NULL OR NEW.created_at >= last_post_date
-                THEN NEW.created_at
+            WHEN last_post_date IS NULL
+                 OR v_latest_date > last_post_date
+                 OR (v_latest_date = last_post_date
+                     AND (last_post_thread_id IS NULL OR NEW.thread_id >= last_post_thread_id))
+                THEN v_latest_date
             ELSE last_post_date
         END
     WHERE id = v_forum_id;
@@ -1301,9 +1373,12 @@ FOR EACH ROW
 EXECUTE FUNCTION forum_after_reply_insert();
 
 -- FUNCTION: For affected surviving threads/forums, recalculate counters/latest-post metadata and decrement author stats.
-CREATE OR REPLACE FUNCTION forum_after_reply_delete()
+-- Standalone reply deletion locks the parent thread before deleting the reply,
+-- matching the parent-first lock order of the thread's cascading delete.
+CREATE OR REPLACE FUNCTION public.forum_after_reply_delete()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 DECLARE
     v_thread_id BIGINT;
@@ -1323,12 +1398,13 @@ BEGIN
     FOR v_thread_id IN
         SELECT DISTINCT thread_id
         FROM deleted_replies
+        ORDER BY thread_id
     LOOP
         SELECT t.forum_id, t.title, t.user_id, t.created_at
         INTO v_forum_id, v_thread_title, v_thread_user_id, v_thread_created_at
-        FROM threads AS t
+        FROM public.threads AS t
         WHERE t.id = v_thread_id
-        FOR UPDATE;
+        FOR NO KEY UPDATE;
         -- During ON DELETE CASCADE from threads, the thread may already
         -- be gone. In that case there is nothing to recalculate here.
         IF NOT FOUND THEN
@@ -1339,24 +1415,26 @@ BEGIN
         v_last_reply_created_at := NULL;
         SELECT r.id, r.user_id, r.created_at
         INTO v_last_reply_id, v_last_reply_user_id, v_last_reply_created_at
-        FROM replies AS r
+        FROM public.replies AS r
         WHERE r.thread_id = v_thread_id
         ORDER BY r.created_at DESC, r.id DESC
         LIMIT 1;
-        UPDATE threads
+        UPDATE public.threads
         SET
             -- replies only
             messages_count = (
                 SELECT COUNT(*)::BIGINT
-                FROM replies AS r
+                FROM public.replies AS r
                 WHERE r.thread_id = v_thread_id
             ),
             last_post_title = v_thread_title,
             last_post_author_id = CASE
-                WHEN v_last_reply_id IS NOT NULL THEN v_last_reply_user_id
+                WHEN v_last_reply_id IS NOT NULL
+                     AND v_last_reply_created_at >= v_thread_created_at
+                    THEN v_last_reply_user_id
                 ELSE v_thread_user_id
             END,
-            last_post_date = COALESCE(
+            last_post_date = GREATEST(
                 v_last_reply_created_at,
                 v_thread_created_at
             )
@@ -1367,12 +1445,13 @@ BEGIN
     FOR v_forum_id IN
         SELECT DISTINCT t.forum_id
         FROM deleted_replies AS d
-        JOIN threads AS t ON t.id = d.thread_id
+        JOIN public.threads AS t ON t.id = d.thread_id
+        ORDER BY t.forum_id
     LOOP
         PERFORM 1
-        FROM forums
+        FROM public.forums
         WHERE id = v_forum_id
-        FOR UPDATE;
+        FOR NO KEY UPDATE;
         IF NOT FOUND THEN
             CONTINUE;
         END IF;
@@ -1390,23 +1469,23 @@ BEGIN
             v_latest_title,
             v_latest_author_id,
             v_latest_date
-        FROM threads AS t
+        FROM public.threads AS t
         WHERE t.forum_id = v_forum_id
         ORDER BY t.last_post_date DESC NULLS LAST, t.id DESC
         LIMIT 1;
-        UPDATE forums AS f
+        UPDATE public.forums AS f
         SET
             messages_count =
                 (
                     SELECT COUNT(*)::BIGINT
-                    FROM threads AS t
+                    FROM public.threads AS t
                     WHERE t.forum_id = v_forum_id
                 )
                 +
                 (
                     SELECT COUNT(*)::BIGINT
-                    FROM replies AS r
-                    JOIN threads AS t ON t.id = r.thread_id
+                    FROM public.replies AS r
+                    JOIN public.threads AS t ON t.id = r.thread_id
                     WHERE t.forum_id = v_forum_id
                 ),
             last_post_thread_id = v_latest_thread_id,
@@ -1446,9 +1525,10 @@ EXECUTE FUNCTION forum_after_reply_delete();
 -- =========================================================
 
 -- FUNCTION: For affected surviving forums, recalculate totals/latest-post metadata and decrement thread-author stats.
-CREATE OR REPLACE FUNCTION forum_after_thread_delete()
+CREATE OR REPLACE FUNCTION public.forum_after_thread_delete()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 DECLARE
     v_forum_id BIGINT;
@@ -1460,11 +1540,12 @@ BEGIN
     FOR v_forum_id IN
         SELECT DISTINCT forum_id
         FROM deleted_threads
+        ORDER BY forum_id
     LOOP
         PERFORM 1
-        FROM forums
+        FROM public.forums
         WHERE id = v_forum_id
-        FOR UPDATE;
+        FOR NO KEY UPDATE;
         IF NOT FOUND THEN
             CONTINUE;
         END IF;
@@ -1474,18 +1555,18 @@ BEGIN
             t.last_post_author_id,
             t.last_post_date
         INTO v_latest_thread_id, v_latest_title, v_latest_author_id, v_latest_date
-        FROM threads AS t
+        FROM public.threads AS t
         WHERE t.forum_id = v_forum_id
         ORDER BY t.last_post_date DESC NULLS LAST, t.id DESC
         LIMIT 1;
-        UPDATE forums AS f
+        UPDATE public.forums AS f
         SET
             messages_count =
-                (SELECT COUNT(*) FROM threads AS t WHERE t.forum_id = v_forum_id)
+                (SELECT COUNT(*) FROM public.threads AS t WHERE t.forum_id = v_forum_id)
                 +
                 (SELECT COUNT(*)
-                 FROM replies AS r
-                 JOIN threads AS t ON t.id = r.thread_id
+                 FROM public.replies AS r
+                 JOIN public.threads AS t ON t.id = r.thread_id
                  WHERE t.forum_id = v_forum_id),
             last_post_thread_id = v_latest_thread_id,
             last_post_title = COALESCE(v_latest_title, ''),
@@ -1546,6 +1627,42 @@ ON public.articles
 FOR EACH ROW
 EXECUTE FUNCTION public.forum_protect_article_fields();
 
+-- Forum search
+CREATE FUNCTION public.forum_search_text(body text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+STRICT
+SET search_path = pg_catalog
+AS $$
+  SELECT btrim(regexp_replace(
+    regexp_replace(body, '<[^>]*>|&(?:#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);', ' ', 'g'),
+    '[[:space:]]+', ' ', 'g'
+  ));
+$$;
+
+CREATE INDEX threads_forum_search_idx ON public.threads USING gin (
+  to_tsvector('simple', title || ' ' || public.forum_search_text(content))
+);
+
+CREATE INDEX replies_forum_search_idx ON public.replies USING gin (
+  to_tsvector('simple', public.forum_search_text(post))
+);
+
+-- The Go API handles authorization over its server-side database connection.
+-- With no client policies, RLS denies direct access for anon and authenticated.
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.forum_user_stats ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.forums ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.threads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.thread_reads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.replies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.private_threads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.private_thread_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.private_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.thread_follows ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
 
 -- =========================================================
 -- COMMENTS
@@ -1605,7 +1722,7 @@ COMMENT ON COLUMN public.private_messages.sender_id IS 'Auth user who sent the m
 COMMENT ON COLUMN public.private_messages.created_at IS 'Message creation time; ordering affects last_message_at, pagination and unread status.';
 COMMENT ON TABLE public.notifications IS 'Per-user forum reply and private-message notifications; target depends on type.';
 COMMENT ON COLUMN public.notifications.type IS 'thread_reply or private_message; see notifications_target_check.';
-COMMENT ON COLUMN public.notifications.thread_page IS 'Cached page number for forum replies; may become stale if replies are deleted or reordered.';
+COMMENT ON COLUMN public.notifications.thread_page IS 'Page number at notification creation, retained for older clients. Notification links resolve the current page from the target ID.';
 COMMENT ON COLUMN public.notifications.reply_id IS 'Forum reply notification target; deleted with its reply.';
 COMMENT ON COLUMN public.notifications.message_id IS 'Private message notification target; deleted with its message.';
 COMMENT ON COLUMN public.notifications.actor_id IS 'Actor who triggered notification; nullable after auth-user deletion.';
@@ -1624,8 +1741,8 @@ COMMENT ON FUNCTION public.notify_thread_followers() IS 'Create a notification f
 COMMENT ON FUNCTION forum_prepare_forum_insert() IS 'Reset forum aggregate columns to their initial values on insert.';
 COMMENT ON FUNCTION forum_set_updated_at() IS 'Maintain updated_at on forum profiles, categories, threads, and replies.';
 COMMENT ON FUNCTION forum_prepare_thread_insert() IS 'Require active thread author; initialize reply count and last-post metadata.';
-COMMENT ON FUNCTION forum_prevent_thread_relation_changes() IS 'Prevent reparenting/reassigning threads and changes to their creation timestamp; allow author SET NULL on profile deletion.';
-COMMENT ON FUNCTION forum_prevent_reply_relation_changes() IS 'Prevent reparenting/reassigning replies and changes to their creation timestamp; allow author SET NULL on profile deletion.';
+COMMENT ON FUNCTION forum_prevent_thread_relation_changes() IS 'Prevent changing thread IDs, reparenting/reassigning threads and changes to their creation timestamp; allow author SET NULL on profile deletion.';
+COMMENT ON FUNCTION forum_prevent_reply_relation_changes() IS 'Prevent changing reply IDs, reparenting/reassigning replies and changes to their creation timestamp; allow author SET NULL on profile deletion.';
 COMMENT ON FUNCTION forum_validate_reply_insert() IS 'Require every newly inserted reply to reference an active forum profile.';
 COMMENT ON FUNCTION forum_guard_forum_denormalized_update() IS 'Reject direct updates of forum cached counts/latest-post metadata; allow nested trigger maintenance.';
 COMMENT ON FUNCTION forum_guard_thread_denormalized_update() IS 'Reject direct updates of thread cached counts/latest-post metadata; allow nested trigger maintenance.';
@@ -1654,8 +1771,8 @@ COMMENT ON TRIGGER forums_set_updated_at ON forums IS 'BEFORE UPDATE: Refresh fo
 COMMENT ON TRIGGER threads_set_updated_at ON threads IS 'BEFORE UPDATE: Refresh thread updated_at.';
 COMMENT ON TRIGGER replies_set_updated_at ON replies IS 'BEFORE UPDATE: Refresh reply updated_at.';
 COMMENT ON TRIGGER threads_prepare_insert ON threads IS 'BEFORE INSERT: Check thread author and initialize aggregate state.';
-COMMENT ON TRIGGER threads_prevent_relation_changes ON threads IS 'BEFORE UPDATE: Forbid editing thread parent, author or created_at (except author SET NULL).';
-COMMENT ON TRIGGER replies_prevent_relation_changes ON replies IS 'BEFORE UPDATE: Forbid editing reply parent, author or created_at (except author SET NULL).';
+COMMENT ON TRIGGER threads_prevent_relation_changes ON threads IS 'BEFORE UPDATE: Forbid editing thread ID, parent, author or created_at (except author SET NULL).';
+COMMENT ON TRIGGER replies_prevent_relation_changes ON replies IS 'BEFORE UPDATE: Forbid editing reply ID, parent, author or created_at (except author SET NULL).';
 COMMENT ON TRIGGER replies_validate_insert ON replies IS 'BEFORE INSERT: Require a valid, active author for new replies.';
 COMMENT ON TRIGGER forums_guard_denormalized_update ON forums IS 'BEFORE UPDATE: Reject client modifications to cached forum aggregates.';
 COMMENT ON TRIGGER threads_guard_denormalized_update ON threads IS 'BEFORE UPDATE: Reject client modifications to cached thread aggregates.';
@@ -1684,9 +1801,6 @@ COMMENT ON COLUMN public.articles.views IS
 
 COMMENT ON COLUMN public.articles.published_at IS
 'Publication timestamp, NULL for drafts';
--- The database consistency triggers do not replace authorization:
--- restrict direct public/private table access and configure Supabase RLS or
--- revoke client-facing PostgREST permissions if all access is through Go.
 -- The Go read endpoint should mark matching private_message notifications
 -- read when it advances private_thread_participants.last_read_at.
 

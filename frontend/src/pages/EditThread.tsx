@@ -46,7 +46,7 @@ export default function EditThread() {
   const tdetails: ThreadDetails | undefined = data;
 
   if (isError) {
-    return <h3 className="text-red-500 text-center py-8">{error.message}</h3>;
+    return <h3 className="text-danger text-center py-8">{error.message}</h3>;
   }
 
   if (updateThreadMutation.isSuccess) {
@@ -58,7 +58,7 @@ export default function EditThread() {
   }
 
   if (isLoading) {
-    return <h3 className="text-amber-300 text-center py-8">המתן..</h3>;
+    return <h3 className="text-warning text-center py-8">המתן..</h3>;
   }
   if (!t) return;
   return (

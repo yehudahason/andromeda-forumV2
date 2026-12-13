@@ -48,7 +48,7 @@ export default function ProfileHeader({ userId, isThreads }: ProfileHeader) {
 
   return (
     <div className="">
-      <h1 className="text-2xl py-4 text-white font-bold">
+      <h1 className="text-2xl py-4 text-primary font-bold">
         {userProfile?.name}
       </h1>
       <div className="flex flex-col gap-4 justify-center">
@@ -59,23 +59,23 @@ export default function ProfileHeader({ userId, isThreads }: ProfileHeader) {
             alt={userProfile?.name}
           />
         ) : (
-          <p className="text-white ">No Avatar Image</p>
+          <p className="text-primary ">No Avatar Image</p>
         )}
-        <p className="text-amber-100">
+        <p className="text-warning">
           הצטרף לפורום - {formatDateFull(userProfile?.created_at ?? "")}
         </p>
-        <p className="text-yellow-100">
+        <p className="text-warning">
           מספר הודעות - {userProfile?.replies_count}
         </p>
         <div className="flex gap-3">
           <a
-            className={`${isThreads ? "text-sky-500" : "text-white"}  `}
+            className={`${isThreads ? "text-accent" : "text-primary"}  `}
             href={`/users/${userId}/threads`}
           >
             כל השירשורים
           </a>
           <a
-            className={`${!isThreads ? "text-sky-500" : "text-white"}  `}
+            className={`${!isThreads ? "text-accent" : "text-primary"}  `}
             href={`/users/${userId}/replies`}
           >
             כל ההודעות
@@ -83,7 +83,7 @@ export default function ProfileHeader({ userId, isThreads }: ProfileHeader) {
           {user?.id === userId && (
             <button
               ref={btnRef}
-              className="text-amber-200"
+              className="text-warning"
               onClick={() => setIsOpen((prev) => !prev)}
             >
               Upload Profile Image
@@ -92,7 +92,7 @@ export default function ProfileHeader({ userId, isThreads }: ProfileHeader) {
 
           {user?.id !== userId && (
             <a
-              className="text-amber-300 mx-2"
+              className="text-warning mx-2"
               href={`/privatethread/${userId}`}
             >
               הודעה פרטית

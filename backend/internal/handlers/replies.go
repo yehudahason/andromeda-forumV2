@@ -166,9 +166,9 @@ func (h *Handler) GetUserReplies(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
-	const perPage = 14
+const replyPageSize = 14
 
+func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 	threadIDString := r.PathValue("threadID")
 
 	threadID, err := strconv.ParseInt(threadIDString, 10, 64)
@@ -227,7 +227,7 @@ func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	offset := (page - 1) * perPage
+	offset := (page - 1) * replyPageSize
 
 	replies := []models.Reply{}
 
@@ -284,7 +284,7 @@ func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 		OFFSET $3
 		`,
 		threadID,
-		perPage,
+		replyPageSize,
 		offset,
 	)
 	if err != nil {
@@ -340,7 +340,7 @@ func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 		Replies: replies,
 		Total:   total,
 		Page:    page,
-		PerPage: perPage,
+		PerPage: replyPageSize,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -874,11 +874,20 @@ func (h *Handler) DeleteReply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Match the parent-first lock order of a cascading thread delete.
 	result, err := h.DB.Exec(
 		r.Context(),
 		`
-		DELETE FROM public.replies
-		WHERE id = $1
+		WITH parent AS MATERIALIZED (
+			SELECT t.id
+			FROM public.threads AS t
+			JOIN public.replies AS r ON r.thread_id = t.id
+			WHERE r.id = $1
+			FOR NO KEY UPDATE OF t
+		)
+		DELETE FROM public.replies AS r
+		USING parent
+		WHERE r.id = $1 AND r.thread_id = parent.id
 		`,
 		replyID,
 	)

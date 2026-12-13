@@ -1,3 +1,5 @@
+const avatarHues = [350, 207, 150, 44, 271, 321, 237, 26];
+
 type AvatarProps = {
   name: string;
   image: string | null;
@@ -25,27 +27,19 @@ export function GetAvatar({ name, image, size }: AvatarProps) {
     );
   }
 
-  const colors = [
-    "bg-red-500",
-    "bg-blue-500",
-    "bg-green-500",
-    "bg-yellow-500",
-    "bg-purple-500",
-    "bg-pink-500",
-    "bg-indigo-500",
-    "bg-orange-500",
-  ];
-
   const index =
     [...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) %
-    colors.length;
+    avatarHues.length;
 
   const letter = [...name.trim()][0]?.toUpperCase() ?? "?";
 
   return (
     <div
-      style={avatarStyle}
-      className={`${colors[index]} shrink-0 rounded-full flex items-center justify-center text-white text-sm font-semibold`}
+      style={{
+        ...avatarStyle,
+        backgroundColor: `color-mix(in srgb, hsl(${avatarHues[index]} 74% 56%) 26%, var(--bg-content))`,
+      }}
+      className="flex shrink-0 items-center justify-center rounded-full text-sm font-semibold text-primary"
       aria-label={name}
     >
       {letter}

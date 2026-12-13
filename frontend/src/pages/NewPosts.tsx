@@ -39,26 +39,26 @@ export default function NewPosts() {
 
   if (isPending) {
     return (
-      <div className="mt-12 text-center text-2xl text-amber-300">טוען...</div>
+      <div className="mt-12 text-center text-2xl text-warning">טוען...</div>
     );
   }
   if (!data && error) {
     return (
-      <div className="text-red-500  mt-12 text-2xl text-center">
+      <div className="text-danger  mt-12 text-2xl text-center">
         {error.message}
       </div>
     );
   }
   return (
     <section className="mx-auto max-w-[1280px]">
-      <div className="flex my-8 text-white justify-between items-center w-full">
+      <div className="flex my-8 text-primary justify-between items-center w-full">
         <h3 className="text-2xl font-semibold">הודעות אחרונות </h3>
       </div>
       <ul className="space-y-3 max-w-full">
         {latestPosts.map((item) => (
           <li
             key={item.thread_id}
-            className="max-w-full  rounded-md bg-[#555] sm:px-7 p-1 py-5 text-white flex gap-4"
+            className="max-w-full  rounded-md bg-content sm:px-7 p-1 py-5 text-primary flex gap-4"
           >
             <div className="flex">
               <GetAvatar
@@ -74,11 +74,11 @@ export default function NewPosts() {
                   onClick={() =>
                     navigate(`/forum/${item.forum_id}/${item.thread_id}`)
                   }
-                  className="cursor-pointer truncate break-all whitespace-pre-wrap text-lg  text-[#0BD7FD]"
+                  className="cursor-pointer truncate break-all whitespace-pre-wrap text-lg  text-accent"
                 >
                   {item.thread_title}
                 </div>{" "}
-                <div className="text-center text-sm text-amber-950 flex justify-center items-center bg-amber-50 p-2 min-w-9 h-fit w-fit rounded-full ">
+                <div className="text-center text-sm text-warning flex justify-center items-center bg-warning-soft p-2 min-w-9 h-fit w-fit rounded-full ">
                   {item.messages_count}
                 </div>
               </div>
@@ -95,7 +95,7 @@ export default function NewPosts() {
                     );
                   }
                 }}
-                className="mt-2  cursor-pointer w-full text-lg text-white"
+                className="mt-2  cursor-pointer w-full text-lg text-primary"
               >
                 <HtmlContent
                   html={truncateHtml(item.last_reply_content, 150)}
@@ -103,13 +103,13 @@ export default function NewPosts() {
               </div>
               <div className="flex sm:flex-row flex-col  gap-2 items-center">
                 <div className="flex gap-2">
-                  <img src={`${baseUrl}time.png`} alt="" />
-                  <div className="text-white">
+                  <img className="theme-icon" src={`${baseUrl}time.png`} alt="" />
+                  <div className="text-primary">
                     {formatDate(item.created_at)}
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <div className="text-white">
+                  <div className="text-primary">
                     {item.post_type === "reply"
                       ? item.last_reply_user_name
                       : item.open_user_name}
@@ -129,7 +129,7 @@ export default function NewPosts() {
       </ul>
 
       {error && (
-        <p role="alert" className="mt-4 text-center text-red-400">
+        <p role="alert" className="mt-4 text-center text-danger">
           {error.message}
         </p>
       )}
@@ -137,7 +137,7 @@ export default function NewPosts() {
         <div className="mt-4 flex w-full justify-center">
           <button
             disabled={isFetching}
-            className="flex cursor-pointer items-center justify-center rounded bg-gray-900 px-4 py-2 text-center text-2xl text-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex cursor-pointer items-center justify-center rounded bg-inset px-4 py-2 text-center text-2xl text-warning disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => void fetchNextPage()}
           >
             {isFetchingNextPage ? "טוען..." : "טען עוד"}

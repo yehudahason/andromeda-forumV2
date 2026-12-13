@@ -44,7 +44,7 @@ export default function FollowButton({ threadID }: FollowButtonProps) {
 
   if (isLoading) {
     return (
-      <button disabled className="px-4 py-2 rounded-lg bg-gray-600">
+      <button disabled className="px-4 py-2 rounded-lg bg-surface-muted">
         טוען...
       </button>
     );
@@ -61,8 +61,8 @@ export default function FollowButton({ threadID }: FollowButtonProps) {
       disabled={mutation.isPending}
       className={`px-4 py-2 cursor-pointer rounded-lg font-medium transition-colors disabled:opacity-50 ${
         isFollowing
-          ? "bg-gray-600 text-white hover:bg-gray-700"
-          : "bg-highlight2 text-black hover:opacity-70"
+          ? "bg-surface-muted text-primary hover:bg-surface-hover"
+          : "theme-action hover:bg-action-hover"
       }`}
     >
       {mutation.isPending

@@ -31,7 +31,7 @@ export default function Articles() {
 
   if (!data) {
     return error ? (
-      <p role="alert" className="p-4 text-red-400">{error.message}</p>
+      <p role="alert" className="p-4 text-danger">{error.message}</p>
     ) : (
       <p className="p-4">טוען מאמרים...</p>
     );
@@ -45,17 +45,17 @@ export default function Articles() {
   const total = data.pages.at(-1)?.total ?? 0;
 
   return (
-    <main dir="rtl" className="mx-auto max-w-6xl p-4 text-white">
-      <header className="mb-6 border-b border-zinc-700 pb-4">
+    <main dir="rtl" className="mx-auto max-w-6xl p-4 text-primary">
+      <header className="mb-6 border-b border-line pb-4">
         <h1 className="text-3xl font-bold">מאמרים</h1>
 
-        <p className="mt-2 text-zinc-400">מאמרים, מידע ותוכן מקצועי</p>
+        <p className="mt-2 text-subtle">מאמרים, מידע ותוכן מקצועי</p>
 
-        <p className="mt-2 text-sm text-zinc-500">סה״כ מאמרים: {total}</p>
+        <p className="mt-2 text-sm text-subtle">סה״כ מאמרים: {total}</p>
       </header>
 
       {articles.length === 0 && (
-        <p className="py-10 text-center text-zinc-400">לא נמצאו מאמרים</p>
+        <p className="py-10 text-center text-subtle">לא נמצאו מאמרים</p>
       )}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,8 +63,8 @@ export default function Articles() {
           <article
             key={article.id}
             className="flex flex-col overflow-hidden rounded-lg
-                       border border-zinc-700 bg-zinc-900
-                       transition hover:border-sky-600"
+                       border border-line bg-content
+                       transition hover:border-accent"
           >
             {/* Article image */}
             <Link to={`/articles/${encodeURIComponent(article.slug)}`}>
@@ -80,14 +80,14 @@ export default function Articles() {
             <div className="flex flex-1 flex-col p-4">
               <Link
                 to={`/articles/${encodeURIComponent(article.slug)}`}
-                className="text-xl font-bold hover:text-sky-400"
+                className="text-xl font-bold hover:text-accent"
               >
                 {article.title}
               </Link>
 
               <p
                 className="mt-3 line-clamp-3 break-words
-                           text-sm leading-7 text-zinc-300"
+                           text-sm leading-7 text-muted"
               >
                 {article.summary}
               </p>
@@ -103,7 +103,7 @@ export default function Articles() {
                   />
                 )}
 
-                <span className="text-sm text-zinc-400">
+                <span className="text-sm text-subtle">
                   {article.author_name}
                 </span>
               </div>
@@ -111,7 +111,7 @@ export default function Articles() {
               {/* Date and views */}
               <div
                 className="mt-3 flex flex-wrap justify-between
-                           gap-2 text-xs text-zinc-500"
+                           gap-2 text-xs text-subtle"
               >
                 <time dateTime={article.published_at}>
                   {formatDateFull(article.published_at)}
@@ -124,8 +124,8 @@ export default function Articles() {
               <div className="mt-auto pt-5">
                 <Link
                   to={`/articles/${encodeURIComponent(article.slug)}`}
-                  className="block rounded bg-sky-700 px-4 py-2
-                             text-center transition hover:bg-sky-600"
+                  className="block rounded theme-action px-4 py-2
+                             text-center transition hover:bg-action-hover"
                 >
                   קרא את המאמר
                 </Link>
@@ -136,7 +136,7 @@ export default function Articles() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 text-center text-red-400">
+        <p role="alert" className="mt-4 text-center text-danger">
           {error.message}
         </p>
       )}
@@ -146,8 +146,8 @@ export default function Articles() {
             type="button"
             disabled={isFetching}
             onClick={() => void fetchNextPage({ cancelRefetch: false })}
-            className="rounded bg-zinc-800 px-4 py-2
-                       hover:bg-zinc-700 disabled:opacity-30"
+            className="rounded bg-surface-muted px-4 py-2
+                       hover:bg-surface-hover disabled:opacity-30"
           >
             {isFetchingNextPage ? "טוען..." : "טען עוד"}
           </button>

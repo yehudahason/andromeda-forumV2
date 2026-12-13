@@ -52,7 +52,7 @@ export default function Pagination({
   return (
     <nav
       dir="rtl"
-      className="flex flex-col items-center gap-3 px-2 py-4 text-white sm:flex-row sm:justify-between sm:px-6"
+      className="flex flex-col items-center gap-3 px-2 py-4 text-primary sm:flex-row sm:justify-between sm:px-6"
     >
       {/* Page info */}
       <div className="flex items-center gap-2 text-sm">
@@ -78,7 +78,7 @@ export default function Pagination({
           page === "..." ? (
             <span
               key={`ellipsis-${index}`}
-              className="px-1 text-gray-400 sm:px-2"
+              className="px-1 text-subtle sm:px-2"
             >
               ...
             </span>
@@ -87,8 +87,9 @@ export default function Pagination({
               key={page}
               type="button"
               onClick={() => onPageChange(+page)}
+              aria-current={currentPage === page ? "page" : undefined}
               className={`min-w-8 cursor-pointer rounded-md px-2 py-2 text-sm font-semibold transition sm:min-w-9 sm:px-3 ${
-                currentPage === page ? "bg-[#3b414b]" : "hover:bg-[#292d33]"
+                currentPage === page ? "bg-accent-soft text-accent" : "hover:bg-surface-hover"
               }`}
             >
               {page}

@@ -13,16 +13,16 @@ export default function ArticleView({ article }: { article: Article }) {
   const listLabel = isDraft ? "ניהול מאמרים" : "מאמרים";
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-white">
+    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
       {/* Navigation */}
-      <nav className="mb-5 text-sm text-zinc-400">
-        <Link to="/" className="hover:text-highlight2">
+      <nav className="mb-5 text-sm text-subtle">
+        <Link to="/" className="hover:text-accent">
           ראשי
         </Link>
 
         <span className="mx-2">/</span>
 
-        <Link to={listPath} className="hover:text-sky-400">
+        <Link to={listPath} className="hover:text-accent">
           {listLabel}
         </Link>
 
@@ -33,7 +33,7 @@ export default function ArticleView({ article }: { article: Article }) {
 
       <article
         className="overflow-hidden rounded-lg border
-                          border-zinc-700 bg-zinc-900"
+                          border-line bg-content"
       >
         {/* Cover image */}
         <ArticleCover
@@ -53,7 +53,7 @@ export default function ArticleView({ article }: { article: Article }) {
 
           {/* Summary */}
           {article.summary && (
-            <p className="mb-6 text-lg break-all leading-8 text-zinc-300">
+            <p className="mb-6 text-lg break-all leading-8 text-muted">
               {article.summary}
             </p>
           )}
@@ -62,7 +62,7 @@ export default function ArticleView({ article }: { article: Article }) {
           <div
             className="mb-8 flex flex-wrap items-center
                           justify-between gap-4 border-b
-                          border-zinc-700 pb-5"
+                          border-line pb-5"
           >
             <div className="flex items-center gap-3">
               {article.author_image && (
@@ -78,7 +78,7 @@ export default function ArticleView({ article }: { article: Article }) {
 
                 <time
                   dateTime={article.published_at ?? article.updated_at}
-                  className="text-sm text-zinc-400"
+                  className="text-sm text-subtle"
                 >
                   {formatDateFull(article.published_at ?? article.updated_at)}
                 </time>
@@ -87,11 +87,11 @@ export default function ArticleView({ article }: { article: Article }) {
 
             <div className="flex flex-wrap items-center gap-4">
               {isDraft ? (
-                <span className="rounded bg-yellow-900 px-2 py-1 text-sm text-yellow-300">
+                <span className="rounded bg-warning-soft px-2 py-1 text-sm text-warning">
                   טיוטה
                 </span>
               ) : (
-                <span className="text-sm text-zinc-400">
+                <span className="text-sm text-subtle">
                   {article.views.toLocaleString("he-IL")} צפיות
                 </span>
               )}
@@ -99,7 +99,7 @@ export default function ArticleView({ article }: { article: Article }) {
               {canEdit && (
                 <Link
                   to={`/editarticle/${encodeURIComponent(article.slug)}/${article.id}`}
-                  className="rounded bg-zinc-800 px-4 py-2 text-sm hover:bg-zinc-700"
+                  className="rounded bg-surface-muted px-4 py-2 text-sm hover:bg-surface-hover"
                 >
                   עריכת מאמר
                 </Link>
@@ -117,18 +117,18 @@ export default function ArticleView({ article }: { article: Article }) {
           {article.thread_id !== null && article.forum_id !== null && (
             <section
               className="mt-10 rounded-lg border
-                                  border-zinc-700 bg-zinc-800 p-5"
+                                  border-line bg-surface-muted p-5"
             >
               <h2 className="mb-2 text-xl font-bold">דיון על המאמר</h2>
 
-              <p className="mb-4 text-zinc-400">
+              <p className="mb-4 text-subtle">
                 מוזמנים להגיב, לשאול שאלות ולשתף את דעתכם בפורום.
               </p>
 
               <Link
                 to={`/forum/${article.forum_id}/${article.thread_id}`}
-                className="inline-block rounded bg-sky-700
-                             px-5 py-2 hover:bg-sky-600"
+                className="inline-block rounded theme-action
+                             px-5 py-2 hover:bg-action-hover"
               >
                 מעבר לדיון בפורום
               </Link>
@@ -141,8 +141,8 @@ export default function ArticleView({ article }: { article: Article }) {
       <div className="mt-6">
         <Link
           to={listPath}
-          className="inline-block rounded bg-zinc-800
-                     px-4 py-2 hover:bg-zinc-700"
+          className="inline-block rounded bg-surface-muted
+                     px-4 py-2 hover:bg-surface-hover"
         >
           {isDraft ? "חזרה לניהול מאמרים" : "חזרה לכל המאמרים"}
         </Link>

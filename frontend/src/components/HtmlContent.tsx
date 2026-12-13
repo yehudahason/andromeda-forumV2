@@ -63,7 +63,7 @@ export default function HtmlContent({
 
         [&_p:empty]:min-h-lh
 
-        [&_a]:text-sky-400
+        [&_a]:text-accent
         [&_a]:underline
 
         [&_details]:m-0
@@ -71,13 +71,13 @@ export default function HtmlContent({
 
         [&_summary]:cursor-pointer
         [&_summary]:select-none
-        [&_summary]:text-neutral-200
+        [&_summary]:text-muted
         [&_summary]:text-sm
         [&_summary]:font-bold
         [&_summary]:leading-normal
         [&_summary]:m-0
         [&_summary]:p-0
-        [&_summary]:hover:text-sky-300
+        [&_summary]:hover:text-accent-hover
         [&_summary]:transition-colors
 
         [&_blockquote]:my-1
@@ -85,10 +85,10 @@ export default function HtmlContent({
         [&_blockquote]:py-2
         [&_blockquote]:rounded-md
         [&_blockquote]:border
-        [&_blockquote]:border-white/10
+        [&_blockquote]:border-line
         [&_blockquote]:border-r-[3px]
-        [&_blockquote]:border-r-neutral-500
-        [&_blockquote]:bg-black/10
+        [&_blockquote]:border-r-accent
+        [&_blockquote]:bg-accent-soft
 
         [&_blockquote_blockquote]:my-1
         [&_blockquote_blockquote]:px-2
@@ -113,11 +113,19 @@ export default function HtmlContent({
         [&_pre]:min-w-0
         [&_pre]:overflow-x-auto
         [&_pre]:whitespace-pre
+        [&_pre]:rounded-md
+        [&_pre]:border
+        [&_pre]:border-line
+        [&_pre]:bg-inset
+        [&_pre]:text-accent
+        [&_pre]:[direction:ltr]
 
         [&_code]:block
         [&_code]:max-w-full
         [&_code]:min-w-0
         [&_code]:[direction:ltr]
+        [&_pre_code]:bg-inset
+        [&_pre_code]:text-accent
 
         ${className}
       `}

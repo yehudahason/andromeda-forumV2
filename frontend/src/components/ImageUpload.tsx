@@ -106,15 +106,15 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
     <form
       onSubmit={handleUpload}
       dir="rtl"
-      className="w-full max-w-md space-y-4 rounded-lg bg-neutral-800 p-5 text-white"
+      className="w-full max-w-md space-y-4 rounded-lg bg-content p-5 text-primary"
     >
       <label
         htmlFor={inputId}
-        className="block cursor-pointer rounded-md border border-dashed border-neutral-500 p-6 text-center transition hover:border-cyan-400"
+        className="block cursor-pointer rounded-md border border-dashed border-line p-6 text-center transition hover:border-accent"
       >
         <span className="block text-lg font-medium">בחר תמונה</span>
 
-        <span className="mt-2 block text-sm text-neutral-400">
+        <span className="mt-2 block text-sm text-subtle">
           JPEG ,JPG, PNG, WebP עד 5MB
         </span>
 
@@ -136,18 +136,18 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
             className="max-h-72 w-full rounded-md object-contain"
           />
 
-          <div className="text-sm text-neutral-300">{file?.name}</div>
+          <div className="text-sm text-muted">{file?.name}</div>
         </div>
       )}
 
       {error && (
-        <div className="rounded-md bg-red-950 p-3 text-sm text-red-300">
+        <div className="rounded-md bg-danger-soft p-3 text-sm text-danger">
           {error}
         </div>
       )}
 
       {uploadedUrl && (
-        <div className="rounded-md bg-green-950 p-3 text-sm text-green-300">
+        <div className="rounded-md bg-success-soft p-3 text-sm text-success">
           התמונה הועלתה בהצלחה
         </div>
       )}
@@ -156,7 +156,7 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
         <button
           type="submit"
           disabled={!file || uploading}
-          className="rounded-md bg-cyan-600 px-5 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md theme-action px-5 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50"
         >
           {uploading ? "מעלה..." : "העלה תמונה"}
         </button>
@@ -166,7 +166,7 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
             type="button"
             onClick={handleRemove}
             disabled={uploading}
-            className="rounded-md bg-neutral-700 px-5 py-2"
+            className="rounded-md bg-surface-muted px-5 py-2"
           >
             הסר
           </button>

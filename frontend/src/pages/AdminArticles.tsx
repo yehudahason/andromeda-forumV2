@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { useUserStore } from "../stores/userStore";
 
 import {
+  deleteArticle,
   getAdminArticles,
   publishArticle,
   unpublishArticle,
+  type ArticleListResponse,
   type ArticleStatus,
   type ArticleSummary,
 } from "../fetchMethods/articles";
@@ -20,6 +23,7 @@ const filters: { value: ArticleFilter; label: string }[] = [
 
 export default function AdminArticles() {
   const queryClient = useQueryClient();
+  const canDelete = useUserStore((state) => state.user?.role === "admin");
 
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<ArticleFilter>("all");
@@ -31,6 +35,15 @@ export default function AdminArticles() {
       getAdminArticles(page, filter === "all" ? undefined : filter, signal),
   });
 
+  async function refreshArticles() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["adminArticles"] }),
+      queryClient.invalidateQueries({ queryKey: ["articles"] }),
+      queryClient.invalidateQueries({ queryKey: ["article"] }),
+      queryClient.invalidateQueries({ queryKey: ["adminArticle"] }),
+    ]);
+  }
+
   const statusMutation = useMutation({
     mutationFn: async (article: ArticleSummary) => {
       if (article.status === "draft") {
@@ -40,23 +53,28 @@ export default function AdminArticles() {
       return unpublishArticle(article.id);
     },
 
+    onSuccess: refreshArticles,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (article: ArticleSummary) => deleteArticle(article.id),
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["adminArticles"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["articles"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["article"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["adminArticle"],
-        }),
+      await refreshArticles();
+      const refreshed = queryClient.getQueryData<ArticleListResponse>([
+        "adminArticles", page, filter,
       ]);
+      if (refreshed) {
+        setPage(Math.min(page, Math.max(1, refreshed.total_pages)));
+      }
     },
   });
+  const articleActionPending = statusMutation.isPending || deleteMutation.isPending;
+
+  function confirmDelete(article: ArticleSummary) {
+    if (window.confirm(`למחוק לצמיתות את המאמר ״${article.title}״?`)) {
+      deleteMutation.mutate(article);
+    }
+  }
 
   function changeFilter(value: ArticleFilter) {
     setFilter(value);
@@ -77,6 +95,7 @@ export default function AdminArticles() {
         {filters.map(({ value, label }) => (
           <button
             key={value}
+            disabled={deleteMutation.isPending}
             onClick={() => changeFilter(value)}
             className={`rounded px-4 py-2 transition ${
               filter === value ? "theme-action" : "bg-surface-muted hover:bg-surface-hover"
@@ -96,6 +115,11 @@ export default function AdminArticles() {
       {/* Mutation error */}
       {statusMutation.isError && (
         <p className="mb-4 text-danger">{statusMutation.error.message}</p>
+      )}
+      {deleteMutation.isError && (
+        <p role="alert" className="mb-4 text-danger">
+          מחיקת המאמר נכשלה. {deleteMutation.error.message}
+        </p>
       )}
 
       {data && (
@@ -151,24 +175,36 @@ export default function AdminArticles() {
                   </span>
                 </div>
 
-                {/* Publish / Unpublish */}
-                <button
-                  disabled={statusMutation.isPending}
-                  onClick={() => statusMutation.mutate(article)}
-                  className={`rounded px-4 py-2 transition
-                              disabled:opacity-50 ${
-                                article.status === "draft"
-                                  ? "bg-success-soft text-success hover:brightness-95"
-                                  : "bg-warning-soft text-warning hover:brightness-95"
-                              }`}
-                >
-                  {statusMutation.isPending &&
-                  statusMutation.variables?.id === article.id
-                    ? "מעדכן..."
-                    : article.status === "draft"
-                      ? "פרסם מאמר"
-                      : "העבר לטיוטה"}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={articleActionPending}
+                    onClick={() => statusMutation.mutate(article)}
+                    className={`rounded px-4 py-2 transition disabled:opacity-50 ${
+                      article.status === "draft"
+                        ? "bg-success-soft text-success hover:brightness-95"
+                        : "bg-warning-soft text-warning hover:brightness-95"
+                    }`}
+                  >
+                    {statusMutation.isPending && statusMutation.variables?.id === article.id
+                      ? "מעדכן..."
+                      : article.status === "draft"
+                        ? "פרסם מאמר"
+                        : "העבר לטיוטה"}
+                  </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      disabled={articleActionPending}
+                      onClick={() => confirmDelete(article)}
+                      className="rounded border border-danger-line px-4 py-2 text-danger transition hover:bg-danger-soft disabled:opacity-50"
+                    >
+                      {deleteMutation.isPending && deleteMutation.variables?.id === article.id
+                        ? "מוחק..."
+                        : "מחק מאמר"}
+                    </button>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -176,7 +212,7 @@ export default function AdminArticles() {
           {/* Pagination */}
           <div className="mt-6 flex items-center justify-center gap-4">
             <button
-              disabled={page <= 1}
+              disabled={page <= 1 || deleteMutation.isPending}
               onClick={() => setPage((prev) => prev - 1)}
               className="rounded bg-surface-muted px-4 py-2
                          disabled:opacity-30"
@@ -189,7 +225,7 @@ export default function AdminArticles() {
             </span>
 
             <button
-              disabled={page >= data.total_pages}
+              disabled={page >= data.total_pages || deleteMutation.isPending}
               onClick={() => setPage((prev) => prev + 1)}
               className="rounded bg-surface-muted px-4 py-2
                          disabled:opacity-30"

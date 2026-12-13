@@ -4,7 +4,7 @@ export default function Footer() {
       <div className="p-4 text-center text-[0.9rem] tracking-[0.5px] text-subtle">
         Coded by
         <a
-          href="https://www.frontendmentor.io/profile/yehudahason"
+          href="https://github.com/yehudahason"
           target="_blank"
           rel="noopener noreferrer"
           className="

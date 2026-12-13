@@ -3,7 +3,9 @@ import Pagination from "./Paginatiom";
 import { formatDate } from "../utils/formatDate";
 import { useNavigate } from "react-router-dom";
 import { deleteThread } from "../fetchMethods/deleteThread";
-import { useQueryClient } from "@tanstack/react-query";
+import { setThreadSticky } from "../fetchMethods/setThreadSticky";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useUserStore } from "../stores/userStore";
 import type { ThreadType } from "../types";
 import { useRef, useEffect } from "react";
 type ThreadListProps = {
@@ -24,6 +26,13 @@ export default function ThreadsList({
   const [currentPage, setCurrenpage] = useState(+current);
   const queryClient = useQueryClient();
   const [isDeleting, setIsDeleting] = useState(false);
+  const role = useUserStore((state) => state.user?.role);
+  const canSetSticky = role === "admin" || role === "moderator";
+  const stickyMutation = useMutation({
+    mutationFn: ({ id, sticky }: { id: number; sticky: boolean }) =>
+      setThreadSticky(id, sticky),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["threads", forum] }),
+  });
 
   function handlePage(page: number) {
     setCurrenpage(page);
@@ -81,6 +90,16 @@ export default function ThreadsList({
           onPageChange={handlePage}
         />
       </div>
+      {stickyMutation.isError && (
+        <p role="alert" dir="rtl" className="mb-3 text-danger">
+          עדכון ההצמדה נכשל. {stickyMutation.error.message}
+        </p>
+      )}
+      {stickyMutation.isSuccess && (
+        <p role="status" dir="rtl" className="mb-3 text-muted">
+          {stickyMutation.variables.sticky ? "הנושא הוצמד לראש הפורום." : "הצמדת הנושא בוטלה."}
+        </p>
+      )}
       <ul className="w-full overflow-hidden rounded-md bg-content text-primary">
         {/* Header */}
         <li className="flex h-fit items-center justify-between border-b border-line "></li>
@@ -127,6 +146,30 @@ export default function ThreadsList({
 
               {/* Text */}
               <div className="min-w-0 flex flex-col gap-3">
+                {(thread.sticky || canSetSticky) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {thread.sticky && (
+                      <span
+                        role="img"
+                        aria-label="מוצמד"
+                        title="מוצמד"
+                        className="inline-flex size-7 items-center justify-center rounded-full bg-accent-soft text-sm"
+                      >
+                        📌
+                      </span>
+                    )}
+                    {canSetSticky && (
+                      <button
+                        type="button"
+                        disabled={stickyMutation.isPending}
+                        className="rounded border border-line px-2 py-1 text-xs text-accent hover:bg-surface-hover disabled:opacity-50"
+                        onClick={() => stickyMutation.mutate({ id: thread.id, sticky: !thread.sticky })}
+                      >
+                        {thread.sticky ? "בטל הצמדה" : "הצמד נושא"}
+                      </button>
+                    )}
+                  </div>
+                )}
                 <a
                   title="Go to Thread"
                   href={`/forum/${thread.forum_id}/${thread.id}`}

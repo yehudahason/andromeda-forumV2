@@ -246,6 +246,7 @@ func (h *Handler) GetThreads(w http.ResponseWriter, r *http.Request) {
 		t.last_post_date,
 		t.created_at,
 		t.views,
+		t.sticky,
 
 		CASE
 			WHEN tr.last_read_at IS NULL THEN TRUE
@@ -303,6 +304,7 @@ func (h *Handler) GetThreads(w http.ResponseWriter, r *http.Request) {
 			&thread.LastPostDate,
 			&thread.CreatedAt,
 			&thread.Views,
+			&thread.Sticky,
 			&thread.Unread,
 		)
 		if err != nil {

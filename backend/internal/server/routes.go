@@ -48,6 +48,7 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 	mux.HandleFunc("POST /api/forums", h.CreateForum)
 	mux.HandleFunc("PUT /api/forums/{forumID}", h.UpdateForum)
 	mux.HandleFunc("DELETE /api/threads/{threadID}", h.DeleteThread)
+	mux.HandleFunc("PUT /api/threads/{threadID}/sticky", h.SetThreadSticky)
 	mux.HandleFunc("DELETE /api/replies/{replyID}", h.DeleteReply)
 	mux.HandleFunc("POST /api/forums/{forumID}/threads", h.CreateThread)
 	mux.HandleFunc("PUT /api/threads/{threadID}", h.UpdateThread)

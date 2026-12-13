@@ -39,6 +39,7 @@ type Thread struct {
 	LastPostDate     *time.Time `json:"last_post_date"`
 	CreatedAt        time.Time  `json:"created_at"`
 	Views            int64      `json:"views"`
+	Sticky           bool       `json:"sticky"`
 	Unread           bool       `json:"unread"`
 }
 

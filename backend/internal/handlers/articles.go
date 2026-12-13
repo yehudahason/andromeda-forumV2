@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/auth"
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/models"
 )
 
 const articlePageSize = 14
@@ -221,9 +222,7 @@ func (h *Handler) articleError(w http.ResponseWriter, operation string, err erro
 	http.Error(w, "Internal server error", http.StatusInternalServerError)
 }
 
-// Read the current role from the database rather than trusting client input.
-// adminOnly=false permits both moderators and administrators.
-func (h *Handler) articleRequireRole(w http.ResponseWriter, r *http.Request, adminOnly bool) (string, bool) {
+func (h *Handler) articleAuthenticate(w http.ResponseWriter, r *http.Request) (models.User, bool) {
 	w.Header().Set("Cache-Control", "no-store")
 	user, err := h.Auth.GetUser(r)
 	if err != nil {
@@ -234,29 +233,38 @@ func (h *Handler) articleRequireRole(w http.ResponseWriter, r *http.Request, adm
 			h.Logger.Error("article authentication", "error", err)
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
-		return "", false
+		return models.User{}, false
+	}
+	return user, true
+}
+
+// Read the current role from the database for staff-only article operations.
+func (h *Handler) articleRequireRole(w http.ResponseWriter, r *http.Request, adminOnly bool) bool {
+	user, ok := h.articleAuthenticate(w, r)
+	if !ok {
+		return false
 	}
 
-	var authorID, role string
-	err = h.DB.QueryRow(r.Context(), `
-		SELECT id::text, role
+	var role string
+	err := h.DB.QueryRow(r.Context(), `
+		SELECT role
 		FROM public.profiles
 		WHERE id = $1 AND auth_user_id = $1
-	`, user.ID).Scan(&authorID, &role)
+	`, user.ID).Scan(&role)
 	if errors.Is(err, pgx.ErrNoRows) {
 		http.Error(w, "Forbidden", http.StatusForbidden)
-		return "", false
+		return false
 	}
 	if err != nil {
 		h.Logger.Error("read article role", "error", err)
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return "", false
+		return false
 	}
 	if role != "admin" && (adminOnly || role != "moderator") {
 		http.Error(w, "Forbidden", http.StatusForbidden)
-		return "", false
+		return false
 	}
-	return authorID, true
+	return true
 }
 
 func articlePathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
@@ -332,7 +340,7 @@ func (h *Handler) GetArticles(w http.ResponseWriter, r *http.Request) {
 // GET /api/admin/articles?page=1&status=draft
 // status is optional: draft, published, or all when omitted.
 func (h *Handler) GetAdminArticles(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.articleRequireRole(w, r, false); !ok {
+	if !h.articleRequireRole(w, r, false) {
 		return
 	}
 	h.listArticles(w, r, true)
@@ -433,7 +441,7 @@ func (h *Handler) GetArticle(w http.ResponseWriter, r *http.Request) {
 // GET /api/admin/articles/{id}
 // Returns drafts as well; administrative reads do not increment views.
 func (h *Handler) GetAdminArticle(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.articleRequireRole(w, r, false); !ok {
+	if !h.articleRequireRole(w, r, false) {
 		return
 	}
 	id, ok := articlePathID(w, r)
@@ -451,7 +459,7 @@ func (h *Handler) GetAdminArticle(w http.ResponseWriter, r *http.Request) {
 // POST /api/articles
 // New articles are always drafts. author_id comes from the authenticated user.
 func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
-	authorID, ok := h.articleRequireRole(w, r, false)
+	user, ok := h.articleAuthenticate(w, r)
 	if !ok {
 		return
 	}
@@ -465,9 +473,9 @@ func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	columns := []string{"author_id"}
-	placeholders := []string{"$1::uuid"}
-	args := []any{authorID}
+	columns := []string{"author_id", "status"}
+	placeholders := []string{"$1::uuid", "'draft'"}
+	args := []any{user.ID}
 	for _, field := range fields {
 		columns = append(columns, field.column)
 		args = append(args, field.value)
@@ -484,7 +492,9 @@ func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 		h.articleError(w, "create article", err)
 		return
 	}
-	w.Header().Set("Location", fmt.Sprintf("/api/admin/articles/%d", a.ID))
+	if user.Role == "admin" || user.Role == "moderator" {
+		w.Header().Set("Location", fmt.Sprintf("/api/admin/articles/%d", a.ID))
+	}
 	h.articleJSON(w, http.StatusCreated, a)
 }
 
@@ -492,7 +502,7 @@ func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 // Only supplied fields change. Explicit null clears image_url or thread_id.
 // Status, author, views and timestamps cannot be written through this endpoint.
 func (h *Handler) UpdateArticle(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.articleRequireRole(w, r, false); !ok {
+	if !h.articleRequireRole(w, r, false) {
 		return
 	}
 	id, ok := articlePathID(w, r)
@@ -532,7 +542,7 @@ func (h *Handler) UpdateArticle(w http.ResponseWriter, r *http.Request) {
 // DELETE /api/articles/{id}
 // Deletes the article only, not its optional discussion thread.
 func (h *Handler) DeleteArticle(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.articleRequireRole(w, r, true); !ok {
+	if !h.articleRequireRole(w, r, true) {
 		return
 	}
 	id, ok := articlePathID(w, r)
@@ -562,7 +572,7 @@ func (h *Handler) UnpublishArticle(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) setArticlePublication(w http.ResponseWriter, r *http.Request, publish bool) {
-	if _, ok := h.articleRequireRole(w, r, true); !ok {
+	if !h.articleRequireRole(w, r, true) {
 		return
 	}
 	id, ok := articlePathID(w, r)

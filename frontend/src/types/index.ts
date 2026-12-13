@@ -11,6 +11,7 @@ export type ThreadType = {
   last_post_date: string | null;
   created_at: string;
   views: string;
+  sticky: boolean;
   unread: boolean;
 };
 

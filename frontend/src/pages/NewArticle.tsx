@@ -6,10 +6,12 @@ import {
 } from "../fetchMethods/articles";
 import AfterPost from "../components/AfterPost";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
+import { useUserStore } from "../stores/userStore";
 
 export default function NewArticle() {
   const queryClient = useQueryClient();
+  const role = useUserStore((state) => state.user?.role);
 
   const createArticleMutation = useMutation({
     mutationFn: (item: CreateArticleInput) => {
@@ -28,8 +30,22 @@ export default function NewArticle() {
   });
 
   if (createArticleMutation.isSuccess) {
+    if (role === "admin" || role === "moderator") {
+      return (
+        <Navigate to={`/admin/articles/${createArticleMutation.data.id}`} replace />
+      );
+    }
+
     return (
-      <Navigate to={`/admin/articles/${createArticleMutation.data.id}`} replace />
+      <section dir="rtl" className="mx-auto mt-8 max-w-2xl rounded-lg border border-line bg-content p-6">
+        <h1 className="mb-2 text-xl font-semibold">המאמר נשלח לבדיקה</h1>
+        <p role="status" className="mb-4 text-muted">
+          המאמר נשמר כטיוטה וממתין לפרסום על ידי מנהל.
+        </p>
+        <Link to="/articles" className="text-accent hover:underline">
+          חזרה למאמרים
+        </Link>
+      </section>
     );
   }
 

@@ -19,6 +19,7 @@
   --bg-action-hover: #a6e9f6;
   --text-on-action: #102733;
   --bg-accent-soft: #233d51;
+  --bg-quote: var(--bg-accent-soft);
   --text-danger: #ffabb8;
   --bg-danger-soft: #422630;
   --border-danger: #a65667;
@@ -29,8 +30,8 @@
   --border-success: #4c8a6f;
   --text-warning: #ffdb95;
   --bg-warning-soft: #453724;
-  --bg-mail-badge: #ffe052;
-  --text-on-mail-badge: #382800;
+  --bg-count-badge: #ffe052;
+  --text-on-count-badge: #382800;
   --bg-overlay: #070e18b3;
   --text-on-danger: #fff;
   --control-icon-filter: brightness(0) invert(0.9);
@@ -55,6 +56,7 @@
   --bg-action-hover: #074f66;
   --text-on-action: #fff;
   --bg-accent-soft: #dceef6;
+  --bg-quote: #f4f4f4;
   --text-danger: #9a263e;
   --bg-danger-soft: #fbe6eb;
   --border-danger: #c87988;
@@ -65,9 +67,10 @@
   --border-success: #75a88d;
   --text-warning: #7a4908;
   --bg-warning-soft: #fbedcf;
-  --bg-mail-badge: #f8cb25;
+  --bg-count-badge: #f8cb25;
   --bg-overlay: #142c44a6;
-  --control-icon-filter: brightness(0) saturate(100%) invert(23%) sepia(32%) saturate(909%) hue-rotate(167deg) brightness(94%);
+  --control-icon-filter: brightness(0) saturate(100%) invert(23%) sepia(32%)
+    saturate(909%) hue-rotate(167deg) brightness(94%);
 }
 
 @utility bg-primary {
@@ -108,6 +111,7 @@
   --color-action-hover: var(--bg-action-hover);
   --color-on-action: var(--text-on-action);
   --color-accent-soft: var(--bg-accent-soft);
+  --color-quote: var(--bg-quote);
   --color-danger: var(--text-danger);
   --color-danger-soft: var(--bg-danger-soft);
   --color-danger-line: var(--border-danger);
@@ -117,8 +121,8 @@
   --color-success-line: var(--border-success);
   --color-warning: var(--text-warning);
   --color-warning-soft: var(--bg-warning-soft);
-  --color-mail-badge: var(--bg-mail-badge);
-  --color-on-mail-badge: var(--text-on-mail-badge);
+  --color-count-badge: var(--bg-count-badge);
+  --color-on-count-badge: var(--text-on-count-badge);
   --color-overlay: var(--bg-overlay);
 }
 

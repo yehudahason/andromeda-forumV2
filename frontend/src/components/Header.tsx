@@ -297,7 +297,7 @@ export default function Header() {
                   className="relative hidden items-center justify-center border-l border-l-line px-2 md:flex"
                 >
                   {pmNotReadLength !== 0 && (
-                    <span className="absolute -top-4 right-1 rounded-full bg-mail-badge px-1.5 py-0 text-on-mail-badge">
+                    <span className="absolute -top-4 right-1 rounded-full bg-count-badge px-1.5 py-0 text-on-count-badge">
                       {pmNotReadLength}
                     </span>
                   )}

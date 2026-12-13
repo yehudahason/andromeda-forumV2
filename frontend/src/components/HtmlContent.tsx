@@ -88,7 +88,7 @@ export default function HtmlContent({
         [&_blockquote]:border-line
         [&_blockquote]:border-r-[3px]
         [&_blockquote]:border-r-accent
-        [&_blockquote]:bg-accent-soft
+        [&_blockquote]:bg-quote
 
         [&_blockquote_blockquote]:my-1
         [&_blockquote_blockquote]:px-2

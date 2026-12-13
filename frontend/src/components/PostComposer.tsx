@@ -179,6 +179,7 @@ export default function PostComposer({
   const [blockMode, setBlockMode] = useState<BlockMode>("normal");
   const [listMode, setListMode] = useState<ListMode>("none");
   const [isCodeActive, setIsCodeActive] = useState(false);
+  const [isQuoteActive, setIsQuoteActive] = useState(false);
   const [direction, setDirection] = useState<"rtl" | "ltr">("rtl");
 
   const [showLinkModal, setShowLinkModal] = useState(false);
@@ -220,6 +221,7 @@ export default function PostComposer({
     }
 
     setIsCodeActive(currentEditor.isActive("codeBlock"));
+    setIsQuoteActive(currentEditor.isActive("blockquote"));
   }, []);
 
   const addCite = useCallback((str: string, name: string): string => {
@@ -352,6 +354,11 @@ export default function PostComposer({
   const toggleCode = useCallback(() => {
     if (!editor) return;
     editor.chain().focus().toggleCodeBlock().run();
+  }, [editor]);
+
+  const toggleQuote = useCallback(() => {
+    if (!editor) return;
+    editor.chain().focus().toggleBlockquote().run();
   }, [editor]);
 
   const clearFormatting = useCallback(() => {
@@ -667,6 +674,14 @@ export default function PostComposer({
                   active={blockMode === "h2"}
                 >
                   H2
+                </EditorButton>
+
+                <EditorButton
+                  onClick={toggleQuote}
+                  title={isQuoteActive ? "Remove block quote" : "Quote"}
+                  active={isQuoteActive}
+                >
+                  ❝
                 </EditorButton>
 
                 <ToolbarSeparator />

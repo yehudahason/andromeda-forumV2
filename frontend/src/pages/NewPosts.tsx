@@ -78,7 +78,7 @@ export default function NewPosts() {
                 >
                   {item.thread_title}
                 </div>{" "}
-                <div className="text-center text-sm text-warning flex justify-center items-center bg-warning-soft p-2 min-w-9 h-fit w-fit rounded-full ">
+                <div className="flex h-fit w-fit min-w-9 items-center justify-center rounded-full bg-count-badge p-2 text-center text-sm text-on-count-badge">
                   {item.messages_count}
                 </div>
               </div>

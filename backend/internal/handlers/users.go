@@ -14,6 +14,11 @@ import (
 func (h *Handler) MeHandler(w http.ResponseWriter, r *http.Request) {
 	user, err := h.Auth.GetUser(r)
 	if err != nil {
+		if errors.Is(err, auth.ErrBanned) {
+			http.Error(w, "Account is banned", http.StatusForbidden)
+			return
+		}
+
 		if errors.Is(err, auth.ErrUnauthorized) {
 			h.Logger.Warn(
 				"authentication failed",

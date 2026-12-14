@@ -7,11 +7,13 @@ import {
   type UserRole,
 } from "../fetchMethods/adminRoles";
 import { useUserStore } from "../stores/userStore";
+import { supabase } from "../lib/supabase";
 
 const roles: Record<UserRole, string> = {
   admin: "מנהל מערכת",
   moderator: "מנהל פורום",
   user: "משתמש",
+  banned: "חסום",
 };
 
 const inputClass =
@@ -87,7 +89,12 @@ export default function AdminUsers() {
       );
       const { user: signedInUser, setUser } = useUserStore.getState();
       if (signedInUser?.id === user.id) {
-        setUser({ ...signedInUser, role });
+        if (role === "banned") {
+          setUser(null);
+          await supabase.auth.signOut({ scope: "local" });
+        } else {
+          setUser({ ...signedInUser, role });
+        }
       }
       setMessage(`התפקיד של ${user.name} עודכן.`);
     } catch (cause) {

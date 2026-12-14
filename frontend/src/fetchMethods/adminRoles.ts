@@ -1,6 +1,6 @@
 import { apiUrl } from "../lib/apiUrl";
 
-export type UserRole = "admin" | "moderator" | "user";
+export type UserRole = "admin" | "moderator" | "user" | "banned";
 
 export type RoleUser = {
   id: string;

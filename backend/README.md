@@ -132,6 +132,26 @@ column defaults and trigger function instead. This preserves saved choices:
 } | psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f -
 ```
 
+## Banned user role
+
+In the admin user list, set a user's role to `banned` to block sign-in, token
+refresh, and authenticated API access while preserving their account and forum
+data. Assign an active role to restore access.
+
+Apply the `20261214120000_banned_user_role.sql` migration before deploying this
+feature. For hosted Supabase, enable the Postgres Custom Access Token Hook
+under Authentication → Hooks and select `public.forum_access_token_hook`.
+If the project already uses a Custom Access Token Hook, add the ban check to
+that function before deploying.
+
+For local Supabase, use this section in `supabase/config.toml`.
+
+```toml
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/public/forum_access_token_hook"
+```
+
 ## Migration notes
 
 - `package main` now only contains startup code in `cmd/api/main.go`.

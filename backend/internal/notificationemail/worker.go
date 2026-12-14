@@ -101,9 +101,9 @@ func deliverNext(ctx context.Context, db *pgxpool.Pool, smtp sender, logger *slo
 
 	address, addressErr := mail.ParseAddress(email)
 	if addressErr == nil && attempts <= maxAttempts {
-		subject := "תגובה חדשה בפורום פתרון"
+		subject := "תגובה חדשה בפורום"
 		if kind == "private_message" {
-			subject = "הודעה פרטית חדשה בפתרון"
+			subject = "הודעה פרטית חדשה"
 		}
 		link := base.JoinPath("notification", strconv.FormatInt(id, 10))
 		text := subject + "\n\nלפתיחת ההתראה:\n" + link.String()

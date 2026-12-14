@@ -24,6 +24,7 @@ type Service struct {
 }
 
 var ErrUnauthorized = errors.New("unauthorized")
+var ErrBanned = fmt.Errorf("%w: account is banned", ErrUnauthorized)
 
 func (a *Service) GetUser(r *http.Request) (models.User, error) {
 	authHeader := strings.TrimSpace(r.Header.Get("Authorization"))
@@ -117,6 +118,10 @@ func (a *Service) GetUser(r *http.Request) (models.User, error) {
 			"error getting user from db: %w",
 			err,
 		)
+	}
+
+	if user.Role == "banned" {
+		return models.User{}, ErrBanned
 	}
 
 	// Copy external avatar to our own R2 bucket.

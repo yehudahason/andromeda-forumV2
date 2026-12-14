@@ -72,8 +72,7 @@ export default function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
-        // navigate("/auth", { replace: true });
-        console.log("No session");
+        setUser(null);
         return;
       }
       setMe();

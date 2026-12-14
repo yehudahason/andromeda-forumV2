@@ -89,9 +89,9 @@ func (h *Handler) SetUserRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch input.Role {
-	case "admin", "moderator", "user":
+	case "admin", "moderator", "user", "banned":
 	default:
-		http.Error(w, "Role must be admin, moderator, or user", http.StatusBadRequest)
+		http.Error(w, "Role must be admin, moderator, user, or banned", http.StatusBadRequest)
 		return
 	}
 

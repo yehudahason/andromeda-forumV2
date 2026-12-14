@@ -1,5 +1,6 @@
 import { apiUrl } from "./apiUrl";
 import getToken from "./getToken";
+import { supabase } from "./supabase";
 export async function getMe(signal?: AbortSignal) {
   let token = null;
   try {
@@ -16,12 +17,17 @@ export async function getMe(signal?: AbortSignal) {
       signal,
     });
 
-    if (!res.ok) {
-      throw new Error(`Failed to fetch user: ${res.status}`);
+    if (res.status === 403) {
+      if (token === await getToken()) {
+        await supabase.auth.signOut({ scope: "local" });
+      }
+      return null;
     }
     if (res.status === 401) {
-      console.log("Not Authenticated - 401");
       return null;
+    }
+    if (!res.ok) {
+      throw new Error(`Failed to fetch user: ${res.status}`);
     }
     return await res.json();
   } catch (e) {

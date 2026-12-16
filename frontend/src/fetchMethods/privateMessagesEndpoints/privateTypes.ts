@@ -17,6 +17,7 @@ export interface PrivateThreadSummary {
   created_at: string;
   updated_at: string;
   participants_count: number;
+  message_count?: number;
   unread_count: number;
   last_message_content?: string | null;
   last_message_sender_id?: string | null;

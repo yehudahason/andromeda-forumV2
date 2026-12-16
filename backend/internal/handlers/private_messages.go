@@ -37,6 +37,7 @@ type privateThreadSummary struct {
 	privateThread
 
 	ParticipantsCount int64 `json:"participants_count"`
+	MessageCount      int64 `json:"message_count"`
 	UnreadCount       int64 `json:"unread_count"`
 
 	LastMessageContent    *string `json:"last_message_content"`
@@ -452,20 +453,8 @@ SELECT
         WHERE others.thread_id = t.id
     ) AS participants_count,
 
-    -- Count unread messages for the authenticated user.
-    -- Exclude messages sent by the authenticated user.
-    -- If last_read_at is NULL, all messages from other senders are unread.
-    -- Otherwise, count only messages created after last_read_at.
-    (
-        SELECT COUNT(*)
-        FROM public.private_messages AS m
-        WHERE m.thread_id = t.id
-        AND m.sender_id IS DISTINCT FROM $1
-        AND (
-            p.last_read_at IS NULL
-            OR m.created_at > p.last_read_at
-        )
-    ) AS unread_count,
+    counts.message_count,
+    counts.unread_count,
 
     -- Content of the most recent message in the thread.
     latest.content AS last_message_content,
@@ -499,6 +488,18 @@ LEFT JOIN public.profiles AS rp
 -- LEFT JOIN preserves the result if the profile is missing.
 LEFT JOIN public.profiles AS creator
     ON creator.id = t.created_by
+
+-- Count total and unread messages in a single scan of the conversation.
+CROSS JOIN LATERAL (
+    SELECT
+        COUNT(*) AS message_count,
+        COUNT(*) FILTER (
+            WHERE m.sender_id IS DISTINCT FROM $1
+              AND (p.last_read_at IS NULL OR m.created_at > p.last_read_at)
+        ) AS unread_count
+    FROM public.private_messages AS m
+    WHERE m.thread_id = t.id
+) AS counts
 
 -- Retrieve the most recent message for each private thread.
 -- LATERAL allows the subquery to reference the current thread (t.id).
@@ -571,6 +572,7 @@ LIMIT $2 OFFSET $3;
 			&t.CreatedAt,
 			&t.UpdatedAt,
 			&t.ParticipantsCount,
+			&t.MessageCount,
 			&t.UnreadCount,
 			&t.LastMessageContent,
 			&t.LastMessageSenderID,

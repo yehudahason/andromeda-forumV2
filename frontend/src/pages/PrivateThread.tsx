@@ -278,10 +278,12 @@ export default function PrivateThread() {
                           </button>
                         )}
                       </div>
-                      <FollowPrivateButton
-                        threadID={message.thread_id}
-                        isFollowing={data.is_following}
-                      />
+                      {page === 1 && (
+                        <FollowPrivateButton
+                          threadID={message.thread_id}
+                          isFollowing={data.is_following}
+                        />
+                      )}
                     </div>
                   )}
 

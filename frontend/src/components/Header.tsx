@@ -9,7 +9,7 @@ import { supabase } from "../lib/supabase.ts";
 import { getNotifications } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
 import { useQueryClient } from "@tanstack/react-query";
 import { markAllNotificationsRead } from "../fetchMethods/privateMessagesEndpoints/notificationFuncs.ts";
-import { formatDate } from "../utils/formatDate.ts";
+import HeaderNotificationMenu from "./HeaderNotificationMenu";
 import ThemeToggle from "./ThemeToggle.tsx";
 
 const navigationLinks = [
@@ -91,7 +91,7 @@ export default function Header() {
     }
   }
   //Getting Notifications
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["notifications"],
     queryFn: ({ signal }) => getNotifications(1, signal),
     refetchInterval: 60 * 1000,
@@ -107,22 +107,10 @@ export default function Header() {
   useEffect(() => {
     refreshNotifications();
   }, [notiMenu, mailMenu, refreshNotifications]);
-  const threadsNotification = data?.notifications
-    ? data?.notifications.filter((item) => item.type === "thread_reply")
-    : [];
-  const pMessagesNotification = data?.notifications
-    ? data?.notifications.filter((item) => item.type === "private_message")
-    : [];
+  const unreadNotifications = data?.notifications.filter((item) => !item.is_read) ?? [];
+  const unreadReplies = unreadNotifications.filter((item) => item.type === "thread_reply");
+  const unreadMessages = unreadNotifications.filter((item) => item.type === "private_message");
 
-  const tNotReadLength = threadsNotification?.filter(
-    (item) => !item.is_read,
-  ).length;
-  const pmNotReadLength = pMessagesNotification?.filter(
-    (item) => !item.is_read,
-  ).length;
-
-  if (isLoading) console.log("Loading:", isLoading);
-  if (error) console.log("Erorr fetching notifications:", error);
   return (
     <div className="flex flex-col">
       <header className="relative h-20 w-full bg-primary">
@@ -201,184 +189,49 @@ export default function Header() {
                     </li>
                   </ul>
                 </li>
-                <li
-                  ref={notiRef}
-                  className="relative hidden items-center justify-center px-2 md:flex"
-                >
-                  {tNotReadLength !== 0 && (
-                    <span className="theme-action  px-1.5 py-0 absolute -top-4 right-1 rounded-full">
-                      {tNotReadLength}
-                    </span>
-                  )}
-                  <button
-                    onClick={() => {
-                      setIsMenu(false);
-                      setTzurMenu(false);
-                      setMailMenu(false);
-                      setNotiMenu(!notiMenu);
-                    }}
-                  >
-                    <img className="theme-icon" src={`${baseUrl}notifications.png`} alt="" />
-                  </button>
-
-                  <ul
-                    className={`${notiMenu ? "visible opacity-100" : "opacity-0 invisible"}
-       absolute -left-41 top-[140%] z-50
-      w-92 rounded-md border border-line bg-popover
-       text-right  shadow-lg
-      transition 
-      
-  `}
-                  >
-                    {/* Triangle */}
-                    <div
-                      className="
-        absolute -top-2 right-1/2 translate-x-1/2
-        border-l-8 border-r-8 border-b-8
-        border-l-transparent border-r-transparent
-        border-b-popover
-      "
-                    />
-
-                    <li
-                      className="flex justify-between items-center px-4 py-6
-                border-b border-b-line
-                "
+                <HeaderNotificationMenu
+                  kind="thread_reply"
+                  items={unreadReplies}
+                  open={notiMenu}
+                  isLoading={isLoading}
+                  hasError={isError}
+                  containerRef={notiRef}
+                  onToggle={() => {
+                    setIsMenu(false);
+                    setTzurMenu(false);
+                    setMailMenu(false);
+                    setNotiMenu((open) => !open);
+                  }}
+                  onClose={() => setNotiMenu(false)}
+                  action={
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await markAllNotificationsRead();
+                        await refreshNotifications();
+                      }}
+                      className="cursor-pointer rounded-md bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                      <h3 className="text-primary ">התראות אחרונות</h3>
-                      <button
-                        onClick={async () => {
-                          await markAllNotificationsRead();
-                          await refreshNotifications();
-                        }}
-                        className="text-accent
-                  flex justify-center items-center gap-2
-                  active:scale-[0.94] transition-transform duration-150"
-                      >
-                        <img className="theme-icon" src={`${baseUrl}settings_sky.png`} alt="" />
-                        סמן הכל כנקרא
-                      </button>
-                    </li>
-                    {threadsNotification?.map((item) => {
-                      if (item.type === "thread_reply" && !item.is_read)
-                        return (
-                          <li key={item.id} className="text-primary">
-                            <Link reloadDocument to={`/notification/${item.id}`}>
-                              <span className="flex items-center gap-4">
-                                <span>{formatDate(item.created_at)}</span>
-                                <span className="truncate">
-                                  {item.actor_name} הגיב בדיון-{" "}
-                                  {item.thread_title}
-                                </span>
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                    })}
-                    {tNotReadLength === 0 && (
-                      <li className="border-b border-b-line px-4 py-6 text-primary text-center ">
-                        אין התראות להצגה
-                      </li>
-                    )}
-                    <li className="flex flex-row justify-center items-center text-accent px-4 py-6">
-                      <a
-                        href="/notification"
-                        className=" flex flex-row justify-center items-center rounded-md gap-2 hover:bg-surface-hover"
-                      >
-                        <img className="theme-icon" src={`${baseUrl}menu_sky.png`} alt="" />
-                        צפה בכל ההתראות
-                      </a>
-                    </li>
-                  </ul>
-                </li>
+                      סמן הכל כנקרא
+                    </button>
+                  }
+                />
 
-                <li
-                  ref={mailRef}
-                  className="relative hidden items-center justify-center border-l border-l-line px-2 md:flex"
-                >
-                  {pmNotReadLength !== 0 && (
-                    <span className="absolute -top-4 right-1 rounded-full bg-count-badge px-1.5 py-0 text-on-count-badge">
-                      {pmNotReadLength}
-                    </span>
-                  )}
-                  <button
-                    onClick={() => {
-                      setIsMenu(false);
-                      setNotiMenu(false);
-                      setTzurMenu(false);
-                      setMailMenu(!mailMenu);
-                    }}
-                  >
-                    <img className="theme-icon" src={`${baseUrl}mail.png`} alt="" />
-                  </button>
-
-                  <ul
-                    className={`${mailMenu ? "visible opacity-100" : "opacity-0 invisible"}
-       absolute -left-40 top-[140%] z-50
-      w-92 rounded-md border border-line bg-popover
-       text-right  shadow-lg
-      transition 
-      
-  `}
-                  >
-                    {/* Triangle */}
-                    <div
-                      className="
-        absolute -top-2 right-1/2 translate-x-1/2
-        border-l-8 border-r-8 border-b-8
-        border-l-transparent border-r-transparent
-        border-b-popover
-      "
-                    />
-
-                    <li
-                      className="flex justify-between items-center px-4 py-6
-                border-b border-b-line
-                "
-                    >
-                      <h3 className="text-primary font-semibold ">
-                        הודעות פרטיות
-                      </h3>
-                      <a
-                        href=""
-                        className="theme-action px-2 py-1 rounded-lg
-                  flex justify-center items-center gap-2
-                  "
-                      >
-                        צור הודעה פרטית חדשה
-                      </a>
-                    </li>
-
-                    {pMessagesNotification?.map((item) => {
-                      if (item.type === "private_message" && !item.is_read)
-                        return (
-                          <li key={item.id} className="text-primary">
-                            <Link reloadDocument to={`/notification/${item.id}`}>
-                              <span className="flex items-center gap-4">
-                                <span>{formatDate(item.created_at)}-</span>
-                                <span>קיבלת הודעה מ-{item.actor_name}</span>
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                    })}
-                    {pmNotReadLength === 0 && (
-                      <li className="border-b border-b-line px-4 py-6 text-primary text-center ">
-                        אין הודעות פרטיות להציג
-                      </li>
-                    )}
-
-                    <li className="flex flex-row justify-center items-center text-accent px-4 py-6">
-                      <a
-                        href="/inbox"
-                        className=" flex flex-row justify-center items-center rounded-md gap-2 hover:bg-surface-hover"
-                      >
-                        <img className="theme-icon" src={`${baseUrl}menu_sky.png`} alt="" />
-                        לך לתיבת ההודעות
-                      </a>
-                    </li>
-                  </ul>
-                </li>
+                <HeaderNotificationMenu
+                  kind="private_message"
+                  items={unreadMessages}
+                  open={mailMenu}
+                  isLoading={isLoading}
+                  hasError={isError}
+                  containerRef={mailRef}
+                  onToggle={() => {
+                    setIsMenu(false);
+                    setNotiMenu(false);
+                    setTzurMenu(false);
+                    setMailMenu((open) => !open);
+                  }}
+                  onClose={() => setMailMenu(false)}
+                />
 
                 <li
                   ref={menuRef}

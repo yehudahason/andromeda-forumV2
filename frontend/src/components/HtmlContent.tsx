@@ -55,6 +55,9 @@ export default function HtmlContent({
     <div
       {...props}
       className={`
+        flex 
+        flex-col
+        justify-center
         w-full
         max-w-full
         min-w-0

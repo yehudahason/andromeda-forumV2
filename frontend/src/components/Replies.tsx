@@ -107,7 +107,7 @@ export default function Replies({
                 <div className="flex  justify-center sm:pr-4  pr-2 sm:gap-8 gap-2">
                   <div className="flex  flex-col gap-1 justify-center items-center">
                     <span className="sm:w-30 w-20 text-center font-medium flex gap-2">
-                      <p>{tdetails.author.name}</p>
+                      <p className="w-full">{tdetails.author.name}</p>
                     </span>
                     <span className="">
                       <a
@@ -146,8 +146,15 @@ export default function Replies({
                       </Link>
                     )}
                     {canEditContent(user, tdetails.author.id) && (
-                      <Link to={`/editThread/${forum}/${tdetails.id}`} aria-label="עריכה">
-                        <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
+                      <Link
+                        to={`/editThread/${forum}/${tdetails.id}`}
+                        aria-label="עריכה"
+                      >
+                        <img
+                          className="theme-icon"
+                          src={`${baseUrl}edit.png`}
+                          alt=""
+                        />
                       </Link>
                     )}
                     <button className="py-2 px-4 bg-none rounded-lg">
@@ -177,7 +184,11 @@ export default function Replies({
             onClick={() => handleDeleteReply(reply.id)}
             className="absolute top-1 left-3 cursor-pointer"
           >
-            <img className="theme-icon w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
+            <img
+              className="theme-icon w-3 h-3.5"
+              src={`${baseUrl}delete.png`}
+              alt=""
+            />
           </button>
 
           <a
@@ -244,8 +255,15 @@ export default function Replies({
                     </Link>
                   )}
                   {canEditContent(user, reply.author.id) && (
-                    <Link to={`/editReply/${forum}/${tid}/${reply.id}`} aria-label="עריכה">
-                      <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
+                    <Link
+                      to={`/editReply/${forum}/${tid}/${reply.id}`}
+                      aria-label="עריכה"
+                    >
+                      <img
+                        className="theme-icon"
+                        src={`${baseUrl}edit.png`}
+                        alt=""
+                      />
                     </Link>
                   )}
                 </div>

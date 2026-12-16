@@ -26,12 +26,13 @@ export default function ForumSearch() {
   }
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl px-4 py-6 text-primary">
+    <section dir="rtl" className="mx-auto max-w-5xl px-4 py-6 text-primary">
       <h1 className="mb-4 text-2xl font-bold">חיפוש בפורום</h1>
       <form
         action="/search"
         method="get"
         role="search"
+        aria-label="חיפוש לפי כותרת או תוכן"
         className="mb-6 flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();
@@ -121,6 +122,6 @@ export default function ForumSearch() {
           )}
         </>
       )}
-    </main>
+    </section>
   );
 }

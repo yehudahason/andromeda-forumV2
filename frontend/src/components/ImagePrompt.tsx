@@ -1,4 +1,5 @@
 import { useId, useState, type SubmitEvent } from "react";
+import ModalDialog from "./ModalDialog";
 import ImageUpload from "./ImageUpload";
 
 type ImagePromptProps = {
@@ -32,50 +33,46 @@ function ImagePromptForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="הוספת תמונה"
-        className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-surface-muted p-4"
-        dir="rtl"
-      >
-        <ImageUpload onUploaded={setUrl} />
+    <ModalDialog
+      label="הוספת תמונה"
+      onClose={onClose}
+      className="max-w-md rounded-lg bg-surface-muted p-4"
+    >
+      <ImageUpload onUploaded={setUrl} />
 
-        <form onSubmit={handleSubmit} className="mt-4 border-t border-field pt-4">
-          <label htmlFor={urlId} className="mb-2 block text-sm text-muted">
-            קישור לתמונה
-          </label>
+      <form onSubmit={handleSubmit} className="mt-4 border-t border-field pt-4">
+        <label htmlFor={urlId} className="mb-2 block text-sm text-muted">
+          קישור לתמונה
+        </label>
 
-          <input
-            id={urlId}
-            type="url"
-            dir="ltr"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            autoFocus
-            placeholder="https://example.com/image.jpg"
-            className="w-full rounded border border-field bg-inset px-3 py-2 text-primary outline-none focus:border-accent"
-          />
+        <input
+          id={urlId}
+          type="url"
+          dir="ltr"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          data-initial-focus
+          placeholder="https://example.com/image.jpg"
+          className="w-full rounded border border-field bg-inset px-3 py-2 text-primary outline-none focus:border-accent"
+        />
 
-          <div className="mt-4 flex gap-2">
-            <button
-              type="submit"
-              disabled={!url.trim()}
-              className="rounded theme-action px-4 py-2 disabled:opacity-50"
-            >
-              הוסף
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded bg-surface-muted px-4 py-2 text-primary"
-            >
-              ביטול
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="submit"
+            disabled={!url.trim()}
+            className="rounded theme-action px-4 py-2 disabled:opacity-50"
+          >
+            הוסף
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded bg-surface-muted px-4 py-2 text-primary"
+          >
+            ביטול
+          </button>
+        </div>
+      </form>
+    </ModalDialog>
   );
 }

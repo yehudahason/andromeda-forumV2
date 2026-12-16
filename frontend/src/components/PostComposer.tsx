@@ -1,3 +1,4 @@
+import ModalDialog from "./ModalDialog";
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import ImagePrompt from "./ImagePrompt";
 import { ToolbarSeparator } from "./ToolbarSeperator";
@@ -277,6 +278,9 @@ export default function PostComposer({
     editorProps: {
       attributes: {
         class: "tiptap",
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-labelledby": "post-content-label",
         "data-placeholder": "Enter text or type '/' for commands",
       },
     },
@@ -626,13 +630,13 @@ export default function PostComposer({
         )}
 
         <div className="mb-[22px]">
-          <label className="mb-2 block text-[15px]">
+          <p id="post-content-label" className="mb-2 block text-[15px]">
             תוכן <span className="mr-1.5 text-danger">חובה</span>
-          </label>
-          <p dir="ltr" className="text-left mb-2">
+          </p>
+          <p dir="ltr" lang="en" className="text-left mb-2">
             Enter new line after a code block.
           </p>
-          <p dir="ltr" className="text-left mb-2">
+          <p dir="ltr" lang="en" className="text-left mb-2">
             Default is RTL ,Change to LTR as neccessery.
           </p>
 
@@ -681,7 +685,7 @@ export default function PostComposer({
 
                 <EditorButton
                   onClick={toggleQuote}
-                  title={isQuoteActive ? "Remove block quote" : "Quote"}
+                  title="Quote"
                   active={isQuoteActive}
                 >
                   ❝
@@ -776,7 +780,7 @@ export default function PostComposer({
                 </EditorButton>
                 <EditorButton
                   onClick={toggleCode}
-                  title={isCodeActive ? "Exit code" : "Code"}
+                  title="Code block"
                   active={isCodeActive}
                 >
                   <span dir="ltr" className="[direction:ltr] inline-block">
@@ -812,6 +816,7 @@ export default function PostComposer({
           <label className="relative inline-block h-[22px] w-[42px]">
             <input
               type="checkbox"
+              aria-label="התראה על תגובות חדשות"
               checked={notify}
               onChange={(e) => setNotify(e.target.checked)}
               className="peer sr-only"
@@ -881,22 +886,65 @@ export default function PostComposer({
         </div>
 
         {showLinkModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-            <div className="w-full max-w-md rounded-lg border border-line bg-inset p-6 text-primary shadow-xl">
-              <h3 className="mb-4 text-lg font-bold">הוספת קישור</h3>
+          <ModalDialog
+            label="הוספת קישור"
+            onClose={() => setShowLinkModal(false)}
+            className="max-w-md rounded-lg border border-line bg-inset p-6 shadow-xl"
+          >
+            <h3 className="mb-4 text-lg font-bold">הוספת קישור</h3>
 
-              <div className="mb-4">
-                <label className="mb-1 block text-sm font-medium text-muted">
-                  כתובת URL:
+            <div className="mb-4">
+              <label htmlFor="post-link-url" className="mb-1 block text-sm font-medium text-muted">
+                כתובת URL:
+              </label>
+
+              <input
+                id="post-link-url"
+                type="url"
+                placeholder="https://example.com"
+                value={linkInputUrl}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    handleLinkSubmit();
+                  }
+                }}
+                onChange={(e) => setLinkInputUrl(e.target.value)}
+                required
+                data-initial-focus
+                className="
+                    w-full
+                    rounded
+                    border
+                    border-line
+                    bg-inset
+                    p-2
+                    text-sm
+                    text-primary
+                    outline-none
+                    focus:border-accent
+                  "
+              />
+            </div>
+
+            {!hasSelection && (
+              <div className="mb-6">
+                <label htmlFor="post-link-text" className="mb-1 block text-sm font-medium text-muted">
+                  טקסט להצגה (אופציונלי):
                 </label>
 
                 <input
-                  type="url"
-                  placeholder="https://example.com"
-                  value={linkInputUrl}
-                  onChange={(e) => setLinkInputUrl(e.target.value)}
-                  required
-                  autoFocus
+                  id="post-link-text"
+                  type="text"
+                  placeholder="לחץ כאן"
+                  value={linkInputText}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      handleLinkSubmit();
+                    }
+                  }}
+                  onChange={(e) => setLinkInputText(e.target.value)}
                   className="
                       w-full
                       rounded
@@ -911,89 +959,62 @@ export default function PostComposer({
                     "
                 />
               </div>
+            )}
 
-              {!hasSelection && (
-                <div className="mb-6">
-                  <label className="mb-1 block text-sm font-medium text-muted">
-                    טקסט להצגה (אופציונלי):
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="לחץ כאן"
-                    value={linkInputText}
-                    onChange={(e) => setLinkInputText(e.target.value)}
-                    className="
-                        w-full
-                        rounded
-                        border
-                        border-line
-                        bg-inset
-                        p-2
-                        text-sm
-                        text-primary
-                        outline-none
-                        focus:border-accent
-                      "
-                  />
-                </div>
+            <div className="flex justify-between items-center gap-3">
+              {isLinkActive ? (
+                <button
+                  type="button"
+                  onClick={handleUnlink}
+                  className="
+                      rounded
+                      theme-danger-action
+                      px-3
+                      py-2
+                      text-sm
+                      hover:bg-danger-hover
+                    "
+                >
+                  הסר קישור
+                </button>
+              ) : (
+                <div />
               )}
 
-              <div className="flex justify-between items-center gap-3">
-                {isLinkActive ? (
-                  <button
-                    type="button"
-                    onClick={handleUnlink}
-                    className="
-                        rounded
-                        theme-danger-action
-                        px-3
-                        py-2
-                        text-sm
-                        hover:bg-danger-hover
-                      "
-                  >
-                    הסר קישור
-                  </button>
-                ) : (
-                  <div />
-                )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowLinkModal(false)}
+                  className="
+                      rounded
+                      bg-content
+                      px-4
+                      py-2
+                      text-sm
+                      hover:bg-surface-hover
+                    "
+                >
+                  ביטול
+                </button>
 
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowLinkModal(false)}
-                    className="
-                        rounded
-                        bg-content
-                        px-4
-                        py-2
-                        text-sm
-                        hover:bg-surface-hover
-                      "
-                  >
-                    ביטול
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleLinkSubmit}
-                    className="
-                        rounded
-                        theme-action
-                        px-4
-                        py-2
-                        text-sm
-                        font-bold
-                        hover:bg-action-hover
-                      "
-                  >
-                    אישור
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleLinkSubmit}
+                  className="
+                      rounded
+                      theme-action
+                      px-4
+                      py-2
+                      text-sm
+                      font-bold
+                      hover:bg-action-hover
+                    "
+                >
+                  אישור
+                </button>
               </div>
             </div>
-          </div>
+          </ModalDialog>
         )}
       </form>
       <ImagePrompt

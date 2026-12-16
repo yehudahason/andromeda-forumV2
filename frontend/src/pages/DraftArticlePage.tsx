@@ -27,14 +27,14 @@ export default function DraftArticlePage() {
 
   if (!validId || isError) {
     return (
-      <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
+      <section dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
         <p role="alert" className="mb-3 text-danger">
           {isError ? error.message : "טיוטה לא נמצאה"}
         </p>
         <Link to={canModerateContent(user?.role) ? "/admin/articles" : "/articles"} className="text-accent">
           חזרה למאמרים
         </Link>
-      </main>
+      </section>
     );
   }
 

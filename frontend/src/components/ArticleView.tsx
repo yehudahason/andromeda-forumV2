@@ -15,7 +15,7 @@ export default function ArticleView({ article }: { article: Article }) {
   const listLabel = showAdminList ? "ניהול מאמרים" : "מאמרים";
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
+    <section dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
       {/* Navigation */}
       <nav className="mb-5 text-sm text-subtle">
         <Link to="/" className="hover:text-accent">
@@ -149,6 +149,6 @@ export default function ArticleView({ article }: { article: Article }) {
           {isDraft ? "חזרה לניהול מאמרים" : "חזרה לכל המאמרים"}
         </Link>
       </div>
-    </main>
+    </section>
   );
 }

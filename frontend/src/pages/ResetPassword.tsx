@@ -53,12 +53,15 @@ export default function ResetPassword() {
       </div>
       <form
         dir="ltr"
+        lang="en"
         onSubmit={handleSubmit}
         className="mx-auto mt-8 flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-content p-6"
       >
         <h1 className="text-2xl text-center font-bold">Reset Password</h1>
 
+        <label htmlFor="new-password">New password</label>
         <input
+          id="new-password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -76,9 +79,9 @@ export default function ResetPassword() {
           {loading ? "Updating..." : "Update Password"}
         </button>
 
-        {!ready && <p>Waiting for a valid session.</p>}
+        {!ready && <p role="status">Waiting for a valid session.</p>}
 
-        {message && <p>{message}</p>}
+        <p role="status" className="empty:hidden">{message}</p>
 
         <Link
           className="w-fit rounded p-2 text-accent hover:underline"

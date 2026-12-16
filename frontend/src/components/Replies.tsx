@@ -104,10 +104,6 @@ export default function Replies({
               {/* Header */}
 
               <div className="w-full flex flex-col gap-4">
-                <div className="break-all pb-4 border-b border-b-line text-center text-2xl">
-                  {tdetails.title}
-                </div>
-
                 <div className="flex  justify-center sm:pr-4  pr-2 sm:gap-8 gap-2">
                   <div className="flex  flex-col gap-1 justify-center items-center">
                     <span className="sm:w-30 w-20 text-center font-medium flex gap-2">

@@ -52,6 +52,7 @@ export default function Pagination({
   return (
     <nav
       dir="rtl"
+      aria-label="ניווט בין עמודים"
       className="flex flex-col items-center gap-3 px-2 py-4 text-primary sm:flex-row sm:justify-between sm:px-6"
     >
       {/* Page info */}
@@ -63,10 +64,11 @@ export default function Pagination({
       </div>
 
       {/* Pages */}
-      <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
         {/* Previous */}
         <button
           type="button"
+          aria-label="לעמוד הקודם"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           className="cursor-pointer px-2 py-2 text-xl disabled:cursor-not-allowed disabled:opacity-30 sm:px-3"
@@ -87,6 +89,7 @@ export default function Pagination({
               key={page}
               type="button"
               onClick={() => onPageChange(+page)}
+              aria-label={`עמוד ${page}`}
               aria-current={currentPage === page ? "page" : undefined}
               className={`min-w-8 cursor-pointer rounded-md px-2 py-2 text-sm font-semibold transition sm:min-w-9 sm:px-3 ${
                 currentPage === page ? "bg-accent-soft text-accent" : "hover:bg-surface-hover"
@@ -100,6 +103,7 @@ export default function Pagination({
         {/* Next */}
         <button
           type="button"
+          aria-label="לעמוד הבא"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           className="cursor-pointer px-2 py-2 text-xl disabled:cursor-not-allowed disabled:opacity-30 sm:px-3"

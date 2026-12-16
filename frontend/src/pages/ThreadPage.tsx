@@ -73,20 +73,20 @@ export default function ThreadPage() {
   }, [data]);
   if (isLoading || isLoading2) {
     return (
-      <div className="text-warning  mt-12 text-2xl text-center">טוען...</div>
+      <div role="status" className="text-warning  mt-12 text-2xl text-center">טוען...</div>
     );
   }
 
   if (isError) {
     return (
-      <div className="text-danger  mt-12 text-2xl text-center">
+      <div role="alert" className="text-danger  mt-12 text-2xl text-center">
         {error?.message}
       </div>
     );
   }
   if (isError2) {
     return (
-      <div className="text-danger  mt-12 text-2xl text-center">
+      <div role="alert" className="text-danger  mt-12 text-2xl text-center">
         {error2?.message}
       </div>
     );
@@ -94,7 +94,10 @@ export default function ThreadPage() {
   return (
     <section className="mx-auto max-w-[1280px]">
       <div className="flex my-8 text-primary justify-between items-center w-full">
-        <h3 className="text-2xl font-semibold">{tdetails?.forum_name}</h3>
+        <div>
+          <p className="text-sm text-muted">{tdetails?.forum_name}</p>
+          <h1 className="text-2xl font-semibold wrap-anywhere">{tdetails?.title}</h1>
+        </div>
         <div className="flex gap-5 items-center">
           <Link
             className="theme-action py-2 px-4 rounded-lg"
@@ -119,7 +122,6 @@ export default function ThreadPage() {
         >
           שלח תגובה
         </Link>
-        <h3 className="text-2xl font-semibold"></h3>
       </div>
     </section>
   );

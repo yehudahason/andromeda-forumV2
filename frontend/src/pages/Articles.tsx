@@ -45,7 +45,7 @@ export default function Articles() {
   const total = data.pages.at(-1)?.total ?? 0;
 
   return (
-    <main dir="rtl" className="mx-auto max-w-6xl p-4 text-primary">
+    <section dir="rtl" className="mx-auto max-w-6xl p-4 text-primary">
       <header className="mb-6 border-b border-line pb-4">
         <h1 className="text-3xl font-bold">מאמרים</h1>
 
@@ -66,25 +66,20 @@ export default function Articles() {
                        border border-line bg-content
                        transition hover:border-accent"
           >
-            {/* Article image */}
-            <Link to={`/articles/${encodeURIComponent(article.slug)}`}>
+            <Link
+              to={`/articles/${encodeURIComponent(article.slug)}`}
+              className="block hover:text-accent focus-visible:-outline-offset-2"
+            >
               <ArticleCover
                 imageUrl={article.image_url}
-                alt={article.title}
+                alt=""
                 loading="lazy"
                 className="aspect-video w-full object-cover"
               />
+              <h2 className="px-4 pt-4 text-xl font-bold">{article.title}</h2>
             </Link>
 
-            {/* Article information */}
-            <div className="flex flex-1 flex-col p-4">
-              <Link
-                to={`/articles/${encodeURIComponent(article.slug)}`}
-                className="text-xl font-bold hover:text-accent"
-              >
-                {article.title}
-              </Link>
-
+            <div className="flex flex-1 flex-col px-4 pb-4">
               <p
                 className="mt-3 line-clamp-3 break-words
                            text-sm leading-7 text-muted"
@@ -127,7 +122,7 @@ export default function Articles() {
                   className="block rounded theme-action px-4 py-2
                              text-center transition hover:bg-action-hover"
                 >
-                  קרא את המאמר
+                  קרא את המאמר<span className="sr-only"> {article.title}</span>
                 </Link>
               </div>
             </div>
@@ -153,6 +148,6 @@ export default function Articles() {
           </button>
         </div>
       )}
-    </main>
+    </section>
   );
 }

@@ -4,7 +4,7 @@ export const EditorButton = memo(function EditorButton({
   children,
   onClick,
   title,
-  active = false,
+  active,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -15,6 +15,8 @@ export const EditorButton = memo(function EditorButton({
     <button
       type="button"
       title={title}
+      aria-label={title}
+      aria-pressed={active}
       onMouseDown={(e) => {
         e.preventDefault();
       }}

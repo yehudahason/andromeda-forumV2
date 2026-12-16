@@ -101,9 +101,6 @@ export default function ThreadsList({
         </p>
       )}
       <ul className="w-full overflow-hidden rounded-md bg-content text-primary">
-        {/* Header */}
-        <li className="flex h-fit items-center justify-between border-b border-line "></li>
-
         {threads.map((thread) => (
           <li
             key={thread.id}
@@ -126,23 +123,13 @@ export default function ThreadsList({
             </button>
             {/* Forum */}
             <div className="flex min-w-0 items-center sm:gap-1 gap-3 text-right">
-              <a
-                href={`/forum/${thread.forum_id}/${thread.id}`}
-                className="ml-4"
-              >
-                <img
-                  title="יש הודעות חדשות"
-                  className={`theme-icon ${thread.unread ? "block" : "hidden"}`}
-                  src={`${baseUrl}notifications_unread.png`}
-                  alt=""
-                />{" "}
-                <img
-                  title="אין הודעות חדשות"
-                  className={`theme-icon ${thread.unread ? "hidden" : "block"}`}
-                  src={`${baseUrl}notifications.png`}
-                  alt=""
-                />
-              </a>
+              <img
+                aria-hidden="true"
+                title={thread.unread ? "יש הודעות חדשות" : "אין הודעות חדשות"}
+                className="theme-icon ml-4"
+                src={`${baseUrl}${thread.unread ? "notifications_unread.png" : "notifications.png"}`}
+                alt=""
+              />
 
               {/* Text */}
               <div className="min-w-0 flex flex-col gap-3">
@@ -176,6 +163,7 @@ export default function ThreadsList({
                   className="block flex-1 break-all  text-[20px] font-medium text-accent hover:underline"
                 >
                   {thread.title}
+                  {thread.unread && <span className="sr-only">, יש הודעות חדשות</span>}
                 </a>
 
                 <p className="hidden  truncate text-[16px] text-primary sm:flex gap-2">

@@ -25,9 +25,7 @@ export async function getThreads(
     {
       method: "GET",
       signal,
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     },
   );
 

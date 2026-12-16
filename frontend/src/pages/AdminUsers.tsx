@@ -110,7 +110,7 @@ export default function AdminUsers() {
   );
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
+    <section dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">ניהול תפקידי משתמשים</h1>
         {users && (
@@ -206,6 +206,6 @@ export default function AdminUsers() {
           </button>
         </form>
       )}
-    </main>
+    </section>
   );
 }

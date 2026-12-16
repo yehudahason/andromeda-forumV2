@@ -64,7 +64,7 @@ export default function ForumList({
         <li
           key={forum.id}
           dir="rtl"
-          className="grid min-h-[120px] relative py-4 gap-4 grid-cols-1 sm:grid-cols-[1fr_100px_1fr] items-center border-b 
+          className="grid min-h-[120px] relative py-4  px-3 gap-4 grid-cols-1 sm:grid-cols-[1fr_100px_1fr] items-center border-b 
            border-line relative cursor-pointer last:border-b-0"
         >
           {canManageForums && (
@@ -95,17 +95,17 @@ export default function ForumList({
                 }}
                 className="absolute top-2 z-20 cursor-pointer pl-2 pr-8 left-3 cursor-pointer"
               >
-                <img className="theme-icon w-4 h-4" src={`${baseUrl}delete.png`} alt="" />
+                <img
+                  className="theme-icon w-4 h-4"
+                  src={`${baseUrl}delete.png`}
+                  alt=""
+                />
               </button>
             </>
           )}
           {/* Forum */}
           <div className="flex absolute top-2 right-2">{forum.sort_order}</div>
           <div className="flex justify-start min-w-0 items-center gap-5 text-right">
-            {/* Menu */}
-            <button className="w-4 text-3xl leading-none text-primary">⋮</button>
-            {/* Image */}
-
             {/* Text */}
             <div className="min-w-0">
               <a
@@ -147,7 +147,6 @@ export default function ForumList({
                   על-ידי {forum.last_post_author}
                 </a>
               )}
-              ,
               {forum.last_post_date && (
                 <p className="text-sm mt-1 text-primary">
                   {formatDate(forum.last_post_date)}

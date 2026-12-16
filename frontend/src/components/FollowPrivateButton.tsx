@@ -40,7 +40,7 @@ export default function FollowPrivateButton({
       type="button"
       onClick={handleClick}
       disabled={mutation.isPending}
-      className={`sm:px-4 px-2 py-2 cursor-pointer rounded-lg font-medium transition-colors disabled:opacity-50 ${
+      className={`sm:px-4 sm:py-2 py-0 px-1  cursor-pointer rounded-lg font-medium transition-colors disabled:opacity-50 ${
         isFollowing
           ? "bg-surface-muted text-primary hover:bg-surface-hover"
           : "theme-action hover:bg-action-hover"

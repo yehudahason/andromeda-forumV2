@@ -27,6 +27,7 @@ export default function Header() {
   const [isMenu, setIsMenu] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const tzurRef = useRef<HTMLLIElement>(null);
+  const createMenuButtonRef = useRef<HTMLButtonElement>(null);
   const notiRef = useRef<HTMLLIElement>(null);
   const mailRef = useRef<HTMLLIElement>(null);
   const menuRef = useRef<HTMLLIElement>(null);
@@ -127,9 +128,19 @@ export default function Header() {
               <ul className="flex h-18 flex-row items-center justify-end md:py-8">
                 <li
                   ref={tzurRef}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && tzurMenu) {
+                      setTzurMenu(false);
+                      createMenuButtonRef.current?.focus();
+                    }
+                  }}
                   className="group relative hidden border-l border-l-line px-3 text-primary md:flex"
                 >
                   <button
+                    ref={createMenuButtonRef}
+                    type="button"
+                    aria-expanded={tzurMenu}
+                    aria-controls="header-create-menu"
                     onClick={() => {
                       setIsMenu(false);
                       setNotiMenu(false);
@@ -144,6 +155,7 @@ export default function Header() {
                   </button>
 
                   <ul
+                    id="header-create-menu"
                     className={`${tzurMenu ? "visible opacity-100" : "opacity-0 invisible"}
        absolute right-[-65%] top-[140%] z-50
       w-62 rounded-md border border-line bg-popover
@@ -352,7 +364,7 @@ export default function Header() {
           )}
         </div>
       </header>
-      <nav className="flex h-12 w-full justify-center border-y border-line bg-content px-2">
+      <nav aria-label="ניווט ראשי" className="flex h-12 w-full justify-center border-y border-line bg-content px-2">
         <div className="flex max-w-[1280px]  p-4 flex-row justify-between w-full items-center">
           <div
             ref={mobileNavRef}
@@ -401,6 +413,7 @@ export default function Header() {
               action="/search"
               method="get"
               role="search"
+              aria-label="חיפוש מהיר בפורום"
               className="relative hidden w-full max-w-md md:block"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -440,6 +453,8 @@ export default function Header() {
     "
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
                   height="18"

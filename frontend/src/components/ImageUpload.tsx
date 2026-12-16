@@ -110,7 +110,7 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
     >
       <label
         htmlFor={inputId}
-        className="block cursor-pointer rounded-md border border-dashed border-line p-6 text-center transition hover:border-accent"
+        className="block cursor-pointer rounded-md border border-dashed border-line p-6 text-center transition hover:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
       >
         <span className="block text-lg font-medium">בחר תמונה</span>
 
@@ -124,7 +124,7 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
           accept="image/jpeg,image/png,image/webp,image/gif"
           onChange={handleFileChange}
           disabled={uploading}
-          className="hidden"
+          className="sr-only"
         />
       </label>
 
@@ -141,13 +141,13 @@ export default function ImageUpload({ onUploaded }: ImageUploadProps) {
       )}
 
       {error && (
-        <div className="rounded-md bg-danger-soft p-3 text-sm text-danger">
+        <div role="alert" className="rounded-md bg-danger-soft p-3 text-sm text-danger">
           {error}
         </div>
       )}
 
       {uploadedUrl && (
-        <div className="rounded-md bg-success-soft p-3 text-sm text-success">
+        <div role="status" className="rounded-md bg-success-soft p-3 text-sm text-success">
           התמונה הועלתה בהצלחה
         </div>
       )}

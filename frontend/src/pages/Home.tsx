@@ -20,13 +20,13 @@ export default function Home() {
   const forums: ForumType[] | undefined = data;
   if (isLoading) {
     return (
-      <div className="text-warning  mt-12 text-2xl text-center">טוען...</div>
+      <div role="status" className="text-warning  mt-12 text-2xl text-center">טוען...</div>
     );
   }
 
   if (isError) {
     return (
-      <div className="text-danger  mt-12 text-2xl text-center">
+      <div role="alert" className="text-danger  mt-12 text-2xl text-center">
         {error.message}
       </div>
     );
@@ -35,7 +35,7 @@ export default function Home() {
   return (
     <section className="mx-auto max-w-[1280px]">
       <div className="flex my-8 text-primary justify-between items-center w-full">
-        <h3 className="text-2xl font-semibold">פורומים</h3>
+        <h1 className="text-2xl font-semibold">פורומים</h1>
         {canManageForums && (
           <button
             aria-label="הוסף פורום"

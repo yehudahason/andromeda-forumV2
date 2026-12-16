@@ -150,22 +150,18 @@ func (h *Handler) GetUserThreads(w http.ResponseWriter, r *http.Request) {
 	}
 }
 func (h *Handler) GetThreads(w http.ResponseWriter, r *http.Request) {
-
-	user, err := h.Auth.GetUser(r)
-	if err != nil {
-		if errors.Is(err, auth.ErrUnauthorized) {
-			w.Header().Set("WWW-Authenticate", "Bearer")
-			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+	// Read status is personalized, but the thread list is public.
+	w.Header().Set("Cache-Control", "private, no-store")
+	var viewerID *uuid.UUID
+	if r.Header.Get("Authorization") != "" {
+		user, err := h.Auth.GetUser(r)
+		if err == nil {
+			viewerID = &user.ID
+		} else if !errors.Is(err, auth.ErrUnauthorized) {
+			h.Logger.Error("getThreads authentication error", "error", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
 			return
 		}
-
-		h.Logger.Error(
-			"getThreads authentication error",
-			"error", err,
-		)
-
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
 	}
 	const perPage = 14
 
@@ -249,6 +245,7 @@ func (h *Handler) GetThreads(w http.ResponseWriter, r *http.Request) {
 		t.sticky,
 
 		CASE
+			WHEN $4::uuid IS NULL THEN FALSE
 			WHEN tr.last_read_at IS NULL THEN TRUE
 			WHEN t.last_post_date > tr.last_read_at THEN TRUE
 			ELSE FALSE
@@ -279,7 +276,7 @@ func (h *Handler) GetThreads(w http.ResponseWriter, r *http.Request) {
 		forumID,
 		perPage,
 		offset,
-		user.ID,
+		viewerID,
 	)
 	if err != nil {
 		fmt.Println(err)

@@ -122,16 +122,16 @@ export default function PrivateThread() {
   }
 
   if (!validThreadID) {
-    return <div>מזהה שיחה לא תקין</div>;
+    return <div role="alert">מזהה שיחה לא תקין</div>;
   }
 
   if (isLoading) {
-    return <div>טוען הודעות...</div>;
+    return <div role="status">טוען הודעות...</div>;
   }
 
   if (isError) {
     return (
-      <div className="text-danger">
+      <div role="alert" className="text-danger">
         {error instanceof Error ? error.message : "שגיאה בטעינת ההודעות"}
       </div>
     );
@@ -164,9 +164,12 @@ export default function PrivateThread() {
 
       {/* Messages */}
       <div className="flex flex-col gap-4 text-primary">
-        <a className="text-primary" href="/inbox">
-          Inbox
+        <a className="w-fit text-accent underline" href="/inbox">
+          לתיבת ההודעות
         </a>
+        <h1 className="text-2xl font-semibold wrap-anywhere">
+          {data?.messages[0]?.thread_title || "שיחה פרטית"}
+        </h1>
         {data?.messages.length === 0 ? (
           <p className="text-center text-subtle">אין הודעות להצגה</p>
         ) : (
@@ -219,18 +222,11 @@ export default function PrivateThread() {
                   </a>
                 </div>
                 <div className="relative min-w-0 justify-between flex w-full flex-col gap-2    ">
-                  <div
-                    className={
-                      index === 0 ? "flex visible flex-col gap-0" : "invisible"
-                    }
-                  >
-                    <p className="text-center text-muted">
+                  {index === 0 && (
+                    <time dateTime={message.created_at} className="text-center text-muted">
                       {formatDateFull(message.created_at)}
-                    </p>
-                    <h2 className="w-full  -mt-2 text-xl font-bold break-all">
-                      {data?.messages[0]?.thread_title}
-                    </h2>
-                  </div>
+                    </time>
+                  )}
 
                   <HtmlContent html={message.content} />
 

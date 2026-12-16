@@ -1,16 +1,12 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { getLatestPosts } from "../fetchMethods/getLatestPosts";
 import type { LatestPost } from "../types";
-import { useNavigate } from "react-router-dom";
 import { GetAvatar } from "../utils/GetAvatar";
-// import { formatDateFull } from "../utils/formatDateFull";
 import { formatDate } from "../utils/formatDate";
-import HtmlContent from "../components/HtmlContent";
+import { getPostPreview } from "../utils/getPostPreview";
 
-import { truncateHtml } from "../utils/truncateHtml";
 export default function NewPosts() {
-  const baseUrl = import.meta.env.BASE_URL;
-  const navigate = useNavigate();
   const {
     data,
     isPending,
@@ -19,6 +15,7 @@ export default function NewPosts() {
     error,
     hasNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
     queryKey: ["newPosts"],
     initialPageParam: 1,
@@ -37,107 +34,102 @@ export default function NewPosts() {
   }
   const latestPosts = Array.from(postsByThread.values());
 
-  if (isPending) {
-    return (
-      <div className="mt-12 text-center text-2xl text-warning">טוען...</div>
-    );
-  }
-  if (!data && error) {
-    return (
-      <div className="text-danger  mt-12 text-2xl text-center">
-        {error.message}
-      </div>
-    );
-  }
   return (
-    <section className="mx-auto max-w-[1280px]">
-      <div className="flex my-8 text-primary justify-between items-center w-full">
-        <h3 className="text-2xl font-semibold">הודעות אחרונות </h3>
-      </div>
-      <ul className="space-y-3 max-w-full">
-        {latestPosts.map((item) => (
-          <li
-            key={item.thread_id}
-            className="max-w-full  rounded-md bg-content sm:px-7 p-1 py-5 text-primary flex gap-4"
+    <section dir="rtl" className="mx-auto min-h-[80vh] max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="mb-6 text-3xl font-bold text-primary">הודעות אחרונות</h1>
+
+      {isPending && (
+        <p role="status" className="rounded-xl border border-line bg-content p-8 text-center text-subtle">
+          טוען הודעות...
+        </p>
+      )}
+      {!data && error && (
+        <div className="rounded-xl border border-danger-line bg-danger-soft p-5">
+          <p role="alert" className="text-danger">שגיאה בטעינת ההודעות: {error.message}</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-4 cursor-pointer rounded-lg bg-action px-4 py-2 font-medium text-on-action hover:bg-action-hover"
           >
-            <div className="flex">
-              <GetAvatar
-                name={item.open_user_name}
-                image={item.open_user_image}
-                size={30}
-              />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex w-full justify-between">
-                <div
-                  title="Go to Thread"
-                  onClick={() =>
-                    navigate(`/forum/${item.forum_id}/${item.thread_id}`)
-                  }
-                  className="cursor-pointer truncate break-all whitespace-pre-wrap text-lg  text-accent"
-                >
-                  {item.thread_title}
-                </div>{" "}
-                <div className="flex h-fit w-fit min-w-9 items-center justify-center rounded-full bg-count-badge p-2 text-center text-sm text-on-count-badge">
-                  {item.messages_count}
-                </div>
-              </div>
-              <div
-                title={`${item.post_type === "reply" ? "Go to reply" : "Go to thread"}`}
-                onClick={() => {
-                  if (item.post_type === "reply") {
-                    navigate(
-                      `/forum/${item.forum_id}/${item.thread_id}/?tpage=${item.thread_page}#${item.id}`,
-                    );
-                  } else {
-                    navigate(
-                      `/forum/${item.forum_id}/${item.thread_id}/?tpage=${item.thread_page}`,
-                    );
-                  }
-                }}
-                className="mt-2  cursor-pointer w-full text-lg text-primary"
+            נסה שוב
+          </button>
+        </div>
+      )}
+
+      {data && latestPosts.length === 0 && (
+        <p className="rounded-xl border border-line bg-content p-10 text-center text-subtle">
+          אין הודעות להצגה.
+        </p>
+      )}
+      {latestPosts.length > 0 && (
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-content">
+          {latestPosts.map((item) => {
+            const isReply = item.post_type === "reply";
+            const author = (isReply ? item.last_reply_user_name : item.open_user_name) || "משתמש לא זמין";
+            const authorImage = isReply ? null : item.open_user_image;
+            const threadPath = `/forum/${item.forum_id}/${item.thread_id}`;
+            const activityPath = `${threadPath}/?tpage=${item.thread_page}${isReply ? `#${item.id}` : ""}`;
+            const preview = getPostPreview(item.last_reply_content ?? "");
+
+            return (
+              <li
+                key={item.thread_id}
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-3 py-4 sm:gap-4 sm:px-5"
               >
-                <HtmlContent
-                  html={truncateHtml(item.last_reply_content, 150)}
-                />
-              </div>
-              <div className="flex sm:flex-row flex-col  gap-2 items-center">
-                <div className="flex gap-2">
-                  <img className="theme-icon" src={`${baseUrl}time.png`} alt="" />
-                  <div className="text-primary">
-                    {formatDate(item.created_at)}
+                <GetAvatar name={author} image={authorImage} size={40} />
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h2 className="min-w-0 text-base font-semibold wrap-anywhere text-primary sm:text-lg">
+                      <Link
+                        to={threadPath}
+                        className="rounded-sm hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <bdi>{item.thread_title}</bdi>
+                      </Link>
+                    </h2>
+                    <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs whitespace-nowrap text-muted tabular-nums">
+                      {item.messages_count} {item.messages_count === 1 ? "תגובה" : "תגובות"}
+                    </span>
                   </div>
+
+                  <Link
+                    to={activityPath}
+                    className="mt-1.5 block rounded-md py-1 hover:bg-inset focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-subtle">
+                      <span className="wrap-anywhere">
+                        <bdi className="font-medium text-primary">{author}</bdi>
+                        {" "}{isReply ? "הגיב בדיון" : "פתח דיון"} בפורום <bdi>{item.forum_name}</bdi>
+                      </span>
+                      <time dateTime={item.created_at} dir="ltr" className="whitespace-nowrap">
+                        {formatDate(item.created_at)}
+                      </time>
+                    </span>
+                    {preview && (
+                      <bdi className="mt-1.5 line-clamp-2 text-right text-sm leading-relaxed wrap-anywhere text-muted">
+                        {preview}
+                      </bdi>
+                    )}
+                  </Link>
                 </div>
-                <div className="flex gap-2">
-                  <div className="text-primary">
-                    {item.post_type === "reply"
-                      ? item.last_reply_user_name
-                      : item.open_user_name}
-                  </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-                  <span>
-                    פרסם
-                    {item.post_type === "reply" ? " תגובה " : " נושא "}
-                  </span>
-                </div>
-
-                <span>בפורום {item.forum_name}</span>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {error && (
-        <p role="alert" className="mt-4 text-center text-danger">
+      {data && error && (
+        <p role="alert" className="mt-4 text-center text-sm text-danger">
           {error.message}
         </p>
       )}
       {hasNextPage && (
-        <div className="mt-4 flex w-full justify-center">
+        <div className="mt-5 flex justify-center">
           <button
+            type="button"
             disabled={isFetching}
-            className="flex cursor-pointer items-center justify-center rounded bg-inset px-4 py-2 text-center text-2xl text-warning disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-lg border border-line bg-content px-5 py-2.5 text-sm font-semibold text-accent hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
             onClick={() => void fetchNextPage()}
           >
             {isFetchingNextPage ? "טוען..." : "טען עוד"}

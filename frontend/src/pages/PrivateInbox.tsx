@@ -7,14 +7,7 @@ import { GetAvatar } from "../utils/GetAvatar";
 import { deletePrivateThread } from "../fetchMethods/privateMessagesEndpoints/deletePrivateThread";
 import { deleteAllPrivateThreads } from "../fetchMethods/privateMessagesEndpoints/deleteAllPrivateThreads";
 import { useUserStore } from "../stores/userStore";
-
-function messagePreview(html: string): string {
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  template.content.querySelectorAll("script, style").forEach((node) => node.remove());
-  template.content.querySelectorAll("br, p, div, li").forEach((node) => node.after(" "));
-  return (template.content.textContent ?? "").replace(/\s+/g, " ").trim();
-}
+import { getPostPreview } from "../utils/getPostPreview";
 
 export default function PrivateInbox() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -171,7 +164,7 @@ export default function PrivateInbox() {
                 const avatar = <GetAvatar name={participantName} image={participantImage} size={40} />;
                 const title = thread.title?.trim() || `שיחה #${thread.id}`;
                 const latestActivity = thread.last_message_at ?? thread.created_at;
-                const preview = messagePreview(thread.last_message_content ?? "");
+                const preview = getPostPreview(thread.last_message_content ?? "");
 
                 return (
                   <li

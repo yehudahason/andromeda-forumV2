@@ -33,13 +33,17 @@ export default function ForgotPassword() {
       </div>
       <form
         dir="ltr"
+        lang="en"
         onSubmit={handleSubmit}
         className="mx-auto mt-8 flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-content p-6"
       >
         <h1 className="text-2xl text-center font-bold">Forgot Password</h1>
 
+        <label htmlFor="reset-email">Email</label>
         <input
+          id="reset-email"
           type="email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
@@ -54,7 +58,7 @@ export default function ForgotPassword() {
           {loading ? "Sending..." : "Reset Password"}
         </button>
 
-        {message && <p>{message}</p>}
+        <p role="status" className="empty:hidden">{message}</p>
       </form>
     </main>
   );

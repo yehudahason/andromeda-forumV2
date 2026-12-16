@@ -82,7 +82,7 @@ export default function AdminArticles() {
   }
 
   return (
-    <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
+    <section dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">ניהול מאמרים</h1>
         <Link to="/admin/users" className="text-accent hover:underline">
@@ -235,6 +235,6 @@ export default function AdminArticles() {
           </div>
         </>
       )}
-    </main>
+    </section>
   );
 }

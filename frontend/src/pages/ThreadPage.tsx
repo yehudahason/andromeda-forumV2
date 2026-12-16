@@ -93,9 +93,28 @@ export default function ThreadPage() {
   }
   return (
     <section className="mx-auto max-w-[1280px]">
-      <div className="flex my-8 text-primary justify-between items-center w-full">
+      <nav aria-label="נתיב ניווט" className="mt-8 text-sm text-muted">
+        <ol className="flex flex-wrap items-center gap-2">
+          <li>
+            <Link to="/" className="text-accent hover:underline">
+              דף הבית
+            </Link>
+          </li>
+          {tdetails && (
+            <li className="flex min-w-0 items-baseline gap-2">
+              <span aria-hidden="true">/</span>
+              <Link
+                to={`/forum/${tdetails.forum_id}`}
+                className="wrap-anywhere text-accent hover:underline"
+              >
+                {tdetails.forum_name}
+              </Link>
+            </li>
+          )}
+        </ol>
+      </nav>
+      <div className="mb-8 mt-3 flex w-full items-center justify-between text-primary">
         <div>
-          <p className="text-sm text-muted">{tdetails?.forum_name}</p>
           <h1 className="text-2xl font-semibold wrap-anywhere">{tdetails?.title}</h1>
         </div>
         <div className="flex gap-5 items-center">

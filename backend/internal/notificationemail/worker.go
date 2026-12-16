@@ -106,7 +106,9 @@ func deliverNext(ctx context.Context, db *pgxpool.Pool, smtp sender, logger *slo
 			subject = "הודעה פרטית חדשה"
 		}
 		link := base.JoinPath("notification", strconv.FormatInt(id, 10))
-		text := subject + "\n\nלפתיחת ההתראה:\n" + link.String()
+		unsubscribeLink := base.JoinPath("notification")
+		text := subject + "\n\nלפתיחת ההתראה:\n" + link.String() +
+			"\n\nלביטול קבלת התראות בדוא״ל:\n" + unsubscribeLink.String()
 		if err := smtp.Send(ctx, mail.Address{Address: address.Address}, subject, text); err != nil {
 			logger.Warn("notification email delivery failed", "notification_id", id, "attempt", attempts, "error", err)
 			if attempts < maxAttempts {

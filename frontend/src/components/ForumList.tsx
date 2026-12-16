@@ -1,4 +1,3 @@
-import { useUserStore } from "../stores/userStore";
 import { formatDate } from "../utils/formatDate";
 import { useEffect, useRef, useState } from "react";
 import type { ForumType } from "../types";
@@ -7,17 +6,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { deleteForum } from "../fetchMethods/deleteForum";
 type ForumListProps = {
   forums: ForumType[];
+  canManageForums: boolean;
   setDataU: React.Dispatch<React.SetStateAction<CreateForumData | undefined>>;
   setShowMenu: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export default function ForumList({
   forums,
+  canManageForums,
   setDataU,
   setShowMenu,
 }: ForumListProps) {
   const queryClient = useQueryClient();
-  const canEditForum = useUserStore((state) => state.user?.role === "admin");
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteController = useRef<AbortController | null>(null);
 
@@ -67,37 +67,38 @@ export default function ForumList({
           className="grid min-h-[120px] relative py-4 gap-4 grid-cols-1 sm:grid-cols-[1fr_100px_1fr] items-center border-b 
            border-line relative cursor-pointer last:border-b-0"
         >
-          {canEditForum && (
-            <button
-              title="ערוך פורום"
-              className="absolute pl-2 z-20 pr-8 cursor-pointer top-12 left-2"
-              onClick={() => {
-                setShowMenu((prev) => !prev);
-                setDataU({
-                  id: +forum.id,
-                  name: forum.name,
-                  description: forum.description,
-                  sort_order: forum.sort_order,
-                });
-              }}
-            >
-              <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
-            </button>
+          {canManageForums && (
+            <>
+              <button
+                title="ערוך פורום"
+                className="absolute pl-2 z-20 pr-8 cursor-pointer top-12 left-2"
+                onClick={() => {
+                  setShowMenu((prev) => !prev);
+                  setDataU({
+                    id: +forum.id,
+                    name: forum.name,
+                    description: forum.description,
+                    sort_order: forum.sort_order,
+                  });
+                }}
+              >
+                <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
+              </button>
+              <button
+                disabled={isDeleting}
+                title="מחק פורום"
+                onClick={() => {
+                  const confirmed = confirm(
+                    "Are you sure you want to delete this forum?",
+                  );
+                  if (confirmed) handleDeleteForum(+forum.id);
+                }}
+                className="absolute top-2 z-20 cursor-pointer pl-2 pr-8 left-3 cursor-pointer"
+              >
+                <img className="theme-icon w-4 h-4" src={`${baseUrl}delete.png`} alt="" />
+              </button>
+            </>
           )}
-          {/* Delete Forum button */}
-          <button
-            disabled={isDeleting}
-            title="מחק פורום"
-            onClick={() => {
-              const confirmed = confirm(
-                "Are you sure you want to delete this forum?",
-              );
-              if (confirmed) handleDeleteForum(+forum.id);
-            }}
-            className="absolute top-2 z-20 cursor-pointer pl-2 pr-8 left-3 cursor-pointer"
-          >
-            <img className="theme-icon w-4 h-4" src={`${baseUrl}delete.png`} alt="" />
-          </button>
           {/* Forum */}
           <div className="flex absolute top-2 right-2">{forum.sort_order}</div>
           <div className="flex justify-start min-w-0 items-center gap-5 text-right">

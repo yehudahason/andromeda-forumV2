@@ -1,26 +1,27 @@
+import { canEditContent, canModerateContent } from "../utils/contentPermissions";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useParams } from "react-router-dom";
 import ArticleView from "../components/ArticleView";
-import { getAdminArticle } from "../fetchMethods/articles";
+import { getEditableArticle } from "../fetchMethods/articles";
 import { useUserStore } from "../stores/userStore";
 
 export default function DraftArticlePage() {
   const { id } = useParams();
-  const role = useUserStore((state) => state.user?.role);
-  const canViewDraft = role === "admin" || role === "moderator";
+  const user = useUserStore((state) => state.user);
+  const canViewDraft = !!user && user.role !== "banned";
   const articleId = Number(id);
   const validId =
     /^\d+$/.test(id ?? "") && Number.isSafeInteger(articleId) && articleId > 0;
 
   const { data: article, isPending, isError, error } = useQuery({
-    queryKey: ["adminArticle", articleId],
-    queryFn: ({ signal }) => getAdminArticle(articleId, signal),
+    queryKey: ["adminArticle", articleId, user?.id, user?.role],
+    queryFn: ({ signal }) => getEditableArticle(articleId, signal),
     enabled: validId && canViewDraft,
     retry: false,
     gcTime: 0,
   });
 
-  if (!canViewDraft) {
+  if (!canViewDraft || (article && !canEditContent(user, article.author_id))) {
     return <p className="p-4" dir="rtl">אין הרשאה לצפות בטיוטה.</p>;
   }
 
@@ -30,8 +31,8 @@ export default function DraftArticlePage() {
         <p role="alert" className="mb-3 text-danger">
           {isError ? error.message : "טיוטה לא נמצאה"}
         </p>
-        <Link to="/admin/articles" className="text-accent">
-          חזרה לניהול מאמרים
+        <Link to={canModerateContent(user?.role) ? "/admin/articles" : "/articles"} className="text-accent">
+          חזרה למאמרים
         </Link>
       </main>
     );

@@ -1,3 +1,5 @@
+import { canEditContent } from "../utils/contentPermissions";
+import { useUserStore } from "../stores/userStore";
 import PostComposer, { type Post } from "../components/PostComposer";
 import { updateReply } from "../fetchMethods/updateReply";
 import { getReplyByID } from "../fetchMethods/getReplyByID";
@@ -10,6 +12,7 @@ import { getReplyPosition } from "../fetchMethods/getReplyPosition";
 export default function EditReply() {
   const { f, t, id } = useParams();
   const queryClient = useQueryClient();
+  const user = useUserStore((state) => state.user);
 
   const {
     data: reply,
@@ -83,6 +86,9 @@ export default function EditReply() {
   if (updateReplyMutation.isError) {
     return <AfterPost success={false} postLink="" />;
   }
+  if (!canEditContent(user, reply.user_id)) {
+    return <p className="p-4" dir="rtl">אין הרשאה לערוך את התוכן.</p>;
+  }
   if (!t) return;
   return (
     <PostComposer
@@ -93,6 +99,7 @@ export default function EditReply() {
         notify: reply.notify,
       }}
       mode="reply"
+      hideNotificationOption={user?.id !== reply.user_id}
       disabled={updateReplyMutation.isPending}
       onSubmit={(item: Post) => {
         updateReplyMutation.mutate(item);

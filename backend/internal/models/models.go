@@ -85,9 +85,10 @@ type Reply struct {
 }
 
 type ReplyPost struct {
-	ID     string `json:"id"`
-	Post   string `json:"post"`
-	Notify bool   `json:"notify"`
+	UserID *string `json:"user_id"`
+	ID     string  `json:"id"`
+	Post   string  `json:"post"`
+	Notify bool    `json:"notify"`
 }
 
 type ReplyListResponse struct {

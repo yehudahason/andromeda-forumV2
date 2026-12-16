@@ -1,3 +1,4 @@
+import { useUserStore } from "../stores/userStore";
 import { formatDate } from "../utils/formatDate";
 import { useEffect, useRef, useState } from "react";
 import type { ForumType } from "../types";
@@ -16,6 +17,7 @@ export default function ForumList({
   setShowMenu,
 }: ForumListProps) {
   const queryClient = useQueryClient();
+  const canEditForum = useUserStore((state) => state.user?.role === "admin");
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteController = useRef<AbortController | null>(null);
 
@@ -65,22 +67,23 @@ export default function ForumList({
           className="grid min-h-[120px] relative py-4 gap-4 grid-cols-1 sm:grid-cols-[1fr_100px_1fr] items-center border-b 
            border-line relative cursor-pointer last:border-b-0"
         >
-          {/* Edit Forum button */}
-          <button
-            title="ערוך פורום"
-            className="absolute pl-2 z-20 pr-8 cursor-pointer top-12 left-2"
-            onClick={() => {
-              setShowMenu((prev) => !prev);
-              setDataU({
-                id: +forum.id,
-                name: forum.name,
-                description: forum.description,
-                sort_order: forum.sort_order,
-              });
-            }}
-          >
-            <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
-          </button>
+          {canEditForum && (
+            <button
+              title="ערוך פורום"
+              className="absolute pl-2 z-20 pr-8 cursor-pointer top-12 left-2"
+              onClick={() => {
+                setShowMenu((prev) => !prev);
+                setDataU({
+                  id: +forum.id,
+                  name: forum.name,
+                  description: forum.description,
+                  sort_order: forum.sort_order,
+                });
+              }}
+            >
+              <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
+            </button>
+          )}
           {/* Delete Forum button */}
           <button
             disabled={isDeleting}

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/auth"
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/models"
 )
 
 const privatePageSize = 14
@@ -66,9 +67,14 @@ func (h *Handler) RegisterPrivateRoutes(mux *http.ServeMux) {
 }
 
 func (h *Handler) privateAuth(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
+	user, ok := h.privateAuthenticatedUser(w, r)
+	return user.ID, ok
+}
+
+func (h *Handler) privateAuthenticatedUser(w http.ResponseWriter, r *http.Request) (models.User, bool) {
 	user, err := h.Auth.GetUser(r)
 	if err == nil {
-		return user.ID, true
+		return user, true
 	}
 	if errors.Is(err, auth.ErrUnauthorized) {
 		w.Header().Set("WWW-Authenticate", "Bearer")
@@ -76,7 +82,7 @@ func (h *Handler) privateAuth(w http.ResponseWriter, r *http.Request) (uuid.UUID
 	} else {
 		h.privateInternalError(w, "private message authentication", err)
 	}
-	return uuid.Nil, false
+	return models.User{}, false
 }
 
 func (h *Handler) privateInternalError(w http.ResponseWriter, operation string, err error) {
@@ -808,7 +814,7 @@ func (h *Handler) SendPrivateMessage(w http.ResponseWriter, r *http.Request) {
 // Body: {"content":"Edited text"}
 
 func (h *Handler) EditPrivateMessage(w http.ResponseWriter, r *http.Request) {
-	userID, ok := h.privateAuth(w, r)
+	user, ok := h.privateAuthenticatedUser(w, r)
 	if !ok {
 		return
 	}
@@ -831,13 +837,13 @@ func (h *Handler) EditPrivateMessage(w http.ResponseWriter, r *http.Request) {
 		UPDATE public.private_messages AS m
 		SET content = $1
 		WHERE m.id = $2
-		  AND m.sender_id = $3
+		  AND (m.sender_id = $3 OR $4::boolean)
 		  AND EXISTS (
 		    SELECT 1 FROM public.private_thread_participants AS p
 		    WHERE p.thread_id = m.thread_id AND p.user_id = $3
 		  )
 		RETURNING m.id, m.thread_id, m.sender_id::text, m.content, m.created_at, m.updated_at
-	`, input.Content, messageID, userID).Scan(
+	`, input.Content, messageID, user.ID, canModerateContent(user.Role)).Scan(
 		&message.ID, &message.ThreadID, &message.SenderID,
 		&message.Content, &message.CreatedAt, &message.UpdatedAt,
 	)

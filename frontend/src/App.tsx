@@ -164,6 +164,7 @@ export default function App() {
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/articles/:id" element={<DraftArticlePage />} />
         <Route path="/articles" element={<Articles />} />
+        <Route path="/articles/drafts/:id" element={<DraftArticlePage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />
         <Route path="/editarticle/:slug/:id" element={<EditArticle />} />
       </Route>

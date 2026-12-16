@@ -1,23 +1,24 @@
+import { canEditContent, canModerateContent } from "../utils/contentPermissions";
 import PostComposer, { type Post } from "../components/PostComposer";
 import { Navigate, useParams } from "react-router-dom";
 import AfterPost from "../components/AfterPost";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useUserStore } from "../stores/userStore";
 import {
-  getAdminArticle,
+  getEditableArticle,
   updateArticle,
   type UpdateArticleInput,
 } from "../fetchMethods/articles";
 
 export default function EditArticle() {
   const { id } = useParams();
-  const role = useUserStore((state) => state.user?.role);
-  const canEdit = role === "admin" || role === "moderator";
+  const user = useUserStore((state) => state.user);
   const articleId = Number(id);
   const validId =
     /^\d+$/.test(id ?? "") && Number.isSafeInteger(articleId) && articleId > 0;
 
   const queryClient = useQueryClient();
+  const articleKey = ["adminArticle", articleId, user?.id, user?.role];
 
   const {
     data: article,
@@ -25,9 +26,10 @@ export default function EditArticle() {
     isError,
     error,
   } = useQuery({
-    queryKey: ["adminArticle", articleId],
-    queryFn: ({ signal }) => getAdminArticle(articleId, signal),
-    enabled: validId && canEdit,
+    queryKey: articleKey,
+    queryFn: ({ signal }) => getEditableArticle(articleId, signal),
+    enabled: validId && !!user && user.role !== "banned",
+    retry: false,
     gcTime: 0,
   });
 
@@ -37,7 +39,7 @@ export default function EditArticle() {
     retry: false,
 
     onSuccess: (updatedArticle) => {
-      queryClient.setQueryData(["adminArticle", articleId], updatedArticle);
+      queryClient.setQueryData(articleKey, updatedArticle);
       void queryClient.invalidateQueries({ queryKey: ["adminArticles"] });
       if (updatedArticle.status === "published") {
         void queryClient.invalidateQueries({ queryKey: ["articles"] });
@@ -50,7 +52,7 @@ export default function EditArticle() {
     },
   });
 
-  if (!canEdit) {
+  if (!user || user.role === "banned" || (article && !canEditContent(user, article.author_id))) {
     return (
       <p className="p-4" dir="rtl">
         אין הרשאה לערוך את המאמר.
@@ -68,7 +70,10 @@ export default function EditArticle() {
 
   if (updateArticleMutation.isSuccess) {
     if (updateArticleMutation.data.status === "draft") {
-      return <Navigate to={`/admin/articles/${articleId}`} replace />;
+      const draftPath = canModerateContent(user.role)
+        ? `/admin/articles/${articleId}`
+        : `/articles/drafts/${articleId}`;
+      return <Navigate to={draftPath} replace />;
     }
     return <AfterPost success={true} postLink={`/articles`} />;
   }
@@ -89,7 +94,9 @@ export default function EditArticle() {
         slug: article.slug,
         image_url: article.image_url,
         summary: article.summary,
-        thread_url: `/forum/${article.forum_id}/${article.thread_id}`,
+        thread_url: article.forum_id && article.thread_id
+          ? `/forum/${article.forum_id}/${article.thread_id}`
+          : undefined,
       }}
       mode="article"
       disabled={updateArticleMutation.isPending}

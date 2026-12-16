@@ -254,7 +254,7 @@ func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 
 			COALESCE(s.replies_count, 0) AS replies_count,
 
-			p.created_at AS author_created_at,
+			COALESCE(p.created_at, r.created_at) AS author_created_at,
 
 			r.post,
 			r.created_at,
@@ -411,6 +411,7 @@ func (h *Handler) UpdateReply(w http.ResponseWriter, r *http.Request) {
 		ThreadID int64     `json:"thread_id"`
 	}
 
+	var isOwner bool
 	err = h.DB.QueryRow(
 		r.Context(),
 		`
@@ -418,14 +419,15 @@ func (h *Handler) UpdateReply(w http.ResponseWriter, r *http.Request) {
 		UPDATE public.replies
 		SET
 			post = $1,
-			notify = $2
+			notify = CASE WHEN user_id = $4 THEN $2 ELSE notify END
 		WHERE id = $3
-		  AND user_id = $4
+		  AND (user_id = $4 OR $5::boolean)
 		RETURNING
 			id,
 			thread_id,
 			post,
-			notify
+			notify,
+			COALESCE(user_id = $4, false) AS is_owner
 	),
 	mark_read AS (
 		INSERT INTO public.thread_reads (
@@ -446,18 +448,21 @@ func (h *Handler) UpdateReply(w http.ResponseWriter, r *http.Request) {
 		id,
 		thread_id,
 		post,
-		notify
+		notify,
+		is_owner
 	FROM updated_reply
 	`,
 		input.Post,
 		input.Notify,
 		replyID,
 		user.ID,
+		canModerateContent(user.Role),
 	).Scan(
 		&reply.ID,
 		&reply.ThreadID,
 		&reply.Post,
 		&reply.Notify,
+		&isOwner,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -477,19 +482,21 @@ func (h *Handler) UpdateReply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if input.Notify {
-		err = h.FollowThread(r.Context(), user.ID, reply.ThreadID)
-	} else {
-		err = h.UnfollowThread(r.Context(), user.ID, reply.ThreadID)
-	}
+	if isOwner {
+		if input.Notify {
+			err = h.FollowThread(r.Context(), user.ID, reply.ThreadID)
+		} else {
+			err = h.UnfollowThread(r.Context(), user.ID, reply.ThreadID)
+		}
 
-	if err != nil {
-		h.Logger.Error(
-			"Failed to follow thread",
-			"error", err,
-			"thread_id", reply.ThreadID,
-			"user_id", user.ID,
-		)
+		if err != nil {
+			h.Logger.Error(
+				"Failed to follow thread",
+				"error", err,
+				"thread_id", reply.ThreadID,
+				"user_id", user.ID,
+			)
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -608,6 +615,7 @@ func (h *Handler) GetReplyByID(w http.ResponseWriter, r *http.Request) {
 		`
 		SELECT
 			id,
+			user_id::text,
 			post,
 			notify
 		FROM public.replies
@@ -616,6 +624,7 @@ func (h *Handler) GetReplyByID(w http.ResponseWriter, r *http.Request) {
 		replyID,
 	).Scan(
 		&reply.ID,
+		&reply.UserID,
 		&reply.Post,
 		&reply.Notify,
 	)

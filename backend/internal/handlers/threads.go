@@ -613,6 +613,7 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		Notify  bool   `json:"notify"`
 	}
 
+	var isOwner bool
 	err = h.DB.QueryRow(
 		r.Context(),
 		`
@@ -621,14 +622,15 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		SET
 			title = $1,
 			content = $2,
-			notify = $3
+			notify = CASE WHEN user_id = $5 THEN $3 ELSE notify END
 		WHERE id = $4
-		  AND user_id = $5
+		  AND (user_id = $5 OR $6::boolean)
 		RETURNING
 			id,
 			title,
 			content,
-			notify
+			notify,
+			COALESCE(user_id = $5, false) AS is_owner
 	),
 	mark_read AS (
 		INSERT INTO public.thread_reads (
@@ -649,7 +651,8 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		id,
 		title,
 		content,
-		notify
+		notify,
+		is_owner
 	FROM updated_thread
 	`,
 		input.Title,
@@ -657,11 +660,13 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		input.Notify,
 		threadID,
 		user.ID,
+		canModerateContent(user.Role),
 	).Scan(
 		&thread.ID,
 		&thread.Title,
 		&thread.Content,
 		&thread.Notify,
+		&isOwner,
 	)
 
 	if err != nil {
@@ -682,18 +687,19 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if input.Notify {
-
-		err = h.FollowThread(r.Context(), user.ID, thread.ID)
-	} else {
-		err = h.UnfollowThread(r.Context(), user.ID, thread.ID)
-	}
-	if err != nil {
-		h.Logger.Error(
-			"Failed to follow thread",
-			"error", err,
-			"thread_id", thread.ID,
-		)
+	if isOwner {
+		if input.Notify {
+			err = h.FollowThread(r.Context(), user.ID, thread.ID)
+		} else {
+			err = h.UnfollowThread(r.Context(), user.ID, thread.ID)
+		}
+		if err != nil {
+			h.Logger.Error(
+				"Failed to follow thread",
+				"error", err,
+				"thread_id", thread.ID,
+			)
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -754,7 +760,7 @@ func (h *Handler) GetThreadByID(w http.ResponseWriter, r *http.Request) {
 			COALESCE(a.email, '') AS author_email,
 			COALESCE(p.image_url, '') AS author_image,
 			COALESCE(s.replies_count, 0) AS author_replies_count,
-			p.created_at AS author_created_at,
+			COALESCE(p.created_at, t.created_at) AS author_created_at,
 
 			t.title,
 			t.content,

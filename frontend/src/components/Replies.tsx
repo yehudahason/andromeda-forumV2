@@ -1,3 +1,4 @@
+import { canEditContent } from "../utils/contentPermissions";
 import { useState, useRef, useEffect } from "react";
 import Pagination from "./Paginatiom";
 import { formatDateFull } from "../utils/formatDateFull";
@@ -139,7 +140,7 @@ export default function Replies({
                   </div>
 
                   <div className="flex gap-4 justify-center items-center">
-                    {user?.id !== tdetails.author.id ? (
+                    {user?.id !== tdetails.author.id && (
                       <Link
                         className="text-primary p-2 rounded-lg bg-surface-muted"
                         title="thread"
@@ -147,8 +148,9 @@ export default function Replies({
                       >
                         הודעה פרטית
                       </Link>
-                    ) : (
-                      <Link to={`/editThread/${forum}/${tdetails.id}`}>
+                    )}
+                    {canEditContent(user, tdetails.author.id) && (
+                      <Link to={`/editThread/${forum}/${tdetails.id}`} aria-label="עריכה">
                         <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
                       </Link>
                     )}
@@ -236,7 +238,7 @@ export default function Replies({
                     </span>
                   </Link>
 
-                  {user?.id !== reply.author.id ? (
+                  {user?.id !== reply.author.id && (
                     <Link
                       className="text-primary p-2 rounded-lg bg-surface-muted"
                       title="thread"
@@ -244,8 +246,9 @@ export default function Replies({
                     >
                       הודעה פרטית
                     </Link>
-                  ) : (
-                    <Link to={`/editReply/${forum}/${tid}/${reply.id}`}>
+                  )}
+                  {canEditContent(user, reply.author.id) && (
+                    <Link to={`/editReply/${forum}/${tid}/${reply.id}`} aria-label="עריכה">
                       <img className="theme-icon" src={`${baseUrl}edit.png`} alt="" />
                     </Link>
                   )}

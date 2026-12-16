@@ -269,15 +269,15 @@ export async function getAdminArticles(
   return data;
 }
 
-// GET /api/admin/articles/{id}
-export async function getAdminArticle(
+// GET /api/articles/{id}/edit
+export async function getEditableArticle(
   id: ArticleID,
   signal?: AbortSignal,
 ): Promise<Article> {
   const token = await getToken();
   if (!token) throw new Error("Unauthorized");
 
-  const res = await fetch(`${apiUrl}/api/admin/articles/${id}`, {
+  const res = await fetch(`${apiUrl}/api/articles/${id}/edit`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -287,7 +287,7 @@ export async function getAdminArticle(
 
   if (!res.ok) {
     const message = await res.text();
-    throw new Error(message || "Failed to get admin article");
+    throw new Error(message || "Failed to open article");
   }
 
   const data: Article = await res.json();

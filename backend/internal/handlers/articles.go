@@ -456,6 +456,27 @@ func (h *Handler) GetAdminArticle(w http.ResponseWriter, r *http.Request) {
 	h.articleJSON(w, http.StatusOK, a)
 }
 
+// GET /api/articles/{id}/edit
+// Authors and staff can open the editor without incrementing article views.
+func (h *Handler) GetEditableArticle(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.articleAuthenticate(w, r)
+	if !ok {
+		return
+	}
+	id, ok := articlePathID(w, r)
+	if !ok {
+		return
+	}
+	query := articleSelect(true) + `FROM public.articles AS a` + articleJoins + `
+		WHERE a.id = $1 AND (a.author_id = $2 OR $3::boolean)`
+	a, err := scanArticle(h.DB.QueryRow(r.Context(), query, id, user.ID, canModerateContent(user.Role)))
+	if err != nil {
+		h.articleError(w, "get editable article", err)
+		return
+	}
+	h.articleJSON(w, http.StatusOK, a)
+}
+
 // POST /api/articles
 // New articles are always drafts. author_id comes from the authenticated user.
 func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
@@ -502,7 +523,8 @@ func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 // Only supplied fields change. Explicit null clears image_url or thread_id.
 // Status, author, views and timestamps cannot be written through this endpoint.
 func (h *Handler) UpdateArticle(w http.ResponseWriter, r *http.Request) {
-	if !h.articleRequireRole(w, r, false) {
+	user, ok := h.articleAuthenticate(w, r)
+	if !ok {
 		return
 	}
 	id, ok := articlePathID(w, r)
@@ -520,14 +542,14 @@ func (h *Handler) UpdateArticle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	sets := make([]string, 0, len(fields))
-	args := []any{id}
+	args := []any{id, user.ID, canModerateContent(user.Role)}
 	for _, field := range fields {
 		args = append(args, field.value)
 		sets = append(sets, fmt.Sprintf("%s = $%d", field.column, len(args)))
 	}
 	query := `WITH changed AS (
 		UPDATE public.articles SET ` + strings.Join(sets, ", ") + `
-		WHERE id = $1
+		WHERE id = $1 AND (author_id = $2 OR $3::boolean)
 		RETURNING *
 	) ` + articleSelect(true) + `FROM changed AS a` + articleJoins
 

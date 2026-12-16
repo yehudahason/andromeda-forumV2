@@ -80,6 +80,7 @@ export type CreateThreadResponse = {
 
 export type ReplyPost = {
   id: string;
+  user_id: string | null;
   post: string;
   notify: boolean;
 };

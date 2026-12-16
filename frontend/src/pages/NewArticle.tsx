@@ -42,6 +42,12 @@ export default function NewArticle() {
         <p role="status" className="mb-4 text-muted">
           המאמר נשמר כטיוטה וממתין לפרסום על ידי מנהל.
         </p>
+        <Link
+          to={`/articles/drafts/${createArticleMutation.data.id}`}
+          className="ml-4 text-accent hover:underline"
+        >
+          צפייה בטיוטה
+        </Link>
         <Link to="/articles" className="text-accent hover:underline">
           חזרה למאמרים
         </Link>

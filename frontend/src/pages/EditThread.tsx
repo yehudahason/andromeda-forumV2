@@ -1,3 +1,5 @@
+import { canEditContent } from "../utils/contentPermissions";
+import { useUserStore } from "../stores/userStore";
 import PostComposer, { type Post } from "../components/PostComposer";
 import { updateThread } from "../fetchMethods/updateThread";
 import { useParams } from "react-router-dom";
@@ -10,6 +12,7 @@ export default function EditThread() {
   const { f, t } = useParams();
 
   const queryClient = useQueryClient();
+  const user = useUserStore((state) => state.user);
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["getThread", f, t],
@@ -60,6 +63,9 @@ export default function EditThread() {
   if (isLoading) {
     return <h3 className="text-warning text-center py-8">המתן..</h3>;
   }
+  if (!canEditContent(user, tdetails?.author.id)) {
+    return <p className="p-4" dir="rtl">אין הרשאה לערוך את התוכן.</p>;
+  }
   if (!t) return;
   return (
     <PostComposer
@@ -70,6 +76,7 @@ export default function EditThread() {
         notify: false,
       }}
       mode="thread"
+      hideNotificationOption={user?.id !== tdetails?.author.id}
       disabled={updateThreadMutation.isPending}
       onSubmit={(item: Post) => {
         updateThreadMutation.mutate(item);

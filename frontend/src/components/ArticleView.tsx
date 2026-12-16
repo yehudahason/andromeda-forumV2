@@ -1,3 +1,4 @@
+import { canEditContent, canModerateContent } from "../utils/contentPermissions";
 import { Link } from "react-router-dom";
 import type { Article } from "../fetchMethods/articles";
 import { useUserStore } from "../stores/userStore";
@@ -6,11 +7,12 @@ import HtmlContent from "./HtmlContent";
 import ArticleCover from "./ArticleCover";
 
 export default function ArticleView({ article }: { article: Article }) {
-  const role = useUserStore((state) => state.user?.role);
-  const canEdit = role === "admin" || role === "moderator";
+  const user = useUserStore((state) => state.user);
+  const canEdit = canEditContent(user, article.author_id);
   const isDraft = article.status === "draft";
-  const listPath = isDraft ? "/admin/articles" : "/articles";
-  const listLabel = isDraft ? "ניהול מאמרים" : "מאמרים";
+  const showAdminList = isDraft && canModerateContent(user?.role);
+  const listPath = showAdminList ? "/admin/articles" : "/articles";
+  const listLabel = showAdminList ? "ניהול מאמרים" : "מאמרים";
 
   return (
     <main dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">

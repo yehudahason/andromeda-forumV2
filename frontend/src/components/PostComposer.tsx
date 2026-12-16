@@ -34,6 +34,7 @@ type PostComposerProps = {
   submitText?: string;
   // initialContent?: string;
   disabled: boolean;
+  hideNotificationOption?: boolean;
   threadID?: number; //Thread id toggle follow
 };
 
@@ -160,6 +161,7 @@ export default function PostComposer({
   onSubmit,
   submitText,
   disabled = false,
+  hideNotificationOption = false,
   threadID,
 }: PostComposerProps) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -506,7 +508,7 @@ export default function PostComposer({
     `;
 
       //UnFollow thread if not notify
-      if (!hasTitle && !notify) unFollow(threadID ?? null);
+      if (!hideNotificationOption && !hasTitle && !notify) unFollow(threadID ?? null);
       onSubmit({
         ...articleFields,
         title: hasTitle ? title : undefined,
@@ -520,6 +522,7 @@ export default function PostComposer({
       disabled,
       editor,
       hasTitle,
+      hideNotificationOption,
       isArticle,
       notify,
       onSubmit,
@@ -804,7 +807,7 @@ export default function PostComposer({
         </div>
 
         <div
-          className={`${isArticle ? "hidden" : "flex"} min-h-[65px] items-center justify-start gap-2.5 border-b border-line px-2.5`}
+          className={`${isArticle || hideNotificationOption ? "hidden" : "flex"} min-h-[65px] items-center justify-start gap-2.5 border-b border-line px-2.5`}
         >
           <label className="relative inline-block h-[22px] w-[42px]">
             <input

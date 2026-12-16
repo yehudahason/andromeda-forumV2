@@ -68,6 +68,7 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 
 	// Article management
 	mux.HandleFunc("POST /api/articles", h.CreateArticle)
+	mux.HandleFunc("GET /api/articles/{id}/edit", h.GetEditableArticle)
 	mux.HandleFunc("PATCH /api/articles/{id}", h.UpdateArticle)
 	mux.HandleFunc("DELETE /api/articles/{id}", h.DeleteArticle)
 

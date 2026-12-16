@@ -1,3 +1,4 @@
+import { canEditContent } from "../utils/contentPermissions";
 import {
   useLocation,
   Link,
@@ -256,7 +257,7 @@ export default function PrivateThread() {
                         </button>
                         {/* Edit link */}
 
-                        {message.sender_id === user?.id && (
+                        {canEditContent(user, message.sender_id) && (
                           <button
                             onClick={() =>
                               setShowEdit({
@@ -307,7 +308,7 @@ export default function PrivateThread() {
                         </button>
                         {/* Edit link */}
 
-                        {message.sender_id === user?.id && (
+                        {canEditContent(user, message.sender_id) && (
                           <button
                             onClick={() =>
                               setShowEdit({

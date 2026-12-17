@@ -64,7 +64,7 @@ export default function ForumList({
         <li
           key={forum.id}
           dir="rtl"
-          className="grid min-h-[120px] relative py-4  px-3 gap-4 grid-cols-1 sm:grid-cols-[1fr_100px_1fr] items-center border-b 
+          className="grid min-h-[120px] relative py-4  px-2 gap-4 grid-cols-1 sm:grid-cols-[1fr_100px_1fr] items-center border-b 
            border-line relative cursor-pointer last:border-b-0"
         >
           {canManageForums && (

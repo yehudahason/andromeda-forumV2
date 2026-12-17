@@ -128,17 +128,17 @@ export default function Replies({
                   </div>
                   <HtmlContent html={tdetails.content} />{" "}
                 </div>
-                <div className="flex sm:flex-row flex-col gap-4 items-center justify-between">
-                  <div className=" sm:mr-40 mr-20 flex  gap-4  flex-wrap">
+                <div className="flex sm:flex-row flex-col pt-2 border-t border-t-line gap-2 sm:gap-4 items-center justify-between">
+                  <div className=" sm:mr-auto mx-auto flex  gap-4  flex-wrap">
                     <span className="flex flex-wrap gap-2">
                       <p>{formatDateFull(tdetails.created_at)}</p>
                     </span>
                   </div>
 
-                  <div className="flex gap-4 justify-center items-center">
+                  <div className="flex xl:gap-3  gap-2 whitespace-nowrap justify-center items-center">
                     {user?.id !== tdetails.author.id && (
                       <Link
-                        className="text-primary p-2 rounded-lg bg-surface-muted"
+                        className="text-primary sm:p-2 py-0 px-1 rounded-lg bg-surface-muted"
                         title="thread"
                         to={`/privatethread/${tdetails.author.id}`}
                       >
@@ -151,7 +151,7 @@ export default function Replies({
                         aria-label="עריכה"
                       >
                         <img
-                          className="theme-icon"
+                          className="w-6 theme-icon"
                           src={`${baseUrl}edit.png`}
                           alt=""
                         />
@@ -233,7 +233,7 @@ export default function Replies({
 
               {/* Footer */}
               <div className="mt-4 w-full border-t pt-4 border-t-line flex items-center justify-between">
-                <div className="flex items-center gap-8">
+                <div className="flex items-center sm:gap-8 gap-2">
                   {/* Quote */}
                   <Link
                     to={`/citeReply/${forum}/${tid}/${reply.id}?name=${encodeURIComponent(reply.author.name)}`}
@@ -247,7 +247,7 @@ export default function Replies({
 
                   {user?.id !== reply.author.id && (
                     <Link
-                      className="text-primary p-2 rounded-lg bg-surface-muted"
+                      className="text-primary  text-center sm:p-2 py-0 px-1 rounded-lg bg-surface-muted"
                       title="thread"
                       to={`/privatethread/${reply.author.id}`}
                     >

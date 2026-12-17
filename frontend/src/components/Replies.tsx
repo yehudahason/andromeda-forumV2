@@ -178,18 +178,20 @@ export default function Replies({
           className="relative rounded-md bg-content sm:px-5 p-1 py-4 text-primary"
         >
           {/* Header */}
-          <button
-            disabled={isDeleting}
-            title="מחק תגובה"
-            onClick={() => handleDeleteReply(reply.id)}
-            className="absolute top-1 left-3 cursor-pointer"
-          >
-            <img
-              className="theme-icon w-3 h-3.5"
-              src={`${baseUrl}delete.png`}
-              alt=""
-            />
-          </button>
+          {user?.role === "admin" && (
+            <button
+              disabled={isDeleting}
+              title="מחק תגובה"
+              onClick={() => handleDeleteReply(reply.id)}
+              className="absolute top-1 left-3 cursor-pointer"
+            >
+              <img
+                className="theme-icon w-3 h-3.5"
+                src={`${baseUrl}delete.png`}
+                alt=""
+              />
+            </button>
+          )}
 
           <a
             href={`${baseUrl}forum/${forum}/${tid}/?tpage=${currentPage}#${reply.id}`}

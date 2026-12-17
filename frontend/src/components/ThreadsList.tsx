@@ -108,19 +108,21 @@ export default function ThreadsList({
             className="relative grid min-h-[120px] p-4 gap-4 grid-cols-1 sm:grid-cols-[4fr_2fr] items-center border-b 
            border-line  last:border-b-0"
           >
-            <button
-              disabled={isDeleting}
-              title="מחק אשכול"
-              onClick={() => {
-                const confirmed = confirm(
-                  "Are you sure to delete this Thread?",
-                );
-                if (confirmed) handleDeleteThread(thread.id);
-              }}
-              className="absolute top-1 left-3 cursor-pointer"
-            >
-              <img className="theme-icon w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
-            </button>
+            {role === "admin" && (
+              <button
+                disabled={isDeleting}
+                title="מחק אשכול"
+                onClick={() => {
+                  const confirmed = confirm(
+                    "Are you sure to delete this Thread?",
+                  );
+                  if (confirmed) handleDeleteThread(thread.id);
+                }}
+                className="absolute top-1 left-3 cursor-pointer"
+              >
+                <img className="theme-icon w-3 h-3.5" src={`${baseUrl}delete.png`} alt="" />
+              </button>
+            )}
             {/* Forum */}
             <div className="flex min-w-0 items-center sm:gap-1 gap-3 text-right">
               <img

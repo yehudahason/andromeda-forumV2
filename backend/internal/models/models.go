@@ -17,13 +17,14 @@ type User struct {
 }
 
 type ThreadDetails struct {
-	ID        int64     `json:"id"`
-	ForumName string    `json:"forum_name"`
-	ForumID   int64     `json:"forum_id"`
-	Author    User      `json:"author"`
-	Title     string    `json:"title"`
-	Content   string    `json:"content"`
-	CreatedAt time.Time `json:"created_at"`
+	ID         int64     `json:"id"`
+	ForumName  string    `json:"forum_name"`
+	ForumID    int64     `json:"forum_id"`
+	Author     User      `json:"author"`
+	Title      string    `json:"title"`
+	Content    string    `json:"content"`
+	EditorName *string   `json:"editor_name,omitempty"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 type Thread struct {
@@ -75,13 +76,14 @@ type CreateForumRequest struct {
 }
 
 type Reply struct {
-	ID        uuid.UUID `json:"id"`
-	ThreadID  int64     `json:"thread_id"`
-	Title     string    `json:"title"`
-	Author    User      `json:"author"`
-	Post      string    `json:"post"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         uuid.UUID `json:"id"`
+	ThreadID   int64     `json:"thread_id"`
+	Title      string    `json:"title"`
+	Author     User      `json:"author"`
+	Post       string    `json:"post"`
+	EditorName *string   `json:"editor_name,omitempty"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 type ReplyPost struct {

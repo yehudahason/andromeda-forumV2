@@ -126,7 +126,14 @@ export default function Replies({
                       <span>{tdetails.author.replies_count} 💬</span>
                     </span>
                   </div>
-                  <HtmlContent html={tdetails.content} />{" "}
+                  <div className="min-w-0 flex-1 flex flex-col justify-center">
+                    <HtmlContent html={tdetails.content} />
+                    {tdetails.editor_name && (
+                      <p className="mt-3 text-sm text-muted" dir="rtl">
+                        נערך על ידי <bdi>{tdetails.editor_name}</bdi>
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <div className="flex sm:flex-row flex-col pt-2 border-t border-t-line gap-2 sm:gap-4 items-center justify-between">
                   <div className=" sm:mr-auto mx-auto flex  gap-4  flex-wrap">
@@ -231,6 +238,11 @@ export default function Replies({
                 </h2>
 
                 <HtmlContent html={reply.post} />
+                {reply.editor_name && (
+                  <p className="mt-3 break-words text-sm text-muted" dir="rtl">
+                    נערך על ידי <bdi>{reply.editor_name}</bdi>
+                  </p>
+                )}
               </div>
 
               {/* Footer */}

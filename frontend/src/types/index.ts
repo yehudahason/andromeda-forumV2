@@ -37,6 +37,7 @@ export type ReplyType = {
   title: string;
   author: User;
   post: string;
+  editor_name?: string;
   created_at: string;
   updated_at: string;
 };
@@ -55,6 +56,7 @@ export type ThreadDetails = {
   author: User;
   title: string;
   content: string;
+  editor_name?: string;
   created_at: string;
 };
 

@@ -59,6 +59,10 @@ export default function EditReply() {
       queryClient.invalidateQueries({
         queryKey: ["reply", id],
       });
+
+      queryClient.invalidateQueries({
+        queryKey: ["replies", f, t],
+      });
     },
 
     onError: (error) => {

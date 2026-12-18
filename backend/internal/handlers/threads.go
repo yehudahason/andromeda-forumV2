@@ -619,6 +619,7 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		SET
 			title = $1,
 			content = $2,
+			editor_name = $7,
 			notify = CASE WHEN user_id = $5 THEN $3 ELSE notify END
 		WHERE id = $4
 		  AND (user_id = $5 OR $6::boolean)
@@ -658,6 +659,7 @@ func (h *Handler) UpdateThread(w http.ResponseWriter, r *http.Request) {
 		threadID,
 		user.ID,
 		canModerateContent(user.Role),
+		user.Name,
 	).Scan(
 		&thread.ID,
 		&thread.Title,
@@ -761,6 +763,7 @@ func (h *Handler) GetThreadByID(w http.ResponseWriter, r *http.Request) {
 
 			t.title,
 			t.content,
+			t.editor_name,
 			t.created_at
 
 		FROM public.threads AS t
@@ -801,6 +804,7 @@ func (h *Handler) GetThreadByID(w http.ResponseWriter, r *http.Request) {
 
 		&thread.Title,
 		&thread.Content,
+		&thread.EditorName,
 		&thread.CreatedAt,
 	)
 

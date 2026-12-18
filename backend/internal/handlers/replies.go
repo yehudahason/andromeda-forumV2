@@ -257,6 +257,7 @@ func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 			COALESCE(p.created_at, r.created_at) AS author_created_at,
 
 			r.post,
+			r.editor_name,
 			r.created_at,
 			r.updated_at
 
@@ -314,6 +315,7 @@ func (h *Handler) GetReplies(w http.ResponseWriter, r *http.Request) {
 			&reply.Author.RepliesCount,
 			&reply.Author.CreatedAt,
 			&reply.Post,
+			&reply.EditorName,
 			&reply.CreatedAt,
 			&reply.UpdatedAt,
 		)
@@ -419,6 +421,7 @@ func (h *Handler) UpdateReply(w http.ResponseWriter, r *http.Request) {
 		UPDATE public.replies
 		SET
 			post = $1,
+			editor_name = $6,
 			notify = CASE WHEN user_id = $4 THEN $2 ELSE notify END
 		WHERE id = $3
 		  AND (user_id = $4 OR $5::boolean)
@@ -457,6 +460,7 @@ func (h *Handler) UpdateReply(w http.ResponseWriter, r *http.Request) {
 		replyID,
 		user.ID,
 		canModerateContent(user.Role),
+		user.Name,
 	).Scan(
 		&reply.ID,
 		&reply.ThreadID,

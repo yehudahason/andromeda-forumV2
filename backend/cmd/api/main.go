@@ -53,7 +53,7 @@ func main() {
 	mux := server.NewMux(h)
 	handler := server.RecoverMiddleware(
 		server.LoggerMiddleware(
-			server.CORSMiddleware(mux), logger,
+			server.CORSMiddleware(server.PageRateLimitMiddleware(mux)), logger,
 		), logger,
 	)
 	httpServer := &http.Server{Addr: ":4000", Handler: handler}

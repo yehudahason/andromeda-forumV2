@@ -340,7 +340,7 @@ func (h *Handler) GetArticles(w http.ResponseWriter, r *http.Request) {
 // GET /api/admin/articles?page=1&status=draft
 // status is optional: draft, published, or all when omitted.
 func (h *Handler) GetAdminArticles(w http.ResponseWriter, r *http.Request) {
-	if !requireAdminPassword(w, r.Header.Get("X-Admin-Password")) || !h.articleRequireRole(w, r, false) {
+	if !h.requireAdminPassword(w, r, r.Header.Get("X-Admin-Password"), false) || !h.articleRequireRole(w, r, false) {
 		return
 	}
 	h.listArticles(w, r, true)
@@ -441,7 +441,7 @@ func (h *Handler) GetArticle(w http.ResponseWriter, r *http.Request) {
 // GET /api/admin/articles/{id}
 // Returns drafts as well; administrative reads do not increment views.
 func (h *Handler) GetAdminArticle(w http.ResponseWriter, r *http.Request) {
-	if !requireAdminPassword(w, r.Header.Get("X-Admin-Password")) || !h.articleRequireRole(w, r, false) {
+	if !h.requireAdminPassword(w, r, r.Header.Get("X-Admin-Password"), false) || !h.articleRequireRole(w, r, false) {
 		return
 	}
 	id, ok := articlePathID(w, r)

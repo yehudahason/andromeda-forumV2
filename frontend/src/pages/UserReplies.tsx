@@ -109,7 +109,7 @@ export default function UserReplies() {
                    border-b-line text-lg sm:p-3 p-1"
                 >
                   <span className="flex min-w-0 break-all w-full flex-col sm:flex-row   items-center sm:gap-4 gap-2">
-                    <span className="py-0.5 px-2 rounded bg-accent-soft text-primary">
+                    <span className="py-0.5 whitespace-nowrap px-2 rounded bg-accent-soft text-primary">
                       {`${index + 1 + (page - 1) * 14}`}
                     </span>
                     <span className="whitespace-nowrap">

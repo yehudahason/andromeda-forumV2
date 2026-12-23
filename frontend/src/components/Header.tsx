@@ -16,7 +16,7 @@ const navigationLinks = [
   { to: "/", label: "פורומים" },
   { to: "/newposts", label: "מה חדש ?" },
   { to: "/articles", label: "מאמרים" },
-  { to: "/admin", label: "admin" },
+  { to: "/admin", label: "admin", adminOnly: true },
   { to: "/about", label: "אודות" },
 ];
 
@@ -64,6 +64,9 @@ export default function Header() {
   }, []);
   const baseUrl = import.meta.env.BASE_URL;
   const { user, setUser } = useUserStore((state) => state);
+  const visibleNavigationLinks = navigationLinks.filter(
+    ({ adminOnly }) => !adminOnly || user?.role === "admin",
+  );
   const { setSession } = useSessionStore((state) => state);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -414,7 +417,7 @@ export default function Header() {
               id="header-navigation"
               className={`${mobileNavOpen ? "flex" : "hidden"} absolute start-0 top-full z-40 mt-1 min-w-40 flex-col rounded-lg border border-line bg-surface-muted py-1 text-lg font-medium text-primary shadow-lg sm:static sm:mt-0 sm:flex sm:min-w-0 sm:flex-row sm:items-center sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
             >
-              {navigationLinks.map(({ to, label }) => (
+              {visibleNavigationLinks.map(({ to, label }) => (
                 <li key={to}>
                   <Link
                     to={to}

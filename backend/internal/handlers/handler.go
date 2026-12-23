@@ -14,6 +14,8 @@ type Handler struct {
 	Logger *slog.Logger
 	Auth   *auth.Service
 	Mailer *mailer.Client
+
+	adminPasswordAttempts adminPasswordLimiter
 }
 
 func New(db *pgxpool.Pool, logger *slog.Logger, authentication *auth.Service) *Handler {

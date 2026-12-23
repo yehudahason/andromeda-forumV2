@@ -5,11 +5,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestAdminEndpointsRequireAdminPassword(t *testing.T) {
-	handler := &Handler{}
-
 	for _, tc := range []struct {
 		name     string
 		password string
@@ -23,6 +22,7 @@ func TestAdminEndpointsRequireAdminPassword(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("ADMIN_PASSWORD", tc.password)
+			handler := &Handler{}
 			for _, endpoint := range []http.HandlerFunc{handler.VerifyAdminPassword, handler.ListRoleUsers, handler.SetUserRole} {
 				request := httptest.NewRequest(http.MethodGet, "/", nil)
 				request.Header.Set("Authorization", tc.header)
@@ -33,6 +33,91 @@ func TestAdminEndpointsRequireAdminPassword(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAdminUnlockLimitsAllSubmissionsFromSameIP(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "configured-secret")
+	handler := &Handler{}
+	request := httptest.NewRequest(http.MethodPost, "/api/admin/unlock", nil)
+	request.Header.Set("Authorization", "Bearer configured-secret")
+	request.RemoteAddr = "192.0.2.1:1000"
+	for range 5 {
+		response := httptest.NewRecorder()
+		handler.VerifyAdminPassword(response, request)
+		if response.Code != http.StatusNoContent {
+			t.Fatalf("status = %d, want 204", response.Code)
+		}
+	}
+
+	request.RemoteAddr = "192.0.2.1:2000"
+	request.Header.Set("X-Forwarded-For", "192.0.2.2")
+	response := httptest.NewRecorder()
+	handler.VerifyAdminPassword(response, request)
+	if response.Code != http.StatusTooManyRequests || response.Header().Get("Retry-After") == "" {
+		t.Fatalf("got status %d and headers %v, want 429 and Retry-After", response.Code, response.Header())
+	}
+
+	// A role update still reaches its normal validation after the fifth unlock.
+	response = httptest.NewRecorder()
+	handler.SetUserRole(response, request)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("role update status = %d, want 400 for a missing user ID", response.Code)
+	}
+
+	request.RemoteAddr = "192.0.2.2:1000"
+	response = httptest.NewRecorder()
+	handler.VerifyAdminPassword(response, request)
+	if response.Code != http.StatusNoContent {
+		t.Fatalf("different IP status = %d, want 204", response.Code)
+	}
+}
+
+func TestAdminPasswordFailuresShareLimitAcrossEndpoints(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "configured-secret")
+	handler := &Handler{}
+	request := httptest.NewRequest(http.MethodPost, "/", nil)
+	request.Header.Set("Authorization", "Bearer wrong")
+	request.Header.Set("X-Admin-Password", "wrong")
+	for _, endpoint := range []http.HandlerFunc{
+		handler.VerifyAdminPassword, handler.ListRoleUsers, handler.SetUserRole,
+		handler.GetAdminArticles, handler.GetAdminArticle,
+	} {
+		response := httptest.NewRecorder()
+		endpoint(response, request)
+		if response.Code != http.StatusUnauthorized {
+			t.Fatalf("status = %d, want 401", response.Code)
+		}
+	}
+	request.Header.Set("Authorization", "Bearer configured-secret")
+	response := httptest.NewRecorder()
+	handler.VerifyAdminPassword(response, request)
+	if response.Code != http.StatusTooManyRequests {
+		t.Fatalf("status = %d, want 429 even with the correct password", response.Code)
+	}
+}
+
+func TestAdminPasswordLimitExpiresInARollingHour(t *testing.T) {
+	var limiter adminPasswordLimiter
+	start := time.Date(2026, time.December, 23, 12, 0, 0, 0, time.UTC)
+	now := start
+	clock := func() time.Time { return now }
+	for range 5 {
+		if got := limiter.check("192.0.2.1", true, false, clock); got != 0 {
+			t.Fatalf("unexpected wait of %v", got)
+		}
+		now = now.Add(time.Minute)
+	}
+	now = start.Add(59 * time.Minute)
+	if got := limiter.check("192.0.2.1", true, true, clock); got != time.Minute {
+		t.Fatalf("wait = %v, want one minute", got)
+	}
+	now = start.Add(time.Hour)
+	if got := limiter.check("192.0.2.1", true, false, clock); got != 0 {
+		t.Fatalf("wait = %v, want no wait once the first attempt expires", got)
+	}
+	if got := limiter.check("192.0.2.1", true, true, clock); got != time.Minute {
+		t.Fatalf("wait = %v, want one minute until the second attempt expires", got)
 	}
 }
 

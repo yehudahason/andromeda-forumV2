@@ -10,10 +10,12 @@ export type RoleUser = {
 
 export class AdminRolesError extends Error {
   readonly status: number;
+  readonly retryAfterSeconds: number;
 
-  constructor(status: number) {
+  constructor(status: number, retryAfterSeconds = 0) {
     super(`Role management request failed (${status})`);
     this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -26,7 +28,9 @@ async function request(path: string, password: string, options?: RequestInit) {
     cache: "no-store",
     redirect: "error",
   });
-  if (!response.ok) throw new AdminRolesError(response.status);
+  if (!response.ok) {
+    throw new AdminRolesError(response.status, Number(response.headers.get("Retry-After")));
+  }
   return response;
 }
 

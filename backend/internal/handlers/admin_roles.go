@@ -8,9 +8,11 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/ratelimit"
 )
 
 type roleUser struct {
@@ -19,7 +21,7 @@ type roleUser struct {
 	Role string    `json:"role"`
 }
 
-func requireAdminPassword(w http.ResponseWriter, supplied string) bool {
+func (h *Handler) requireAdminPassword(w http.ResponseWriter, r *http.Request, supplied string, unlock bool) bool {
 	w.Header().Set("Cache-Control", "no-store")
 	password := os.Getenv("ADMIN_PASSWORD")
 	if password == "" {
@@ -29,7 +31,12 @@ func requireAdminPassword(w http.ResponseWriter, supplied string) bool {
 
 	want := sha256.Sum256([]byte(password))
 	got := sha256.Sum256([]byte(supplied))
-	if subtle.ConstantTimeCompare(want[:], got[:]) != 1 {
+	valid := subtle.ConstantTimeCompare(want[:], got[:]) == 1
+	if delay := h.adminPasswordAttempts.check(ratelimit.ClientIP(r.RemoteAddr), unlock, valid, time.Now); delay > 0 {
+		ratelimit.Reject(w, delay, "Too many admin password attempts")
+		return false
+	}
+	if !valid {
 		w.Header().Set("WWW-Authenticate", "Bearer")
 		http.Error(w, "Invalid admin password", http.StatusUnauthorized)
 		return false
@@ -37,22 +44,22 @@ func requireAdminPassword(w http.ResponseWriter, supplied string) bool {
 	return true
 }
 
-func requireAdminBearerPassword(w http.ResponseWriter, r *http.Request) bool {
+func adminBearerPassword(r *http.Request) string {
 	scheme, supplied, ok := strings.Cut(r.Header.Get("Authorization"), " ")
 	if !ok || !strings.EqualFold(scheme, "Bearer") {
-		supplied = ""
+		return ""
 	}
-	return requireAdminPassword(w, supplied)
+	return supplied
 }
 
 func (h *Handler) VerifyAdminPassword(w http.ResponseWriter, r *http.Request) {
-	if requireAdminBearerPassword(w, r) {
+	if h.requireAdminPassword(w, r, adminBearerPassword(r), true) {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
 
 func (h *Handler) ListRoleUsers(w http.ResponseWriter, r *http.Request) {
-	if !requireAdminBearerPassword(w, r) {
+	if !h.requireAdminPassword(w, r, adminBearerPassword(r), false) {
 		return
 	}
 
@@ -82,7 +89,7 @@ func (h *Handler) ListRoleUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) SetUserRole(w http.ResponseWriter, r *http.Request) {
-	if !requireAdminBearerPassword(w, r) {
+	if !h.requireAdminPassword(w, r, adminBearerPassword(r), false) {
 		return
 	}
 

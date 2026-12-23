@@ -93,7 +93,7 @@ export default function UserThreads() {
                 text-lg"
                 >
                   <span className="flex break-all flex-col sm:flex-row  items-center sm:gap-4 gap-2">
-                    <span className="py-0.5 px-2 rounded bg-accent-soft text-primary">
+                    <span className="py-0.5 px-2 rounded bg-accent-soft text-primary whitespace-nowrap">
                       {`${index + 1 + (page - 1) * 14}`}
                     </span>
                     <span className="whitespace-nowrap">

@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getLatestPosts } from "../fetchMethods/getLatestPosts";
+import { getLatestPosts, LatestPostsRateLimitError } from "../fetchMethods/getLatestPosts";
 import type { LatestPost } from "../types";
 import { GetAvatar } from "../utils/GetAvatar";
 import { formatDate } from "../utils/formatDate";
@@ -20,6 +20,8 @@ export default function NewPosts() {
     queryKey: ["newPosts"],
     initialPageParam: 1,
     queryFn: ({ pageParam, signal }) => getLatestPosts(pageParam, signal),
+    retry: (failureCount, error) =>
+      !(error instanceof LatestPostsRateLimitError) && failureCount < 3,
     getNextPageParam: (lastPage, _pages, lastPageNumber) =>
       lastPage.length > 0 ? lastPageNumber + 1 : undefined,
   });

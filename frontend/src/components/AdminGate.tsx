@@ -20,6 +20,12 @@ export default function AdminGate() {
     } catch (cause) {
       if (cause instanceof AdminRolesError && cause.status === 401) {
         setError("סיסמת הניהול שגויה.");
+      } else if (cause instanceof AdminRolesError && cause.status === 429) {
+        const minutes = Math.ceil(cause.retryAfterSeconds / 60);
+        const wait = minutes > 0
+          ? new Intl.RelativeTimeFormat("he").format(minutes, "minute")
+          : "מאוחר יותר";
+        setError(`יותר מדי ניסיונות כניסה. יש לנסות שוב ${wait}.`);
       } else if (cause instanceof AdminRolesError && cause.status === 503) {
         setError("סיסמת הניהול טרם הוגדרה בשרת.");
       } else {

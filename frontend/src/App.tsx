@@ -29,8 +29,10 @@ import MainLayout from "./components/MainLayout";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NewArticle from "./pages/NewArticle";
+import AdminPanel from "./pages/AdminPanel";
 import AdminArticles from "./pages/AdminArticles";
 import AdminUsers from "./pages/AdminUsers";
+import AdminGate from "./components/AdminGate";
 import Articles from "./pages/Articles";
 import ArticlePage from "./pages/ArticlePage";
 import DraftArticlePage from "./pages/DraftArticlePage";
@@ -160,9 +162,12 @@ export default function App() {
           path="/upload"
           element={<ImageUpload onUploaded={(url) => console.log(url)} />}
         />
-        <Route path="/admin/articles" element={<AdminArticles />} />
-        <Route path="/admin/users" element={<AdminUsers />} />
-        <Route path="/admin/articles/:id" element={<DraftArticlePage />} />
+        <Route path="/admin" element={<AdminGate />}>
+          <Route index element={<AdminPanel />} />
+          <Route path="articles" element={<AdminArticles />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="articles/:id" element={<DraftArticlePage />} />
+        </Route>
         <Route path="/articles" element={<Articles />} />
         <Route path="/articles/drafts/:id" element={<DraftArticlePage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />

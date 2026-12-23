@@ -32,7 +32,7 @@ export default function NewArticle() {
   if (createArticleMutation.isSuccess) {
     if (role === "admin" || role === "moderator") {
       return (
-        <Navigate to={`/admin/articles/${createArticleMutation.data.id}`} replace />
+        <Navigate to={`/articles/drafts/${createArticleMutation.data.id}`} replace />
       );
     }
 

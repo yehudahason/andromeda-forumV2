@@ -15,8 +15,8 @@ import ThemeToggle from "./ThemeToggle.tsx";
 const navigationLinks = [
   { to: "/", label: "פורומים" },
   { to: "/newposts", label: "מה חדש ?" },
-  { to: "/articles", label: "בלוגים" },
-  { to: "/admin/articles", label: "admin" },
+  { to: "/articles", label: "מאמרים" },
+  { to: "/admin", label: "admin" },
   { to: "/about", label: "אודות" },
 ];
 
@@ -108,15 +108,23 @@ export default function Header() {
   useEffect(() => {
     refreshNotifications();
   }, [notiMenu, mailMenu, refreshNotifications]);
-  const unreadNotifications = data?.notifications.filter((item) => !item.is_read) ?? [];
-  const unreadReplies = unreadNotifications.filter((item) => item.type === "thread_reply");
-  const unreadMessages = unreadNotifications.filter((item) => item.type === "private_message");
+  const unreadNotifications =
+    data?.notifications.filter((item) => !item.is_read) ?? [];
+  const unreadReplies = unreadNotifications.filter(
+    (item) => item.type === "thread_reply",
+  );
+  const unreadMessages = unreadNotifications.filter(
+    (item) => item.type === "private_message",
+  );
 
   return (
     <div className="flex flex-col">
       <header className="relative h-20 w-full bg-primary">
         <div className="mx-auto max-w-[1280px] px-4 w-full justify-between flex flex-row items-center ">
-          <a href="/" className="flex h-20 w-32 items-center sm:w-[clamp(11rem,42vw,28rem)]">
+          <a
+            href="/"
+            className="flex h-20 w-32 items-center sm:w-[clamp(11rem,42vw,28rem)]"
+          >
             <img
               className="w-full rounded-md border border-line object-contain"
               src={`${baseUrl}pm.png`}
@@ -150,7 +158,11 @@ export default function Header() {
                     }}
                     className="cursor-pointer flex items-center gap-1"
                   >
-                    <img className="theme-icon" src={`${baseUrl}add.png`} alt="" />
+                    <img
+                      className="theme-icon"
+                      src={`${baseUrl}add.png`}
+                      alt=""
+                    />
                     <span>צור</span>
                   </button>
 
@@ -283,7 +295,11 @@ export default function Header() {
                     />
                     <span className="hidden items-center gap-2 md:flex">
                       <span className="truncate">{user.name}</span>
-                      <img className="theme-icon" src={`${baseUrl}arrowdown.png`} alt="" />
+                      <img
+                        className="theme-icon"
+                        src={`${baseUrl}arrowdown.png`}
+                        alt=""
+                      />
                     </span>
                   </button>
                   <ul
@@ -364,7 +380,10 @@ export default function Header() {
           )}
         </div>
       </header>
-      <nav aria-label="ניווט ראשי" className="flex h-12 w-full justify-center border-y border-line bg-content px-2">
+      <nav
+        aria-label="ניווט ראשי"
+        className="flex h-12 w-full justify-center border-y border-line bg-content px-2"
+      >
         <div className="flex max-w-[1280px]  p-4 flex-row justify-between w-full items-center">
           <div
             ref={mobileNavRef}
@@ -385,7 +404,11 @@ export default function Header() {
               onClick={() => setMobileNavOpen((open) => !open)}
               className="flex size-10 cursor-pointer items-center justify-center sm:hidden"
             >
-              <img className="theme-icon" src={`${baseUrl}menu_sky.png`} alt="" />
+              <img
+                className="theme-icon"
+                src={`${baseUrl}menu_sky.png`}
+                alt=""
+              />
             </button>
             <ul
               id="header-navigation"

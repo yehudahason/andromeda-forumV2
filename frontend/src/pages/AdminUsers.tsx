@@ -1,4 +1,6 @@
 import { useState, type SubmitEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useOutletContext } from "react-router-dom";
 import {
   AdminRolesError,
   getRoleUsers,
@@ -22,53 +24,33 @@ const buttonClass =
   "rounded theme-action px-4 py-2 hover:bg-action-hover disabled:opacity-50";
 
 export default function AdminUsers() {
-  const [password, setPassword] = useState("");
-  const [users, setUsers] = useState<RoleUser[] | null>(null);
+  const password = useOutletContext<string>();
+  const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  function lock() {
-    setPassword("");
-    setUsers(null);
-    setSearch("");
-    setMessage("");
-    setError("");
-  }
+  const { data: users, isPending, error: loadError } = useQuery({
+    queryKey: ["adminUsers"],
+    queryFn: ({ signal }) => getRoleUsers(password, signal),
+    gcTime: 0,
+    retry: false,
+  });
 
-  function showError(cause: unknown) {
+  function errorMessage(cause: unknown, fallback: string) {
     if (cause instanceof AdminRolesError) {
       if (cause.status === 401) {
-        lock();
-        setError("סיסמת הניהול שגויה. יש להזין את הסיסמה שוב.");
-        return;
+        return "סיסמת הניהול שגויה. יש לנעול את אזור הניהול ולהיכנס שוב.";
       }
       if (cause.status === 503) {
-        lock();
-        setError("סיסמת הניהול טרם הוגדרה בשרת.");
-        return;
+        return "סיסמת הניהול טרם הוגדרה בשרת.";
       }
       if (cause.status === 404) {
-        setError("המשתמש לא נמצא. יש לפתוח מחדש את רשימת המשתמשים.");
-        return;
+        return "המשתמש לא נמצא. יש לפתוח מחדש את רשימת המשתמשים.";
       }
     }
-    setError("הפעולה נכשלה. יש לנסות שוב.");
-  }
-
-  async function unlock(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    setPending(true);
-    setError("");
-    try {
-      setUsers(await getRoleUsers(password));
-    } catch (cause) {
-      showError(cause);
-    } finally {
-      setPending(false);
-    }
+    return fallback;
   }
 
   async function saveRole(event: SubmitEvent<HTMLFormElement>, user: RoleUser) {
@@ -82,10 +64,10 @@ export default function AdminUsers() {
     setMessage("");
     try {
       await setUserRole(password, user.id, role);
-      setUsers((current) =>
+      queryClient.setQueryData<RoleUser[]>(["adminUsers"], (current) =>
         current?.map((entry) =>
           entry.id === user.id ? { ...entry, role } : entry,
-        ) ?? null,
+        ),
       );
       const { user: signedInUser, setUser } = useUserStore.getState();
       if (signedInUser?.id === user.id) {
@@ -98,37 +80,31 @@ export default function AdminUsers() {
       }
       setMessage(`התפקיד של ${user.name} עודכן.`);
     } catch (cause) {
-      showError(cause);
+      setError(errorMessage(cause, "הפעולה נכשלה. יש לנסות שוב."));
     } finally {
       setPending(false);
     }
   }
 
   const filter = search.trim().toLowerCase();
-  const visibleUsers = users?.filter(
+  const visibleUsers = loadError ? undefined : users?.filter(
     ({ name, id }) => name.toLowerCase().includes(filter) || id.includes(filter),
   );
 
   return (
     <section dir="rtl" className="mx-auto max-w-5xl p-4 text-primary">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">ניהול תפקידי משתמשים</h1>
-        {users && (
-          <button
-            type="button"
-            className="rounded bg-surface-muted px-4 py-2 hover:bg-surface-hover disabled:opacity-50"
-            onClick={lock}
-            disabled={pending}
-          >
-            נעל את דף הניהול
-          </button>
-        )}
-      </div>
+      <h1 className="mb-6 text-2xl font-bold">ניהול תפקידי משתמשים</h1>
 
+      {isPending && <p>טוען משתמשים...</p>}
+      {loadError && (
+        <p role="alert" className="mb-4 text-danger">
+          {errorMessage(loadError, "טעינת המשתמשים נכשלה.")}
+        </p>
+      )}
       {error && <p role="alert" className="mb-4 text-danger">{error}</p>}
       {message && <p role="status" className="mb-4 text-success">{message}</p>}
 
-      {visibleUsers ? (
+      {visibleUsers && (
         <>
           <label className="mb-4 block">
             <span className="mb-2 block">חיפוש לפי שם או מזהה משתמש</span>
@@ -183,28 +159,6 @@ export default function AdminUsers() {
           </ul>
           {visibleUsers.length === 0 && <p>לא נמצאו משתמשים.</p>}
         </>
-      ) : (
-        <form
-          onSubmit={(event) => void unlock(event)}
-          className="max-w-md space-y-4 rounded-lg border border-line bg-content p-4"
-        >
-          <label className="block">
-            <span className="mb-2 block">סיסמת ניהול</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              dir="ltr"
-              required
-              className={`${inputClass} w-full`}
-              value={password}
-              disabled={pending}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
-          <button type="submit" className={buttonClass} disabled={pending}>
-            {pending ? "טוען..." : "כניסה"}
-          </button>
-        </form>
       )}
     </section>
   );

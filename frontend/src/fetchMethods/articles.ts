@@ -230,16 +230,19 @@ export async function deleteArticle(
 // GET /api/admin/articles?page=1&status=draft
 // Omit status to retrieve both drafts and published articles.
 export async function getAdminArticles<S extends ArticleStatus>(
+  password: string,
   page: number | undefined,
   status: S,
   signal?: AbortSignal,
 ): Promise<ArticleListResponse<S>>;
 export async function getAdminArticles(
+  password: string,
   page?: number,
   status?: ArticleStatus,
   signal?: AbortSignal,
 ): Promise<ArticleListResponse>;
 export async function getAdminArticles(
+  password: string,
   page = 1,
   status?: ArticleStatus,
   signal?: AbortSignal,
@@ -253,10 +256,12 @@ export async function getAdminArticles(
   }
 
   const res = await fetch(`${apiUrl}/api/admin/articles?${params.toString()}`, {
-    method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
+      "X-Admin-Password": password,
     },
+    cache: "no-store",
+    redirect: "error",
     signal: signal ?? null,
   });
 

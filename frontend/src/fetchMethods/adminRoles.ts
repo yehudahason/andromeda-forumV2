@@ -30,6 +30,10 @@ async function request(path: string, password: string, options?: RequestInit) {
   return response;
 }
 
+export async function verifyAdminPassword(password: string) {
+  await request("/api/admin/unlock", password, { method: "POST" });
+}
+
 export async function getRoleUsers(
   password: string,
   signal?: AbortSignal,

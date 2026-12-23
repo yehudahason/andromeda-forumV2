@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { useUserStore } from "../stores/userStore";
+import { canModerateContent } from "../utils/contentPermissions";
 
 import {
   deleteArticle,
@@ -23,16 +24,22 @@ const filters: { value: ArticleFilter; label: string }[] = [
 
 export default function AdminArticles() {
   const queryClient = useQueryClient();
-  const canDelete = useUserStore((state) => state.user?.role === "admin");
+  const password = useOutletContext<string>();
+  const user = useUserStore((state) => state.user);
+  const canModerate = canModerateContent(user?.role);
+  const canDelete = user?.role === "admin";
 
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<ArticleFilter>("all");
 
+  const articleKey = ["adminArticles", user?.id, user?.role, page, filter];
   const { data, isPending, isError, error, isFetching } = useQuery({
-    queryKey: ["adminArticles", page, filter],
-
+    queryKey: articleKey,
     queryFn: ({ signal }) =>
-      getAdminArticles(page, filter === "all" ? undefined : filter, signal),
+      getAdminArticles(password, page, filter === "all" ? undefined : filter, signal),
+    enabled: canModerate,
+    gcTime: 0,
+    retry: false,
   });
 
   async function refreshArticles() {
@@ -60,9 +67,7 @@ export default function AdminArticles() {
     mutationFn: (article: ArticleSummary) => deleteArticle(article.id),
     onSuccess: async () => {
       await refreshArticles();
-      const refreshed = queryClient.getQueryData<ArticleListResponse>([
-        "adminArticles", page, filter,
-      ]);
+      const refreshed = queryClient.getQueryData<ArticleListResponse>(articleKey);
       if (refreshed) {
         setPage(Math.min(page, Math.max(1, refreshed.total_pages)));
       }
@@ -90,24 +95,28 @@ export default function AdminArticles() {
         </Link>
       </div>
 
+      {!canModerate && <p>יש להתחבר עם חשבון צוות כדי לנהל מאמרים.</p>}
+
       {/* Filters */}
-      <div className="mb-6 flex flex-wrap gap-2">
-        {filters.map(({ value, label }) => (
-          <button
-            key={value}
-            disabled={deleteMutation.isPending}
-            onClick={() => changeFilter(value)}
-            className={`rounded px-4 py-2 transition ${
-              filter === value ? "theme-action" : "bg-surface-muted hover:bg-surface-hover"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {canModerate && (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {filters.map(({ value, label }) => (
+            <button
+              key={value}
+              disabled={deleteMutation.isPending}
+              onClick={() => changeFilter(value)}
+              className={`rounded px-4 py-2 transition ${
+                filter === value ? "theme-action" : "bg-surface-muted hover:bg-surface-hover"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Loading */}
-      {isPending && <p>טוען מאמרים...</p>}
+      {canModerate && isPending && <p>טוען מאמרים...</p>}
 
       {/* Query error */}
       {isError && <p className="text-danger">{error.message}</p>}

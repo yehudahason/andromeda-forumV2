@@ -26,7 +26,7 @@ func CORSMiddleware(next http.Handler) http.Handler {
 			)
 			w.Header().Set(
 				"Access-Control-Allow-Headers",
-				"Content-Type, Authorization",
+				"Content-Type, Authorization, X-Admin-Password",
 			)
 		}
 

@@ -19,18 +19,17 @@ type roleUser struct {
 	Role string    `json:"role"`
 }
 
-func requireAdminPassword(w http.ResponseWriter, r *http.Request) bool {
+func requireAdminPassword(w http.ResponseWriter, supplied string) bool {
 	w.Header().Set("Cache-Control", "no-store")
 	password := os.Getenv("ADMIN_PASSWORD")
 	if password == "" {
-		http.Error(w, "Role management is unavailable", http.StatusServiceUnavailable)
+		http.Error(w, "Admin access is unavailable", http.StatusServiceUnavailable)
 		return false
 	}
 
-	scheme, supplied, ok := strings.Cut(r.Header.Get("Authorization"), " ")
 	want := sha256.Sum256([]byte(password))
 	got := sha256.Sum256([]byte(supplied))
-	if !ok || !strings.EqualFold(scheme, "Bearer") || subtle.ConstantTimeCompare(want[:], got[:]) != 1 {
+	if subtle.ConstantTimeCompare(want[:], got[:]) != 1 {
 		w.Header().Set("WWW-Authenticate", "Bearer")
 		http.Error(w, "Invalid admin password", http.StatusUnauthorized)
 		return false
@@ -38,8 +37,22 @@ func requireAdminPassword(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
+func requireAdminBearerPassword(w http.ResponseWriter, r *http.Request) bool {
+	scheme, supplied, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") {
+		supplied = ""
+	}
+	return requireAdminPassword(w, supplied)
+}
+
+func (h *Handler) VerifyAdminPassword(w http.ResponseWriter, r *http.Request) {
+	if requireAdminBearerPassword(w, r) {
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
 func (h *Handler) ListRoleUsers(w http.ResponseWriter, r *http.Request) {
-	if !requireAdminPassword(w, r) {
+	if !requireAdminBearerPassword(w, r) {
 		return
 	}
 
@@ -69,7 +82,7 @@ func (h *Handler) ListRoleUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) SetUserRole(w http.ResponseWriter, r *http.Request) {
-	if !requireAdminPassword(w, r) {
+	if !requireAdminBearerPassword(w, r) {
 		return
 	}
 

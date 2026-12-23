@@ -72,7 +72,8 @@ func NewMux(h *handlers.Handler) *http.ServeMux {
 	mux.HandleFunc("PATCH /api/articles/{id}", h.UpdateArticle)
 	mux.HandleFunc("DELETE /api/articles/{id}", h.DeleteArticle)
 
-	// Administrative articles
+	// Administration
+	mux.HandleFunc("POST /api/admin/unlock", h.VerifyAdminPassword)
 	mux.HandleFunc("GET /api/admin/articles", h.GetAdminArticles)
 	mux.HandleFunc("GET /api/admin/articles/{id}", h.GetAdminArticle)
 	mux.HandleFunc("GET /api/admin/users", h.ListRoleUsers)

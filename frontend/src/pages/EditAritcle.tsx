@@ -1,4 +1,4 @@
-import { canEditContent, canModerateContent } from "../utils/contentPermissions";
+import { canEditContent } from "../utils/contentPermissions";
 import PostComposer, { type Post } from "../components/PostComposer";
 import { Navigate, useParams } from "react-router-dom";
 import AfterPost from "../components/AfterPost";
@@ -70,10 +70,7 @@ export default function EditArticle() {
 
   if (updateArticleMutation.isSuccess) {
     if (updateArticleMutation.data.status === "draft") {
-      const draftPath = canModerateContent(user.role)
-        ? `/admin/articles/${articleId}`
-        : `/articles/drafts/${articleId}`;
-      return <Navigate to={draftPath} replace />;
+      return <Navigate to={`/articles/drafts/${articleId}`} replace />;
     }
     return <AfterPost success={true} postLink={`/articles`} />;
   }

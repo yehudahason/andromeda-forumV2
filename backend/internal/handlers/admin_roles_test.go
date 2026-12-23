@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestRoleEndpointsRequireAdminPassword(t *testing.T) {
+func TestAdminEndpointsRequireAdminPassword(t *testing.T) {
 	handler := &Handler{}
 
 	for _, tc := range []struct {
@@ -23,7 +23,7 @@ func TestRoleEndpointsRequireAdminPassword(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("ADMIN_PASSWORD", tc.password)
-			for _, endpoint := range []http.HandlerFunc{handler.ListRoleUsers, handler.SetUserRole} {
+			for _, endpoint := range []http.HandlerFunc{handler.VerifyAdminPassword, handler.ListRoleUsers, handler.SetUserRole} {
 				request := httptest.NewRequest(http.MethodGet, "/", nil)
 				request.Header.Set("Authorization", tc.header)
 				response := httptest.NewRecorder()
@@ -33,6 +33,36 @@ func TestRoleEndpointsRequireAdminPassword(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestVerifyAdminPassword(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "configured-secret")
+	handler := &Handler{}
+	request := httptest.NewRequest(http.MethodPost, "/api/admin/unlock", nil)
+	request.Header.Set("Authorization", "Bearer configured-secret")
+	response := httptest.NewRecorder()
+	handler.VerifyAdminPassword(response, request)
+
+	if response.Code != http.StatusNoContent || response.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("got status %d and headers %v, want an uncached 204", response.Code, response.Header())
+	}
+}
+
+func TestAdminArticleEndpointsRequirePasswordBeforeAccountAuth(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "configured-secret")
+	handler := &Handler{}
+	for _, endpoint := range []http.HandlerFunc{handler.GetAdminArticles, handler.GetAdminArticle} {
+		for _, password := range []string{"", "wrong"} {
+			request := httptest.NewRequest(http.MethodGet, "/", nil)
+			request.Header.Set("Authorization", "Bearer account-token")
+			request.Header.Set("X-Admin-Password", password)
+			response := httptest.NewRecorder()
+			endpoint(response, request)
+			if response.Code != http.StatusUnauthorized {
+				t.Errorf("status = %d, want %d", response.Code, http.StatusUnauthorized)
+			}
+		}
 	}
 }
 

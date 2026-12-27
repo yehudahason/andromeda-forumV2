@@ -73,6 +73,53 @@ The code reads these environment variables (copy their existing values from your
 
 Do not commit `.env` or credentials to version control.
 
+## Rate limiting behind Cloudflare and Nginx Proxy Manager
+
+The page limiter (30 API GET/HEAD requests per minute) and the admin password
+limiter (5 attempts per rolling hour) use the same client IP resolver. By
+default they use the actual TCP connection peer, not user-supplied headers.
+
+If the Go API runs behind a reverse proxy, set the **actual immediate proxy
+address seen by Go** in the backend `.env` (the address below is an example,
+not a deployment default):
+
+```dotenv
+TRUSTED_PROXY_CIDRS=172.18.0.2
+```
+
+Multiple exact IP addresses or dedicated proxy-only CIDRs can be separated by
+commas. Leave the variable empty when connecting directly to Go. Do not trust
+a whole Docker/LAN subnet containing unrelated services or arbitrary clients;
+use a stable address for your proxy. Invalid entries and all-address CIDRs
+cause startup to fail rather than silently weakening trust.
+
+For Cloudflare → Nginx Proxy Manager → Go:
+
+1. Restrict access to Go's port 4000 to the reverse proxy; prevent direct
+   public access. Authenticate traffic from Cloudflare to your origin
+   (e.g. zone-specific Authenticated Origin Pulls).
+2. Have Nginx restore the visitor address from `CF-Connecting-IP` **only**
+   for verified Cloudflare connections. In Nginx this means trusted Cloudflare
+   ranges in `set_real_ip_from` and `real_ip_header CF-Connecting-IP;`.
+   See [Cloudflare's origin IP restoration guide](https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/)
+   and [NPM advanced configuration](https://nginxproxymanager.com/advanced-config/).
+3. Verify the effective Nginx Proxy Manager configuration (for example with
+   `nginx -T` in the proxy container): its upstream request must **overwrite**
+   `X-Real-IP` with the verified visitor address:
+
+   ```nginx
+   proxy_set_header X-Real-IP $remote_addr;
+   ```
+
+   Do not add a duplicate header if NPM already sets it. Keep Cloudflare's
+   ranges up to date. Never forward a raw client-supplied `X-Real-IP`.
+4. Restart Go with the configured proxy address. In staging, verify that two
+   clients on different public IPs receive separate rate-limit budgets.
+
+Go only accepts a single valid `X-Real-IP` from a configured trusted peer.
+Missing or malformed headers fall back to the socket peer. `X-Forwarded-For`
+and `CF-Connecting-IP` are intentionally ignored by the application itself.
+
 ## Send email over SMTP
 
 Set these values in the backend `.env` to use the Mailgun SMTP server configured

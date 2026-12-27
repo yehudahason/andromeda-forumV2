@@ -15,6 +15,7 @@ import (
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/handlers"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/mailer"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/notificationemail"
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/ratelimit"
 	"github.com/yehudahason/andromeda-forumV2/backend/internal/server"
 )
 
@@ -22,6 +23,11 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := godotenv.Load(); err != nil {
 		logger.Error("failed to load .env", "error", err)
+		os.Exit(1)
+	}
+	clientIPs, err := ratelimit.NewClientIPResolver(os.Getenv("TRUSTED_PROXY_CIDRS"))
+	if err != nil {
+		logger.Error("invalid TRUSTED_PROXY_CIDRS", "error", err)
 		os.Exit(1)
 	}
 	jwks, err := keyfunc.Get(os.Getenv("JWKS_URL"), keyfunc.Options{})
@@ -40,7 +46,7 @@ func main() {
 	}
 	logger.Info("Connected to PostgreSQL")
 	authentication := &auth.Service{DB: db, JWKS: jwks, Logger: logger}
-	h := handlers.New(db, logger, authentication)
+	h := handlers.New(db, logger, authentication, clientIPs)
 	h.Mailer, err = mailer.FromEnv()
 	if err != nil {
 		logger.Error("invalid SMTP configuration", "error", err)
@@ -53,7 +59,7 @@ func main() {
 	mux := server.NewMux(h)
 	handler := server.RecoverMiddleware(
 		server.LoggerMiddleware(
-			server.CORSMiddleware(server.PageRateLimitMiddleware(mux)), logger,
+			server.CORSMiddleware(server.PageRateLimitMiddleware(mux, clientIPs)), logger,
 		), logger,
 	)
 	httpServer := &http.Server{Addr: ":4000", Handler: handler}

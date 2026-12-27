@@ -32,7 +32,7 @@ func (h *Handler) requireAdminPassword(w http.ResponseWriter, r *http.Request, s
 	want := sha256.Sum256([]byte(password))
 	got := sha256.Sum256([]byte(supplied))
 	valid := subtle.ConstantTimeCompare(want[:], got[:]) == 1
-	if delay := h.adminPasswordAttempts.check(ratelimit.ClientIP(r.RemoteAddr), unlock, valid, time.Now); delay > 0 {
+	if delay := h.adminPasswordAttempts.check(h.clientIPs.ClientIP(r), unlock, valid, time.Now); delay > 0 {
 		ratelimit.Reject(w, delay, "Too many admin password attempts")
 		return false
 	}

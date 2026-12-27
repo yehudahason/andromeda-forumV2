@@ -1,24 +1,10 @@
 package ratelimit
 
 import (
-	"net"
 	"net/http"
-	"net/netip"
 	"strconv"
 	"time"
 )
-
-// ClientIP uses the connection peer because clients can set forwarding headers.
-func ClientIP(remoteAddr string) string {
-	host, _, err := net.SplitHostPort(remoteAddr)
-	if err != nil {
-		host = remoteAddr
-	}
-	if address, err := netip.ParseAddr(host); err == nil {
-		return address.WithZone("").Unmap().String()
-	}
-	return host
-}
 
 func Reject(w http.ResponseWriter, delay time.Duration, message string) {
 	seconds := (delay + time.Second - 1) / time.Second

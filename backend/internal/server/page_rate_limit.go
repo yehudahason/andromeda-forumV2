@@ -15,14 +15,15 @@ const (
 )
 
 type pageRateLimiter struct {
+	clientIPs   ratelimit.ClientIPResolver
 	mu          sync.Mutex
 	clock       func() time.Time
 	clients     map[string][]time.Time
 	nextCleanup time.Time
 }
 
-func PageRateLimitMiddleware(next http.Handler) http.Handler {
-	limiter := &pageRateLimiter{clock: time.Now, clients: make(map[string][]time.Time)}
+func PageRateLimitMiddleware(next http.Handler, clientIPs ratelimit.ClientIPResolver) http.Handler {
+	limiter := &pageRateLimiter{clientIPs: clientIPs, clock: time.Now, clients: make(map[string][]time.Time)}
 	return limiter.wrap(next)
 }
 
@@ -31,7 +32,7 @@ func (l *pageRateLimiter) wrap(next http.Handler) http.Handler {
 		// Account lookup maintains the sign-in state independently of page loads.
 		if (r.Method == http.MethodGet || r.Method == http.MethodHead) &&
 			strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/api/me" {
-			if wait := l.check(ratelimit.ClientIP(r.RemoteAddr)); wait > 0 {
+			if wait := l.check(l.clientIPs.ClientIP(r)); wait > 0 {
 				ratelimit.Reject(w, wait, "בוצעו יותר מדי בקשות. יש להמתין לפני טעינת עמוד נוסף.")
 				return
 			}
@@ -61,7 +62,7 @@ func (l *pageRateLimiter) check(client string) time.Duration {
 		firstRecent++
 	}
 	requests = requests[firstRecent:]
-	if len(requests) == pageRequestLimit {
+	if len(requests) >= pageRequestLimit {
 		return requests[0].Add(pageRequestWindow).Sub(now)
 	}
 	l.clients[client] = append(requests, now)

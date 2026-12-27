@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yehudahason/andromeda-forumV2/backend/internal/ratelimit"
 )
 
 func TestAdminEndpointsRequireAdminPassword(t *testing.T) {
@@ -163,5 +165,48 @@ func TestSetUserRoleRejectsInvalidRoleBeforeDatabaseAccess(t *testing.T) {
 
 	if response.Code != http.StatusBadRequest || !strings.Contains(response.Body.String(), "Role must be") {
 		t.Errorf("got status %d and body %q, want invalid role response", response.Code, response.Body.String())
+	}
+}
+
+func TestAdminPasswordLimitSeparatesVisitorsBehindTrustedProxy(t *testing.T) {
+	t.Setenv("ADMIN_PASSWORD", "configured-secret")
+	clientIPs, err := ratelimit.NewClientIPResolver("172.18.0.2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := &Handler{clientIPs: clientIPs}
+	verify := func(peer, visitor, password string) int {
+		r := httptest.NewRequest(http.MethodPost, "/api/admin/unlock", nil)
+		r.RemoteAddr = peer
+		r.Header.Set("X-Real-IP", visitor)
+		r.Header.Set("Authorization", "Bearer "+password)
+		w := httptest.NewRecorder()
+		handler.VerifyAdminPassword(w, r)
+		return w.Code
+	}
+	for range 5 {
+		if got := verify("172.18.0.2:1000", "192.0.2.1", "wrong"); got != http.StatusUnauthorized {
+			t.Fatalf("status = %d, want 401", got)
+		}
+	}
+	if got := verify("172.18.0.2:2000", "192.0.2.1", "configured-secret"); got != http.StatusTooManyRequests {
+		t.Fatalf("same visitor status = %d, want 429", got)
+	}
+	if got := verify("192.0.2.1:3000", "192.0.2.99", "configured-secret"); got != http.StatusTooManyRequests {
+		t.Fatalf("same visitor connecting directly status = %d, want 429", got)
+	}
+	if got := verify("172.18.0.2:2000", "192.0.2.2", "configured-secret"); got != http.StatusNoContent {
+		t.Fatalf("other visitor status = %d, want 204", got)
+	}
+	for range 5 {
+		if got := verify("172.18.0.3:1000", "192.0.2.2", "wrong"); got != http.StatusUnauthorized {
+			t.Fatalf("direct request status = %d, want 401", got)
+		}
+	}
+	if got := verify("172.18.0.3:2000", "192.0.2.3", "configured-secret"); got != http.StatusTooManyRequests {
+		t.Fatalf("untrusted proxy spoof status = %d, want 429", got)
+	}
+	if got := verify("172.18.0.2:2000", "172.18.0.3", "configured-secret"); got != http.StatusTooManyRequests {
+		t.Fatalf("same direct client switching to proxy status = %d, want 429", got)
 	}
 }
